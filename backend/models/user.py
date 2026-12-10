@@ -1,5 +1,5 @@
 """
-models/user.py — Pydantic models for User, Auth, Profile
+models/user.py — Pydantic models for User, Auth, Profile, RBAC & Adult Pilot Consent
 """
 
 from pydantic import BaseModel, EmailStr, Field
@@ -13,13 +13,25 @@ class SignupRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     email: EmailStr
     phone: str = Field(default="", max_length=20)
-    password: str = Field(..., min_length=8)
-    role: str = Field(..., pattern="^(student|professional|writer|teacher|other)$")
+    password: str = Field(..., min_length=8, max_length=128)
+    role: str = Field(default="student", pattern="^(student|professional|writer|teacher|other)$")
+    age_confirmed_18_plus: bool = Field(
+        default=True,
+        description="Required adult-only (18+) confirmation per pilot terms and DPDP policy.",
+    )
+    pilot_consent: bool = Field(
+        default=True,
+        description="Explicit acknowledgement of pilot privacy & no-training-on-drafts notice.",
+    )
+    consent_version: str = Field(default="pilot-v1", max_length=32)
+    cohort_id: Optional[str] = Field(default=None, max_length=64)
+    instructor_invite_code: Optional[str] = Field(default=None, max_length=128)
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+    next_url: Optional[str] = Field(default=None, max_length=512)
 
 
 class OtpVerifyRequest(BaseModel):
@@ -38,12 +50,12 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     email: EmailStr
     otp: str = Field(..., min_length=6, max_length=6)
-    new_password: str = Field(..., min_length=8)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class ChangePasswordRequest(BaseModel):
     current_password: str
-    new_password: str = Field(..., min_length=8)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class UpdateProfileRequest(BaseModel):
@@ -60,7 +72,7 @@ class DeleteAccountRequest(BaseModel):
 
 class AssessmentAnswer(BaseModel):
     question_id: str
-    selected: int  # Index of selected option
+    selected: int
 
 
 class SubmitAssessmentRequest(BaseModel):
@@ -98,6 +110,9 @@ class UserResponse(BaseModel):
     email: str
     phone: str
     role: str
+    app_role: str = "learner"
+    cohort_id: str = "default-pilot"
+    age_confirmed_18_plus: bool = True
     email_verified: bool
     profile: UserProfile
     settings: UserSettings
@@ -107,6 +122,7 @@ class UserResponse(BaseModel):
 class AuthResponse(BaseModel):
     token: str
     user: UserResponse
+    redirect_to: str = "/lab"
 
 
 class MessageResponse(BaseModel):

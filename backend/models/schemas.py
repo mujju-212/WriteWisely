@@ -1,5 +1,5 @@
 """
-models/schemas.py — Pydantic models for Learning, Practice, Project, Chat, Analytics
+models/schemas.py — Pydantic models for Learning, Practice, Placement Lab, Instructor, Project, Chat, Analytics
 """
 
 from pydantic import BaseModel, Field
@@ -42,28 +42,40 @@ class LevelInfo(BaseModel):
     title: str
     topic: str
     category: str
-    status: str  # locked, available, in_progress, completed
+    status: str
     score: Optional[int] = None
     credits_earned: int = 0
 
 
-# ─── Practice Models ─────────────────────────────────────────
+# ─── Practice & Placement Writing Lab Models ─────────────────
 
 class SubmitPracticeRequest(BaseModel):
     task_id: str
-    text: str = Field(..., min_length=10)
-    mode: str = Field(..., pattern="^(live|after_analysis)$")
-    attempt_number: int = Field(default=1, ge=1)  # 1=full credits, 2=50%, 3+=0
+    text: str = Field(..., min_length=10, max_length=12000)
+    mode: str = Field(
+        default="after_analysis",
+        pattern="^(live|after_analysis|hints_only|unaided|full_coach)$",
+    )
+    attempt_number: int = Field(default=1, ge=1)
+    parent_submission_id: Optional[str] = Field(default=None, max_length=64)
+    attempt_stage: str = Field(default="draft", pattern="^(draft|revision)$")
+
+
+class InstructorOverrideRequest(BaseModel):
+    overall_score: float = Field(..., ge=0.0, le=10.0)
+    rubric_scores: Optional[Dict[str, float]] = None
+    override_reason: str = Field(..., min_length=5, max_length=500)
+    instructor_comment: str = Field(default="", max_length=1500)
 
 
 class PracticeError(BaseModel):
-    type: str  # spelling, grammar, punctuation, word_choice, style
+    type: str
     subtype: Optional[str] = None
     original: str
     correction: str
     explanation: str
     position: Optional[Dict[str, int]] = None
-    severity: str = "minor"  # minor, moderate, major
+    severity: str = "minor"
 
 
 class CategoryScores(BaseModel):
@@ -75,21 +87,28 @@ class CategoryScores(BaseModel):
 
 
 class PracticeAnalysis(BaseModel):
-    overall_score: float
-    category_scores: CategoryScores
-    errors: List[PracticeError]
+    model_config = {"protected_namespaces": ()}
+    overall_score: Optional[float] = None
+    review_status: str = "scored"  # scored | unscored | instructor_verified
+    rubric_version: str = "pl_v1.0"
+    model_name: Optional[str] = None
+    provider: Optional[str] = None
+    category_scores: Dict[str, float] = Field(default_factory=dict)
+    evidence_quotes: Dict[str, List[str]] = Field(default_factory=dict)
+    confidence_note: Optional[str] = None
+    errors: List[PracticeError] = Field(default_factory=list)
     improved_version: str = ""
-    strengths: List[str] = []
-    areas_to_improve: List[str] = []
+    strengths: List[str] = Field(default_factory=list)
+    areas_to_improve: List[str] = Field(default_factory=list)
     credits_earned: int = 0
 
 
 # ─── Checker Models ──────────────────────────────────────────
 
 class CheckTextRequest(BaseModel):
-    text: str = Field(..., min_length=1)
+    text: str = Field(..., min_length=1, max_length=12000)
     mode: str = Field(..., pattern="^(practice_live|practice_analysis|project)$")
-    context: str = "general"  # email, letter, report, essay, etc.
+    context: str = "general"
 
 
 class CheckError(BaseModel):
@@ -100,7 +119,7 @@ class CheckError(BaseModel):
     explanation: Optional[str] = None
     position: Optional[Dict[str, int]] = None
     severity: str = "minor"
-    color: str = "red"  # red for spelling, yellow for grammar
+    color: str = "red"
 
 
 class CheckResponse(BaseModel):
