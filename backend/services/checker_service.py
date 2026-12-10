@@ -6,10 +6,11 @@ Pipeline: Tier 1 (edit distance, instant) → Tier 2 (AI deep analysis) → Merg
 import json
 import os
 import re
+import asyncio
 import time
 import urllib.request
 
-from config import get_db
+from config import get_db, ALLOW_TRAINING_DATA_COLLECTION
 from services.llm_service import call_llm
 from services.pattern_service import save_errors
 from services.training_data_collector import log_grammar_pair
@@ -17,48 +18,8 @@ from prompts.templates import get_prompt
 
 
 # #region debug-point A:debug-helper
-def _debug_report(hypothesis_id: str, location: str, msg: str, data: dict | None = None) -> None:
-    """Fire-and-forget debug report — runs in a background thread to avoid blocking."""
-    import threading as _thr
-
-    def _send():
-        env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", ".dbg", "live-suggestions-stuck.env")
-        url = "http://127.0.0.1:7778/event"
-        session_id = "live-suggestions-stuck"
-        try:
-            with open(os.path.normpath(env_path), "r", encoding="utf-8") as env_file:
-                for raw_line in env_file:
-                    line = raw_line.strip()
-                    if line.startswith("DEBUG_SERVER_URL="):
-                        url = line.split("=", 1)[1]
-                    elif line.startswith("DEBUG_SESSION_ID="):
-                        session_id = line.split("=", 1)[1]
-        except Exception:
-            return  # No debug config — skip entirely
-        payload = {
-            "sessionId": session_id,
-            "runId": "pre-fix",
-            "hypothesisId": hypothesis_id,
-            "location": location,
-            "msg": f"[DEBUG] {msg}",
-            "data": data or {},
-            "ts": int(time.time() * 1000),
-        }
-        try:
-            urllib.request.urlopen(
-                urllib.request.Request(
-                    url,
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                ),
-                timeout=0.8,
-            ).read()
-        except Exception:
-            pass
-
-    _thr.Thread(target=_send, daemon=True).start()
-# #endregion
-
+def _debug_report(*args, **kwargs):
+    return None
 
 def _norm_token(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", (value or "").lower())
@@ -196,7 +157,7 @@ async def check_text(text: str, mode: str, context: str, user_level: str, user_i
     # #endregion
 
     # ── TIER 1: Edit distance check (always runs first, instant) ──
-    tier1_errors = _fallback_check(text)["errors"]
+    tier1_errors = (await asyncio.to_thread(_fallback_check, text))["errors"]
 
     # #region debug-point A:tier1-finished
     _debug_report("A", "checker_service.check_text:tier1", "tier1 fallback finished", {"traceId": trace_id, "tier1ErrorCount": len(tier1_errors), "elapsedMs": round((time.monotonic() - started_at) * 1000, 1)})
@@ -209,19 +170,16 @@ async def check_text(text: str, mode: str, context: str, user_level: str, user_i
         # #region debug-point B:get-engine
         _debug_report("B", "checker_service.check_text:get_engine", "resolving local engine", {"traceId": trace_id})
         # #endregion
-        engine = get_engine()
+        def _run_local_sync():
+            engine = get_engine()
+            if mode == "practice_live":
+                return engine.check_grammar(text, hints_only=True)
+            if mode == "practice_analysis":
+                return engine.analyze_text(text, user_level, task_prompt=task_prompt or context)
+            return engine.check_project(text, user_level)
+
         local_started_at = time.monotonic()
-        # #region debug-point B:local-engine-call
-        _debug_report("B", "checker_service.check_text:local_call", "calling local engine", {"traceId": trace_id, "mode": mode})
-        # #endregion
-        if mode == "practice_live":
-            result = engine.check_grammar(text, hints_only=True)
-        elif mode == "practice_analysis":
-            result = engine.analyze_text(text, user_level, task_prompt=task_prompt or context)
-        elif mode == "project":
-            result = engine.check_project(text, user_level)
-        else:
-            result = engine.check_project(text, user_level)
+        result = await asyncio.to_thread(_run_local_sync)
 
         # #region debug-point B:local-engine-return
         _debug_report("B", "checker_service.check_text:local_return", "local engine returned", {"traceId": trace_id, "errorCount": len(result.get('errors', [])), "elapsedMs": round((time.monotonic() - local_started_at) * 1000, 1)})
@@ -263,8 +221,12 @@ async def check_text(text: str, mode: str, context: str, user_level: str, user_i
 
             result["errors"] = _normalize_error_positions(text, result.get("errors", []))
             result = _merge_results(tier1_errors, result, mode)
-            result["fallback_used"] = False
-            result["engine"] = "llm_fallback"
+            if result.get("evaluation_failed"):
+                result["fallback_used"] = True
+                result["engine"] = "llm_failed"
+            else:
+                result["fallback_used"] = False
+                result["engine"] = "llm_fallback"
             # #region debug-point C:llm-fallback-return
             _debug_report("C", "checker_service.check_text:llm_return", "llm fallback returned", {"traceId": trace_id, "errorCount": len(result.get('errors', [])), "elapsedMs": round((time.monotonic() - started_at) * 1000, 1)})
             # #endregion
@@ -285,7 +247,7 @@ async def check_text(text: str, mode: str, context: str, user_level: str, user_i
         except Exception:
             pass
 
-    if user_id and result.get("engine") in {"local", "llm_fallback"}:
+    if ALLOW_TRAINING_DATA_COLLECTION and user_id and result.get("engine") in {"local", "llm_fallback"}:
         try:
             await log_grammar_pair(
                 get_db(),

@@ -36,7 +36,7 @@ async def _calculate_accuracy(user_id: str) -> float:
     ).to_list(length=200)
 
     for p in practice:
-        score = p.get("overall_score", 0)
+        score = (p.get("overall_score") or 0)
         scores.append(score * 10)
 
     if not scores:
@@ -241,7 +241,7 @@ async def get_dashboard(user=Depends(get_current_user)):
 
     # Practice today
     for p in practice_today_docs[:3]:
-        score = p.get("overall_score", 0)
+        score = (p.get("overall_score") or 0)
         activity.append({
             "text": f"{p.get('task_type', 'Practice').title()} Practice · Score {score}/10",
             "time": _time_label(p.get("submitted_at")),
@@ -352,7 +352,7 @@ async def get_dashboard(user=Depends(get_current_user)):
         submitted = p.get("submitted_at")
         if submitted:
             day_key = submitted.strftime("%a")
-            day_scores[day_key].append(p.get("overall_score", 0) * 10)
+            day_scores[day_key].append((p.get("overall_score") or 0) * 10)
 
     # Build chart for last 7 days in order
     chart = []
@@ -527,7 +527,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
 
     # ── Practice performance ─────────────────────────────────
     practice_scores_trend = [
-        {"label": f"T{i+1}", "score": p.get("overall_score", 0)}
+        {"label": f"T{i+1}", "score": (p.get("overall_score") or 0)}
         for i, p in enumerate(all_practice[-10:])
     ]
     task_type_breakdown: dict = {}
@@ -535,7 +535,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
         ttype = p.get("task_type", "general")
         if ttype not in task_type_breakdown:
             task_type_breakdown[ttype] = {"scores": [], "count": 0}
-        task_type_breakdown[ttype]["scores"].append(p.get("overall_score", 0))
+        task_type_breakdown[ttype]["scores"].append((p.get("overall_score") or 0))
         task_type_breakdown[ttype]["count"] += 1
     task_type_stats = [
         {"type": k, "avg_score": round(sum(v["scores"]) / len(v["scores"]), 1), "count": v["count"]}
@@ -625,8 +625,8 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
         top_e = max(all_errors, key=lambda e: e.get("frequency", 0))
         insights.append({"type": "warning", "icon": "⚠️", "text": f"{top_e.get('error_type','').capitalize()} errors are most common", "detail": f"'{top_e.get('original_word','')}' appears {top_e.get('frequency',0)} times"})
     if len(all_practice) >= 3:
-        recent = [p.get("overall_score", 0) for p in all_practice[-3:]]
-        first3  = [p.get("overall_score", 0) for p in all_practice[:3]]
+        recent = [(p.get("overall_score") or 0) for p in all_practice[-3:]]
+        first3  = [(p.get("overall_score") or 0) for p in all_practice[:3]]
         if sum(recent) / 3 > sum(first3) / 3:
             insights.append({"type": "success", "icon": "💡", "text": "Practice scores are improving!", "detail": f"Avg went from {round(sum(first3)/3,1)} → {round(sum(recent)/3,1)}"})
     streak = profile.get("current_streak", 0)
@@ -644,7 +644,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
         return round(sum(nums) / len(nums), 1)
 
     accuracy = await _calculate_accuracy(user_id)
-    avg_practice_score = round(sum(p.get("overall_score", 0) for p in all_practice) / len(all_practice), 1) if all_practice else 0
+    avg_practice_score = round(sum((p.get("overall_score") or 0) for p in all_practice) / len(all_practice), 1) if all_practice else 0
     all_time_words = sum(p.get("word_count", 0) for p in all_practice)
 
     period_accuracy = 0.0
@@ -702,7 +702,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
             if isinstance(submitted_at, datetime) and submitted_at >= since:
                 period_practice.append(p)
 
-        period_scores = [p.get("overall_score", 0) for p in period_practice if isinstance(p.get("overall_score"), (int, float))]
+        period_scores = [(p.get("overall_score") or 0) for p in period_practice if isinstance(p.get("overall_score"), (int, float))]
         period_accuracy = round(_avg([s * 10 for s in period_scores]), 1) if period_scores else 0
         period_avg_practice_score = _avg(period_scores)
         period_words = int(sum(p.get("word_count", 0) for p in period_practice))
@@ -765,8 +765,8 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
             "by_task_type": task_type_stats,
             "stats": {
                 "total_done": len(all_practice),
-                "best_score": max((p.get("overall_score", 0) for p in all_practice), default=0),
-                "worst_score": min((p.get("overall_score", 0) for p in all_practice), default=0),
+                "best_score": max(((p.get("overall_score") or 0) for p in all_practice), default=0),
+                "worst_score": min(((p.get("overall_score") or 0) for p in all_practice), default=0),
                 "avg_score": avg_practice_score
             }
         },
@@ -795,7 +795,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
 def _practice_trend_graph(records: list) -> list:
     """Fallback: build accuracy graph from raw practice records."""
     return [
-        {"label": f"T{i+1}", "accuracy": round(p.get("overall_score", 0) * 10, 1), "practice_avg": round(p.get("overall_score", 0) * 10, 1), "lessons": 0}
+        {"label": f"T{i+1}", "accuracy": round((p.get("overall_score") or 0) * 10, 1), "practice_avg": round((p.get("overall_score") or 0) * 10, 1), "lessons": 0}
         for i, p in enumerate(records[-8:])
     ]
 

@@ -139,8 +139,9 @@ async def update_daily_stats_after_activity(
 
         # Recalculate average score
         doc = await db.daily_stats.find_one({"user_id": user_id, "date": today})
-        if doc and doc["practice"]["scores"]:
-            avg = sum(doc["practice"]["scores"]) / len(doc["practice"]["scores"])
+        practice_scores = (doc or {}).get("practice", {}).get("scores", [])
+        if practice_scores:
+            avg = sum(practice_scores) / len(practice_scores)
             await db.daily_stats.update_one(
                 {"user_id": user_id, "date": today},
                 {"$set": {"practice.average_score": round(avg, 2)}}
@@ -154,9 +155,11 @@ async def _recalculate_daily_accuracy(user_id: str, target_date: str, db):
     if not doc:
         return
     scores = []
-    if doc["learning"]["quiz_total"] > 0:
-        scores.append(doc["learning"]["quiz_correct"] / doc["learning"]["quiz_total"] * 100)
-    for s in doc["practice"]["scores"]:
+    learning = doc.get("learning") or {}
+    quiz_total = learning.get("quiz_total", 0)
+    if quiz_total > 0:
+        scores.append(learning.get("quiz_correct", 0) / quiz_total * 100)
+    for s in (doc.get("practice") or {}).get("scores", []):
         scores.append(s * 10)
     if scores:
         await db.daily_stats.update_one(
@@ -187,7 +190,9 @@ async def aggregate_weekly_stats(user_id: str, week_start_date: str, db):
 
     all_scores = []
     for d in daily_docs:
-        all_scores.extend(d["practice"]["scores"])
+        for sc in (d.get("practice") or {}).get("scores", []):
+            if sc is not None:
+                all_scores.append(float(sc))
 
     error_by_type = {
         t: _sum(f"errors.by_type.{t}")
@@ -195,7 +200,11 @@ async def aggregate_weekly_stats(user_id: str, week_start_date: str, db):
     }
     most_common = max(error_by_type, key=error_by_type.get) if any(error_by_type.values()) else "none"
     total_quiz_total = _sum("learning.quiz_total")
-    all_accuracy = [d["totals"]["accuracy_percentage"] for d in daily_docs if d["totals"]["accuracy_percentage"] > 0]
+    all_accuracy = [
+        (d.get("totals") or {}).get("accuracy_percentage", 0)
+        for d in daily_docs
+        if ((d.get("totals") or {}).get("accuracy_percentage") or 0) > 0
+    ]
     end_date = (start + timedelta(days=6)).isoformat()
 
     week_doc = {
