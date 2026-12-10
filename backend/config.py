@@ -1,10 +1,11 @@
 """
 config.py — Single config file for WriteWisely Backend
-Handles: Environment variables, MongoDB connection, JWT, Password hashing
+Handles: Environment variables, SecretManager, MongoDB pooling & indexes, JWT, Password hashing
 """
 
 import os
 import asyncio
+import logging
 import subprocess
 import shutil
 from datetime import datetime, timedelta
@@ -14,6 +15,11 @@ from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient
 from jose import JWTError, jwt
 from fastapi import HTTPException
+import bcrypt
+
+from services.secrets_manager import SecretManager, SecretConfigurationError
+
+logger = logging.getLogger("writewisely.config")
 
 # Load .env (prefer backend/.env, then workspace root .env)
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,24 +38,74 @@ def _env_bool(name: str, default: bool = False) -> bool:
     raw = _env(name, "true" if default else "false").lower()
     return raw in {"1", "true", "yes", "on"}
 
-# ─── Environment Variables ────────────────────────────────────
-MONGODB_URL = _env("MONGODB_URL", "mongodb://localhost:27017")
-JWT_SECRET = _env("JWT_SECRET", "dev-secret-key")
+
+def _env_list(name: str, default: str = "") -> list[str]:
+    raw = _env(name, default)
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+# ─── Environment & Secrets Manager ────────────────────────────
+APP_ENV = _env("APP_ENV", "development").lower()
+secret_manager = SecretManager(app_env=APP_ENV)
+
+MONGODB_URL = secret_manager.get_secret(
+    "MONGODB_URL", default="mongodb://localhost:27017/writewisely", required_in_prod=True
+)
+JWT_SECRET = secret_manager.get_secret(
+    "JWT_SECRET",
+    required_in_prod=True,
+    min_length=32,
+    generate_ephemeral_in_dev=True,
+)
 JWT_ALGORITHM = _env("JWT_ALGORITHM", "HS256")
 JWT_EXPIRY_HOURS = int(_env("JWT_EXPIRY_HOURS", "24"))
-OPENROUTER_API_KEY = _env("OPENROUTER_API_KEY", "")
+
+GEMINI_API_KEY = secret_manager.get_secret("GEMINI_API_KEY", default="")
+GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+OPENROUTER_API_KEY = secret_manager.get_secret("OPENROUTER_API_KEY", default="")
 LLM_MODEL = _env("LLM_MODEL", "google/gemma-3-12b-it:free")
-GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
-GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-2.0-flash")
-HF_API_KEY = _env("HF_API_KEY", "")
+
+HF_API_KEY = secret_manager.get_secret("HF_API_KEY", default="")
 HF_MODEL = _env("HF_MODEL", "meta-llama/Llama-3.2-1B-Instruct")
-MAILERSEND_API_KEY = _env("MAILERSEND_API_KEY", "")
+
+# Strict provider allowlist: in production, default to Gemini only to prevent silent unapproved fallbacks
+_default_providers = "gemini" if secret_manager.is_production else "gemini,openrouter,hf"
+ALLOWED_LLM_PROVIDERS = [p.lower() for p in _env_list("ALLOWED_LLM_PROVIDERS", _default_providers)]
+LLM_MAX_CONCURRENCY = int(_env("LLM_MAX_CONCURRENCY", "12"))
+
+MAILERSEND_API_KEY = secret_manager.get_secret("MAILERSEND_API_KEY", default="")
 MAILERSEND_DOMAIN = _env("MAILERSEND_DOMAIN", "")
 SENDER_EMAIL = _env("SENDER_EMAIL", "")
 SENDER_NAME = _env("SENDER_NAME", "WriteWisely")
-ALLOW_OTP_DEV_FALLBACK = _env_bool("ALLOW_OTP_DEV_FALLBACK", True)
-AUTO_START_LOCAL_MONGO = _env_bool("AUTO_START_LOCAL_MONGO", True)
+
+# OTP dev fallback is strictly forbidden in production
+ALLOW_OTP_DEV_FALLBACK = _env_bool("ALLOW_OTP_DEV_FALLBACK", not secret_manager.is_production)
+if secret_manager.is_production and ALLOW_OTP_DEV_FALLBACK:
+    raise SecretConfigurationError("ALLOW_OTP_DEV_FALLBACK must be false in production.")
+
+# Privacy / DPDP guardrail: never collect student drafts for training unless explicitly opted in
+ALLOW_TRAINING_DATA_COLLECTION = _env_bool("ALLOW_TRAINING_DATA_COLLECTION", False)
+
+# Instructor provisioning secret (invite code verified in constant time)
+INSTRUCTOR_INVITE_CODE = secret_manager.get_secret("INSTRUCTOR_INVITE_CODE", default="")
+
+# CORS & Security
+ALLOWED_ORIGINS = _env_list(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+)
+RATE_LIMIT_ENABLED = _env_bool("RATE_LIMIT_ENABLED", True)
+
+# Local Mongo Recovery & Pool Sizing
+USE_IN_MEMORY_DB = _env_bool("USE_IN_MEMORY_DB", False)
+if secret_manager.is_production and USE_IN_MEMORY_DB:
+    raise SecretConfigurationError("USE_IN_MEMORY_DB must be false in production.")
+
+AUTO_START_LOCAL_MONGO = _env_bool("AUTO_START_LOCAL_MONGO", not secret_manager.is_production)
 LOCAL_MONGO_DBPATH = _env("LOCAL_MONGO_DBPATH", "")
+MONGO_MAX_POOL_SIZE = int(_env("MONGO_MAX_POOL_SIZE", "50"))
+MONGO_MIN_POOL_SIZE = int(_env("MONGO_MIN_POOL_SIZE", "5"))
 
 # ─── MongoDB Connection ───────────────────────────────────────
 client: AsyncIOMotorClient = None
@@ -80,13 +136,7 @@ def _find_mongod_executable() -> str | None:
 
 
 def _resolve_local_mongo_dbpath() -> Path:
-    """Resolve the dbpath for local mongod auto-start.
-
-    Order:
-    1) LOCAL_MONGO_DBPATH env (absolute or relative to backend dir)
-    2) backend/.mongo-data-recovered when present
-    3) backend/.mongo-data
-    """
+    """Resolve the dbpath for local mongod auto-start."""
     if LOCAL_MONGO_DBPATH:
         candidate = Path(LOCAL_MONGO_DBPATH)
         if not candidate.is_absolute():
@@ -123,13 +173,12 @@ async def _try_start_local_mongo() -> bool:
     if not _is_localhost_mongo_url(MONGODB_URL):
         return False
 
-    # If Mongo is already up, treat as success.
     if await _wait_for_mongo_ready(MONGODB_URL, attempts=1, delay_seconds=0):
         return True
 
     mongod_executable = _find_mongod_executable()
     if not mongod_executable:
-        print("[WARN] mongod executable not found; cannot auto-start local MongoDB.")
+        logger.warning("mongod executable not found; cannot auto-start local MongoDB.")
         return False
 
     data_dir = _resolve_local_mongo_dbpath()
@@ -158,39 +207,64 @@ async def _try_start_local_mongo() -> bool:
             creationflags=creationflags,
         )
     except Exception as e:
-        print(f"[WARN] Failed to launch local mongod process: {e}")
+        logger.warning("Failed to launch local mongod process: %s", e)
         return False
 
     ready = await _wait_for_mongo_ready(MONGODB_URL, attempts=12, delay_seconds=0.5)
     if ready:
-        print(f"[INFO] Auto-started local MongoDB using {mongod_executable}")
-        print(f"[INFO] Local MongoDB dbpath: {data_dir}")
+        logger.info("Auto-started local MongoDB using %s", mongod_executable)
         return True
 
-    print("[WARN] Local mongod process started but did not become ready.")
+    logger.warning("Local mongod process started but did not become ready.")
     return False
 
 
 async def connect_db():
-    """Connect to MongoDB on app startup — retries 3 times with 2s delay."""
+    """Connect to MongoDB (or in-memory mongomock-motor in dev/test when USE_IN_MEMORY_DB=true)."""
     global client, db
+    if USE_IN_MEMORY_DB:
+        from mongomock_motor import AsyncMongoMockClient
+        client = AsyncMongoMockClient()
+        db = client.writewisely
+        await db.users.create_index("email", unique=True)
+        await db.users.create_index("cohort_id")
+        await db.practice_records.create_index([("user_id", 1), ("submitted_at", -1)])
+        await db.practice_records.create_index([("cohort_id", 1), ("review_status", 1)])
+        print("[OK] Connected to in-memory test MongoDB (mongomock-motor)")
+        return
+
     attempted_local_autostart = False
 
     for attempt in range(1, 4):
         try:
-            client = AsyncIOMotorClient(MONGODB_URL, serverSelectionTimeoutMS=5000)
+            client = AsyncIOMotorClient(
+                MONGODB_URL,
+                serverSelectionTimeoutMS=5000,
+                connectTimeoutMS=5000,
+                socketTimeoutMS=15000,
+                maxPoolSize=MONGO_MAX_POOL_SIZE,
+                minPoolSize=MONGO_MIN_POOL_SIZE,
+                maxIdleTimeMS=30000,
+                retryWrites=True,
+            )
             db = client.writewisely
 
             # Test connection
-            await client.admin.command('ping')
+            await client.admin.command("ping")
 
-            # Create indexes
+            # Create indexes (idempotent)
             await db.users.create_index("email", unique=True)
+            await db.users.create_index("cohort_id")
+            await db.users.create_index("app_role")
             await db.otp_store.create_index("email")
-            await db.otp_store.create_index("expires_at", expireAfterSeconds=0)  # TTL
+            await db.otp_store.create_index("expires_at", expireAfterSeconds=0)
             await db.learning_progress.create_index([("user_id", 1), ("level_number", 1)])
             await db.error_patterns.create_index([("user_id", 1), ("frequency", -1)])
             await db.practice_records.create_index([("user_id", 1), ("submitted_at", -1)])
+            await db.practice_records.create_index([("user_id", 1), ("task_id", 1), ("submitted_at", -1)])
+            await db.practice_records.create_index([("user_id", 1), ("review_status", 1), ("submitted_at", -1)])
+            await db.practice_records.create_index([("cohort_id", 1), ("review_status", 1), ("submitted_at", -1)])
+            await db.practice_records.create_index("parent_submission_id")
             await db.projects.create_index([("user_id", 1), ("updated_at", -1)])
             await db.chat_history.create_index([("user_id", 1), ("updated_at", -1)])
             await db.chat_history.create_index([("user_id", 1), ("title", 1)])
@@ -200,9 +274,10 @@ async def connect_db():
             await db.daily_stats.create_index([("user_id", 1), ("date", 1)], unique=True, background=True)
             await db.weekly_stats.create_index([("user_id", 1), ("week_start", 1)], unique=True, background=True)
             await db.monthly_stats.create_index([("user_id", 1), ("month", 1), ("year", 1)], unique=True, background=True)
+            await db.cohorts.create_index("cohort_id", unique=True)
 
             print("[OK] Connected to MongoDB")
-            return  # success — stop retrying
+            return
         except Exception as e:
             print(f"[WARN] MongoDB connection attempt {attempt}/3 failed: {e}")
 
@@ -233,7 +308,7 @@ def get_db():
     if db is None:
         raise HTTPException(
             status_code=503,
-            detail="Database unavailable. Please try again in a moment."
+            detail="Database unavailable. Please try again in a moment.",
         )
     return db
 
@@ -244,14 +319,17 @@ def generate_session_id() -> str:
     return uuid.uuid4().hex
 
 
-def create_jwt_token(user_id: str, session_id: str) -> str:
-    """Create a JWT token for a user session."""
-    expire = datetime.utcnow() + timedelta(hours=JWT_EXPIRY_HOURS)
+def create_jwt_token(user_id: str, session_id: str, app_role: str = "learner", cohort_id: str = "") -> str:
+    """Create a JWT token for a user session with RBAC role claim."""
+    now = datetime.utcnow()
+    expire = now + timedelta(hours=JWT_EXPIRY_HOURS)
     payload = {
         "sub": str(user_id),
         "sid": session_id,
+        "role": app_role or "learner",
+        "cohort_id": cohort_id or "",
         "exp": expire,
-        "iat": datetime.utcnow()
+        "iat": now,
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
@@ -272,12 +350,9 @@ def verify_jwt_token(token: str) -> dict:
 
 
 # ─── Password Hashing ─────────────────────────────────────────
-import bcrypt
-
-
 def hash_password(password: str) -> str:
     """Hash a password using bcrypt."""
-    salt = bcrypt.gensalt()
+    salt = bcrypt.gensalt(rounds=12)
     return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
 
@@ -285,5 +360,5 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a password against its hash."""
     return bcrypt.checkpw(
         plain_password.encode("utf-8"),
-        hashed_password.encode("utf-8")
+        hashed_password.encode("utf-8"),
     )
