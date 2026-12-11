@@ -1,222 +1,259 @@
 """
-routes/practice.py — Practice Mode Routes
-Templates, Live Check, Submissions, History
+routes/practice.py — Practice Mode & Placement Writing Lab Routes
+
+Key industry-grade guarantees:
+- Zero blocking debug HTTP calls on the FastAPI event loop
+- In-memory cached template catalog (with Placement Writing Lab always unlocked for pilot cohorts)
+- Strict task-mode enforcement:
+    * unaided (Baseline A / Unseen Transfer B): rejects live AI hints with 403
+    * hints_only (Placement Lab practice): strips direct auto-rewrites; returns guiding hints only
+- Scoring integrity: NEVER saves a fallback 5.0/10 score on evaluation failure!
+  Marks failed evaluations `review_status = "unscored"`, `overall_score = None`, records
+  `rubric_version`, `model_name`, `provider`, and excludes them from averages & stats.
+- Linked Draft -> Feedback -> Revision chain via `parent_submission_id` & `attempt_stage`.
 """
 
-from fastapi import APIRouter, HTTPException, Depends
-from datetime import datetime
-from pydantic import BaseModel
-from typing import Optional
-from pathlib import Path
+from __future__ import annotations
+
 import json
-import os
-import time
-import urllib.request
+import logging
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Optional
+
+from bson import ObjectId
+from bson.errors import InvalidId
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from config import get_db
 from middleware.auth_middleware import get_current_user
+from models.schemas import SubmitPracticeRequest
+from services import analytics_service
 from services.checker_service import check_text
 from services.pattern_service import (
-    add_credits, save_errors, get_badges, update_streak,
-    CREDIT_VALUES, calculate_practice_credits, check_practice_badges
+    add_credits,
+    calculate_practice_credits,
+    check_practice_badges,
+    save_errors,
+    update_streak,
 )
-from services import analytics_service
-from models.schemas import SubmitPracticeRequest
+from services.placement_evaluator import (
+    RUBRIC_VERSION,
+    evaluate_placement_submission,
+    run_local_grammar_offthread,
+    strip_corrections_for_hints_only,
+)
 
+logger = logging.getLogger("writewisely.practice")
 router = APIRouter()
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+_TEMPLATES_CACHE: Optional[list] = None
+_TEMPLATES_MTIME: float = 0.0
 
-
-# #region debug-point D:debug-helper
-def _debug_report(hypothesis_id: str, location: str, msg: str, data: dict | None = None) -> None:
-    env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", ".dbg", "live-suggestions-stuck.env")
-    url = "http://127.0.0.1:7778/event"
-    session_id = "live-suggestions-stuck"
-    try:
-        with open(os.path.normpath(env_path), "r", encoding="utf-8") as env_file:
-            for raw_line in env_file:
-                line = raw_line.strip()
-                if line.startswith("DEBUG_SERVER_URL="):
-                    url = line.split("=", 1)[1]
-                elif line.startswith("DEBUG_SESSION_ID="):
-                    session_id = line.split("=", 1)[1]
-    except Exception:
-        pass
-    payload = {
-        "sessionId": session_id,
-        "runId": "pre-fix",
-        "hypothesisId": hypothesis_id,
-        "location": location,
-        "msg": f"[DEBUG] {msg}",
-        "data": data or {},
-        "ts": int(time.time() * 1000),
-    }
-    try:
-        urllib.request.urlopen(
-            urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-            ),
-            timeout=0.8,
-        ).read()
-    except Exception:
-        pass
-# #endregion
-
-
-# ─── Helper ────────────────────────────────────────────────────
 
 def _level_name(level_num: int) -> str:
     if level_num <= 10:
         return "beginner"
-    elif level_num <= 20:
+    if level_num <= 20:
         return "intermediate"
     return "advanced"
 
 
 def _get_templates() -> list:
-    """Load practice templates from JSON file."""
+    """Load practice templates with mtime-aware in-memory cache."""
+    global _TEMPLATES_CACHE, _TEMPLATES_MTIME
+    path = DATA_DIR / "practice_templates.json"
     try:
-        with open(DATA_DIR / "practice_templates.json", "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return data.get("templates", [])
+        mtime = path.stat().st_mtime
+        if _TEMPLATES_CACHE is None or mtime != _TEMPLATES_MTIME:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            _TEMPLATES_CACHE = data.get("templates", [])
+            _TEMPLATES_MTIME = mtime
+        return _TEMPLATES_CACHE
     except FileNotFoundError:
         return []
 
 
+def _is_scored_record(rec: dict) -> bool:
+    if rec.get("review_status") == "unscored":
+        return False
+    if rec.get("overall_score") is None:
+        return False
+    if rec.get("fallback_used") is True and rec.get("review_status") != "instructor_verified":
+        return False
+    return True
+
+
 def _type_icon(task_type: str) -> str:
     icons = {
-        "email": "📧",
-        "letter": "📄",
-        "report": "📊",
-        "conversation": "💬",
-        "article": "📰",
-        "essay": "📝",
+        "email": "email",
+        "professional_email": "email",
+        "letter": "document",
+        "report": "report",
+        "status_update": "status",
+        "handover": "handover",
+        "escalation": "escalation",
+        "meeting_followup": "meeting",
+        "clarification": "clarification",
+        "conversation": "chat",
+        "article": "article",
+        "essay": "essay",
     }
-    return icons.get(task_type, "📝")
+    return icons.get(task_type, "document")
 
 
 # ─── GET /api/practice/templates ──────────────────────────────
 @router.get("/templates")
-async def get_templates(user=Depends(get_current_user)):
-    """Return task templates filtered/tagged by user level."""
+async def get_templates(
+    track: Optional[str] = Query(default=None, description="Filter by track: 'placement_lab' or 'all'"),
+    user=Depends(get_current_user),
+):
+    """Return task templates (Placement Writing Lab tasks are always unlocked for cohort learners)."""
     db = get_db()
     user_level_num = user.get("profile", {}).get("current_level", 1)
     level_cat = _level_name(user_level_num)
-
-    # Level visibility rules
     level_order = {"beginner": 0, "intermediate": 1, "advanced": 2}
     user_level_order = level_order.get(level_cat, 0)
 
     templates = _get_templates()
+    if track == "placement_lab":
+        templates = [t for t in templates if t.get("track") == "placement_lab"]
 
-    # Enrich templates with per-user data
+    # Batch-fetch user's practice records in a single query (eliminates N+1 queries)
+    all_records = await db.practice_records.find(
+        {"user_id": user["id"]}
+    ).sort("submitted_at", -1).to_list(length=500)
+
+    records_by_task: dict[str, list] = {}
+    for rec in all_records:
+        tid = rec.get("task_id")
+        if tid:
+            records_by_task.setdefault(tid, []).append(rec)
+
     enriched = []
     for t in templates:
+        is_pl = t.get("track") == "placement_lab"
         t_level = t.get("level", "beginner")
         t_level_order = level_order.get(t_level, 0)
 
-        # Synthesize a short description if not present
-        if not t.get("description"):
-            prompt_first_line = t.get("prompt", "").split("\n")[0]
-            t = dict(t)  # don't mutate original
-            t["description"] = prompt_first_line[:100] + ("..." if len(prompt_first_line) > 100 else "")
-
-        # Only show current level + one above (locked)
-        if t_level_order > user_level_order + 1:
+        if not is_pl and t_level_order > user_level_order + 1:
             continue
 
-        locked = t_level_order > user_level_order
+        locked = False if is_pl else (t_level_order > user_level_order)
 
-        # Fetch user's practice records for this task
-        records = await db.practice_records.find(
-            {"user_id": user["id"], "task_id": t["task_id"]}
-        ).sort("submitted_at", -1).to_list(length=5)
+        item = dict(t)
+        if not item.get("description"):
+            prompt_first = item.get("prompt", "").split("\n")[0]
+            item["description"] = prompt_first[:130] + ("..." if len(prompt_first) > 130 else "")
 
-        times_done = len(records)
-        last_score = records[0].get("overall_score") if records else None
+        recs = records_by_task.get(item["task_id"], [])
+        scored_recs = [r for r in recs if _is_scored_record(r)]
+        unscored_recs = [r for r in recs if not _is_scored_record(r)]
+        has_revision = any(
+            r.get("attempt_stage") == "revision" or r.get("parent_submission_id") or r.get("attempt_number", 1) >= 2
+            for r in recs
+        )
+
+        if not recs:
+            lab_status = "not_started"
+        elif unscored_recs and not scored_recs:
+            lab_status = "unscored_pending"
+        elif has_revision:
+            lab_status = "revision_completed"
+        else:
+            lab_status = "draft_submitted"
 
         enriched.append({
-            **t,
+            **item,
             "locked": locked,
-            "times_done": times_done,
-            "last_score": last_score,
-            "icon": _type_icon(t.get("type", "")),
+            "times_done": len(recs),
+            "last_score": scored_recs[0].get("overall_score") if scored_recs else None,
+            "last_review_status": recs[0].get("review_status", "scored") if recs else None,
+            "lab_status": lab_status,
+            "has_revision": has_revision,
+            "icon": _type_icon(item.get("type", "")),
         })
 
-    # Sort: unlocked first, then locked; within each group by difficulty
-    enriched.sort(key=lambda x: (x["locked"], x.get("difficulty", 1)))
-
+    # Placement Lab tasks first, then unlocked legacy tasks, then locked legacy tasks
+    enriched.sort(key=lambda x: (0 if x.get("track") == "placement_lab" else 1, x["locked"], x.get("difficulty", 1)))
     return {"templates": enriched, "user_level": level_cat}
 
 
 # ─── GET /api/practice/templates/:taskId ──────────────────────
 @router.get("/templates/{task_id}")
 async def get_template(task_id: str, user=Depends(get_current_user)):
-    """Get single template details with user history."""
+    """Get single template details with linked draft/revision history."""
     db = get_db()
     templates = _get_templates()
     task = next((t for t in templates if t["task_id"] == task_id), None)
-
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # Fetch user records for this task
     records = await db.practice_records.find(
         {"user_id": user["id"], "task_id": task_id}
-    ).sort("submitted_at", -1).to_list(length=10)
+    ).sort("submitted_at", -1).to_list(length=15)
+
+    scored_recs = [r for r in records if _is_scored_record(r)]
 
     return {
         **task,
         "icon": _type_icon(task.get("type", "")),
         "times_done": len(records),
-        "last_score": records[0].get("overall_score") if records else None,
+        "last_score": scored_recs[0].get("overall_score") if scored_recs else None,
         "history": [
             {
                 "practice_id": str(r["_id"]),
-                "overall_score": r.get("overall_score"),
+                "overall_score": r.get("overall_score") if _is_scored_record(r) else None,
+                "review_status": r.get("review_status", "scored" if _is_scored_record(r) else "unscored"),
+                "rubric_version": r.get("rubric_version", RUBRIC_VERSION),
+                "rubric_scores": r.get("rubric_scores") or r.get("analysis", {}).get("category_scores", {}),
+                "attempt_stage": r.get("attempt_stage", "draft"),
+                "attempt_number": r.get("attempt_number", 1),
+                "parent_submission_id": r.get("parent_submission_id"),
+                "submitted_text": r.get("submitted_text", ""),
                 "credits_earned": r.get("credits_earned", 0),
                 "submitted_at": r.get("submitted_at"),
-                "mode": r.get("mode"),
+                "mode": r.get("task_mode") or r.get("mode"),
             }
-            for r in records[:5]
+            for r in records[:10]
         ],
     }
 
 
 # ─── POST /api/practice/check (live mode) ─────────────────────
-
 class CheckLiveRequest(BaseModel):
-    text: str
+    text: str = Field(..., max_length=12000)
     task_type: str = "general"
+    task_id: Optional[str] = None
+    hints_only: bool = True
 
 
 @router.post("/check")
 async def check_live(data: CheckLiveRequest, user=Depends(get_current_user)):
-    """Live mode check — returns hints only (no corrections shown)."""
-
-    trace_id = f"practice_live:{len(data.text)}:{abs(hash((data.text or '')[:32]))}"
-    started_at = time.monotonic()
-    # #region debug-point D:route-start
-    _debug_report("D", "practice.check_live:start", "practice live route entered", {"traceId": trace_id, "textLength": len(data.text), "taskType": data.task_type})
-    # #endregion
+    """
+    Live mode check:
+    - Rejects with 403 if the task is an `unaided` assessment (Baseline A / Transfer B).
+    - In Hints-Only mode, strictly strips direct correction/suggestion rewrites.
+    """
+    if data.task_id:
+        task = next((t for t in _get_templates() if t["task_id"] == data.task_id), None)
+        if task and task.get("task_mode") == "unaided":
+            raise HTTPException(
+                status_code=403,
+                detail="Live AI hints are disabled for unaided baseline and transfer assessments.",
+            )
 
     trimmed = data.text.strip()
     if not trimmed or not any(ch.isalpha() for ch in trimmed):
-        # #region debug-point D:route-empty-return
-        _debug_report("D", "practice.check_live:empty_return", "practice live route returned early", {"traceId": trace_id})
-        # #endregion
         return {"errors": [], "error_count": {"spelling": 0, "grammar": 0}}
 
     user_level_num = user.get("profile", {}).get("current_level", 1)
     level_cat = _level_name(user_level_num)
 
     try:
-        # #region debug-point D:route-before-check-text
-        _debug_report("D", "practice.check_live:before_check_text", "calling checker service", {"traceId": trace_id, "level": level_cat})
-        # #endregion
         result = await check_text(
             text=data.text,
             mode="practice_live",
@@ -224,71 +261,51 @@ async def check_live(data: CheckLiveRequest, user=Depends(get_current_user)):
             user_level=level_cat,
             user_id=user["id"],
         )
-        # #region debug-point D:route-after-check-text
-        _debug_report("D", "practice.check_live:after_check_text", "checker service returned", {"traceId": trace_id, "errorCount": len(result.get('errors', [])), "engine": result.get('engine'), "elapsedMs": round((time.monotonic() - started_at) * 1000, 1)})
-        # #endregion
-    except Exception as e:
-        print(f"⚠️ Live check failed: {e}")
-        # #region debug-point E:route-error
-        _debug_report("E", "practice.check_live:error", "practice live route failed", {"traceId": trace_id, "error": str(e), "elapsedMs": round((time.monotonic() - started_at) * 1000, 1)})
-        # #endregion
+    except Exception as exc:
+        logger.warning("Live check failed (%s)", type(exc).__name__)
         return {"errors": [], "error_count": {"spelling": 0, "grammar": 0}}
 
     errors = result.get("errors", [])
 
+    if data.hints_only:
+        cleaned_errors = strip_corrections_for_hints_only(errors)
+    else:
+        cleaned_errors = []
+        for err in errors:
+            raw_type = str(err.get("type", "grammar")).strip().lower().replace(" ", "_")
+            is_spelling = raw_type == "spelling" or str(err.get("color", "")).lower() == "red"
+            err_type = "spelling" if is_spelling else "grammar"
+            cleaned_errors.append({
+                "type": err_type,
+                "word": (err.get("word") or err.get("original") or "").strip(),
+                "hint": err.get("hint", "Check this phrase"),
+                "position": err.get("position", {}),
+                "severity": err.get("severity", "minor"),
+                "color": "red" if is_spelling else "yellow",
+            })
 
-    # Strip corrections — live mode shows hints only
-    cleaned_errors = []
-    for err in errors:
-        raw_type = str(err.get("type", "grammar")).strip().lower().replace(" ", "_")
-        raw_color = str(err.get("color", "")).strip().lower()
-        is_spelling = raw_type == "spelling" or raw_color == "red"
-        err_type = "spelling" if is_spelling else "grammar"
-        color = "red" if is_spelling else "yellow"
-
-        position = err.get("position", {}) or {}
-        start = position.get("start")
-        end = position.get("end")
-
-        word = (err.get("word") or err.get("original") or "").strip()
-        if not word and isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(data.text):
-            word = data.text[start:end]
-
-        cleaned_errors.append({
-            "type": err_type,
-            "word": word,
-            "hint": err.get("hint", "Check this word"),
-            "suggestion": err.get("correction") or err.get("suggestion") or "",
-            "position": position,
-            "severity": err.get("severity", "minor"),
-            "color": color,
-        })
-
-    # Count by type
-    error_count = {"spelling": 0, "grammar": 0}
-    for err in cleaned_errors:
-        t = err["type"]
-        if t == "spelling":
-            error_count["spelling"] += 1
-        else:
-            error_count["grammar"] += 1
-
-    # #region debug-point D:route-return
-    _debug_report("D", "practice.check_live:return", "practice live route returning", {"traceId": trace_id, "cleanedErrorCount": len(cleaned_errors), "errorCount": error_count, "elapsedMs": round((time.monotonic() - started_at) * 1000, 1)})
-    # #endregion
-    return {"errors": cleaned_errors, "error_count": error_count}
+    error_count = {
+        "spelling": sum(1 for e in cleaned_errors if e["type"] == "spelling"),
+        "grammar": sum(1 for e in cleaned_errors if e["type"] != "spelling"),
+    }
+    return {"errors": cleaned_errors, "error_count": error_count, "hints_only": True}
 
 
 # ─── POST /api/practice/submit ───────────────────────────────
 @router.post("/submit")
 async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_user)):
-    """Full submission — LLM analysis — save record — award credits."""
+    """
+    Submit a writing draft or revision.
+    - Placement Writing Lab tasks use the 5-dimension rubric evaluator (evidence quotes + version).
+    - NEVER fabricates a fallback 5.0/10 score on failure; marks attempt `review_status = "unscored"`
+      with `overall_score = None` and excludes it from averages/stats until instructor review.
+    """
     db = get_db()
     user_id = user["id"]
+    cohort_id = user.get("cohort_id", "default-pilot")
     user_level_num = user.get("profile", {}).get("current_level", 1)
     level_name = _level_name(user_level_num)
 
-    # ── Load task template ──────────────────────────────────
     templates = {t["task_id"]: t for t in _get_templates()}
     task = templates.get(data.task_id, {})
 
@@ -296,207 +313,270 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
     task_type = task.get("type", "general")
     task_credits = task.get("credits", 30)
     context_type = task.get("context", task_type)
+    is_placement_lab = task.get("track") == "placement_lab"
+    effective_mode = task.get("task_mode") or data.mode
 
-    # ── Input check ────────────────────────────────────────
     stripped_text = data.text.strip()
     word_count = len(stripped_text.split()) if stripped_text else 0
     if word_count == 0:
-        raise HTTPException(
-            status_code=400,
-            detail="Please write something before submitting."
-        )
+        raise HTTPException(status_code=400, detail="Please write something before submitting.")
 
-    # ── Full analysis via LLM ─────────────────────────────
-    try:
-        analysis = await check_text(
-            text=data.text,
-            mode="practice_analysis",
-            context=context_type,
-            user_level=level_name,
-            user_id=user_id,
-            task_prompt=task_prompt
-        )
-    except Exception as e:
-        print(f"⚠️ Analysis failed: {e}")
-        analysis = {
-            "overall_score": 5.0,
-            "category_scores": {
-                "spelling": 5, "grammar": 5,
-                "sentence_structure": 5, "tone": 5, "completeness": 5
-            },
-            "errors": [],
-            "improved_version": data.text,
-            "strengths": ["Good effort! Keep practicing."],
-            "areas_to_improve": ["Continue to practice regularly."],
-            "fallback_used": True
-        }
+    # Validate parent_submission_id ownership if submitting a linked revision
+    parent_submission_id = None
+    root_submission_id = None
+    attempt_stage = data.attempt_stage
+    if data.parent_submission_id:
+        try:
+            parent_oid = ObjectId(data.parent_submission_id)
+        except (InvalidId, TypeError):
+            raise HTTPException(status_code=400, detail="Invalid parent_submission_id.")
+        parent_doc = await db.practice_records.find_one({"_id": parent_oid, "user_id": user_id})
+        if not parent_doc:
+            raise HTTPException(status_code=404, detail="Referenced draft submission not found.")
+        parent_submission_id = str(parent_doc["_id"])
+        root_submission_id = parent_doc.get("root_submission_id") or parent_submission_id
+        attempt_stage = "revision"
 
-    score = float(analysis.get("overall_score", 5.0))
+    # ── Evaluate submission (NO silent fake 5.0 fallback!) ──
+    if is_placement_lab:
+        local_errs = (
+            []
+            if effective_mode == "unaided"
+            else strip_corrections_for_hints_only(
+                await run_local_grammar_offthread(data.text, hints_only=True)
+            )
+        )
+        analysis = await evaluate_placement_submission(
+            task, data.text, task_mode=effective_mode, local_errors=local_errs
+        )
+    else:
+        try:
+            raw_analysis = await check_text(
+                text=data.text,
+                mode="practice_analysis",
+                context=context_type,
+                user_level=level_name,
+                user_id=user_id,
+                task_prompt=task_prompt,
+            )
+            raw_score = raw_analysis.get("overall_score")
+            if raw_analysis.get("fallback_used") or raw_analysis.get("evaluation_failed") or raw_score is None:
+                analysis = {
+                    **raw_analysis,
+                    "review_status": "unscored",
+                    "overall_score": None,
+                    "rubric_version": "legacy_v2.0",
+                    "model_name": raw_analysis.get("engine"),
+                    "provider": raw_analysis.get("engine"),
+                    "fallback_used": True,
+                    "evaluation_error": raw_analysis.get("error_code") or "evaluation_failed",
+                }
+            else:
+                analysis = {
+                    **raw_analysis,
+                    "review_status": "scored",
+                    "overall_score": round(float(raw_score), 1),
+                    "rubric_version": "legacy_v2.0",
+                    "model_name": raw_analysis.get("engine", "local"),
+                    "provider": raw_analysis.get("engine", "local"),
+                    "fallback_used": False,
+                }
+        except Exception as exc:
+            logger.warning("Practice evaluation failed (%s); saving as unscored.", type(exc).__name__)
+            analysis = {
+                "review_status": "unscored",
+                "overall_score": None,
+                "category_scores": {},
+                "errors": [],
+                "improved_version": "",
+                "strengths": [],
+                "areas_to_improve": [],
+                "confidence_note": "Automated evaluation failed. Attempt saved as unscored for review.",
+                "rubric_version": "legacy_v2.0",
+                "model_name": None,
+                "provider": None,
+                "fallback_used": True,
+                "evaluation_error": f"exception:{type(exc).__name__}",
+            }
+
+    review_status = analysis.get("review_status", "unscored")
+    score = analysis.get("overall_score")  # float or None
     total_errors = len(analysis.get("errors", []))
+    is_scored = review_status == "scored" and score is not None
 
-    # ── Check if first time this task type ─────────────────
-    existing_type_count = await db.practice_records.count_documents({
-        "user_id": user_id,
-        "task_type": task_type
-    })
-    is_first_time_type = existing_type_count == 0
+    # Award credits only for genuinely scored attempts
+    credits = 0
+    if is_scored:
+        existing_type_count = await db.practice_records.count_documents({
+            "user_id": user_id,
+            "task_type": task_type,
+        })
+        credits_breakdown = calculate_practice_credits(
+            base_credits=task_credits,
+            score=float(score),
+            is_first_time_type=(existing_type_count == 0),
+            total_errors=total_errors,
+        )
+        credits = credits_breakdown["total"]
 
-    # ── Calculate credits ──────────────────────────────────
-    credits_breakdown = calculate_practice_credits(
-        base_credits=task_credits,
-        score=score,
-        is_first_time_type=is_first_time_type,
-        total_errors=total_errors
-    )
-    credits = credits_breakdown["total"]
-
-    # ── Save practice record ───────────────────────────────
     record = {
         "user_id": user_id,
+        "cohort_id": cohort_id,
         "task_id": data.task_id,
         "task_type": task_type,
+        "track": task.get("track", "legacy"),
+        "pair_role": task.get("pair_role"),
+        "task_mode": effective_mode,
         "task_prompt": task_prompt,
         "submitted_text": data.text,
         "word_count": word_count,
         "mode": data.mode,
         "attempt_number": data.attempt_number,
+        "attempt_stage": attempt_stage,
+        "parent_submission_id": parent_submission_id,
+        "root_submission_id": root_submission_id,
         "submitted_at": datetime.utcnow(),
+        "review_status": review_status,
+        "overall_score": float(score) if is_scored else None,
+        "rubric_scores": analysis.get("rubric_scores") or (analysis.get("category_scores") if is_scored else None),
+        "rubric_version": analysis.get("rubric_version", RUBRIC_VERSION),
+        "model_name": analysis.get("model_name"),
+        "provider": analysis.get("provider"),
+        "evidence_quotes": analysis.get("evidence_quotes", {}),
+        "confidence_note": analysis.get("confidence_note"),
+        "token_usage": analysis.get("token_usage"),
+        "evaluation_error": analysis.get("evaluation_error"),
         "analysis": analysis,
-        "overall_score": score,
         "errors_found": total_errors,
         "credits_earned": credits,
-        "fallback_used": analysis.get("fallback_used", False)
+        "fallback_used": not is_scored,
     }
 
     insert_result = await db.practice_records.insert_one(record)
     practice_id = str(insert_result.inserted_id)
 
-    # ── Award credits + update streak ──────────────────────
     new_credit_total = 0
     if credits > 0:
-        new_credit_total = await add_credits(
-            user_id, credits,
-            f"Practice: {task_type} (score {score})"
-        )
+        new_credit_total = await add_credits(user_id, credits, f"Practice: {task_type} (score {score})")
 
     await update_streak(user_id)
-
-    # ── Update total words written ─────────────────────────
     await db.users.update_one(
-        {"_id": __import__("bson").ObjectId(user_id)},
-        {"$inc": {"profile.total_words_written": word_count}}
+        {"_id": ObjectId(user_id)},
+        {"$inc": {"profile.total_words_written": word_count}},
     )
 
-    # ── Save error patterns ────────────────────────────────
     if analysis.get("errors"):
         try:
             await save_errors(user_id, analysis["errors"], "practice")
         except Exception:
             pass
 
-    # ── Check badges ───────────────────────────────────────
     try:
         newly_earned_badges = await check_practice_badges(user_id, db)
     except Exception:
         newly_earned_badges = []
 
-    # Get current user for streak info
-    updated_user = await db.users.find_one(
-        {"_id": __import__("bson").ObjectId(user_id)}
-    )
+    updated_user = await db.users.find_one({"_id": ObjectId(user_id)})
     current_streak = updated_user.get("profile", {}).get("current_streak", 0) if updated_user else 0
 
-    # ─── Analytics Tracking ────────────────────────────────
-    try:
-        from datetime import date
-        error_counts = analytics_service.count_errors_by_type(analysis.get("errors", []))
-        week_start = (date.today() - __import__('datetime').timedelta(days=date.today().weekday())).isoformat()
-        await analytics_service.update_daily_stats_after_activity(
-            user_id=user_id,
-            activity_type="practice",
-            data={
-                "score": score,
-                "words": word_count,
-                "credits": credits,
-                "task_type": task_type,
-                "total_errors": total_errors,
-                "error_counts": error_counts
-            },
-            db=db
-        )
-        await analytics_service.aggregate_weekly_stats(user_id, week_start, db)
-        today = date.today()
-        await analytics_service.aggregate_monthly_stats(user_id, today.month, today.year, db)
-    except Exception as _ae:
-        print(f"⚠️ Analytics update failed (non-fatal): {_ae}")
+    # Update analytics ONLY with genuinely scored attempts (unscored never pollutes averages)
+    if is_scored:
+        try:
+            error_counts = analytics_service.count_errors_by_type(analysis.get("errors", []))
+            week_start = (date.today() - timedelta(days=date.today().weekday())).isoformat()
+            await analytics_service.update_daily_stats_after_activity(
+                user_id=user_id,
+                activity_type="practice",
+                data={
+                    "score": float(score),
+                    "words": word_count,
+                    "credits": credits,
+                    "task_type": task_type,
+                    "total_errors": total_errors,
+                    "error_counts": error_counts,
+                },
+                db=db,
+            )
+            await analytics_service.aggregate_weekly_stats(user_id, week_start, db)
+            today = date.today()
+            await analytics_service.aggregate_monthly_stats(user_id, today.month, today.year, db)
+        except Exception as exc:
+            logger.warning("Analytics update failed (%s)", type(exc).__name__)
 
-    # ── Build response ─────────────────────────────────────
     return {
         "practice_id": practice_id,
-        "overall_score": score,
+        "review_status": review_status,
+        "overall_score": float(score) if is_scored else None,
+        "rubric_version": analysis.get("rubric_version", RUBRIC_VERSION),
+        "model_name": analysis.get("model_name"),
+        "provider": analysis.get("provider"),
+        "task_mode": effective_mode,
+        "attempt_stage": attempt_stage,
+        "parent_submission_id": parent_submission_id,
         "category_scores": analysis.get("category_scores", {}),
+        "rubric_scores": analysis.get("rubric_scores"),
+        "criterion_feedback": analysis.get("criterion_feedback", {}),
+        "evidence_quotes": analysis.get("evidence_quotes", {}),
+        "confidence_note": analysis.get("confidence_note"),
         "errors": analysis.get("errors", []),
-        "total_errors": total_errors,
-        "improved_version": analysis.get("improved_version", data.text),
+        "improved_version": analysis.get("improved_version", ""),
         "strengths": analysis.get("strengths", []),
         "areas_to_improve": analysis.get("areas_to_improve", []),
         "credits_earned": credits,
-        "credits_breakdown": credits_breakdown,
-        "total_credits": new_credit_total,
-        "badges_earned": newly_earned_badges,
-        "streak_updated": True,
+        "new_credit_total": new_credit_total,
         "current_streak": current_streak,
-        "fallback_used": analysis.get("fallback_used", False),
-        "attempt_number": data.attempt_number,
+        "newly_earned_badges": newly_earned_badges,
+        "fallback_used": not is_scored,
+        "evaluation_error": analysis.get("evaluation_error"),
     }
 
 
-# ─── GET /api/practice/history ───────────────────────────────
+# ─── GET /api/practice/history ────────────────────────────────
 @router.get("/history")
 async def get_history(user=Depends(get_current_user)):
-    """Get user's last 10 practice records for the home page."""
+    """Get user's practice history (excludes unscored attempts from average score)."""
     db = get_db()
+    user_id = user["id"]
 
     records = await db.practice_records.find(
-        {"user_id": user["id"]}
-    ).sort("submitted_at", -1).limit(10).to_list(length=10)
+        {"user_id": user_id}
+    ).sort("submitted_at", -1).to_list(length=50)
 
-    # Load templates for titles
-    templates_list = _get_templates()
-    templates_map = {t["task_id"]: t for t in templates_list}
+    templates_map = {t["task_id"]: t.get("title", t["task_id"]) for t in _get_templates()}
 
     history = []
+    scored_values = []
+    unscored_count = 0
     for r in records:
-        task_info = templates_map.get(r.get("task_id", ""), {})
+        scored = _is_scored_record(r)
+        if scored:
+            scored_values.append(float(r["overall_score"]))
+        else:
+            unscored_count += 1
         history.append({
             "practice_id": str(r["_id"]),
-            "task_id": r.get("task_id", ""),
-            "task_type": r.get("task_type", ""),
-            "task_title": task_info.get("title", r.get("task_type", "Practice")),
-            "overall_score": r.get("overall_score", 0),
+            "task_id": r.get("task_id"),
+            "task_title": templates_map.get(r.get("task_id"), r.get("task_type", "Practice")),
+            "task_type": r.get("task_type"),
+            "task_mode": r.get("task_mode") or r.get("mode"),
+            "attempt_stage": r.get("attempt_stage", "draft"),
+            "attempt_number": r.get("attempt_number", 1),
+            "parent_submission_id": r.get("parent_submission_id"),
+            "word_count": r.get("word_count", 0),
+            "review_status": r.get("review_status", "scored" if scored else "unscored"),
+            "overall_score": float(r["overall_score"]) if scored else None,
+            "rubric_version": r.get("rubric_version", RUBRIC_VERSION),
+            "errors_found": r.get("errors_found", 0),
             "credits_earned": r.get("credits_earned", 0),
             "submitted_at": r.get("submitted_at"),
-            "mode": r.get("mode", ""),
-            "icon": _type_icon(r.get("task_type", "")),
         })
 
-    # Aggregate stats
-    total_count = await db.practice_records.count_documents({"user_id": user["id"]})
-    pipeline = [
-        {"$match": {"user_id": user["id"]}},
-        {"$group": {
-            "_id": None,
-            "avg_score": {"$avg": "$overall_score"},
-            "total_credits": {"$sum": "$credits_earned"},
-        }}
-    ]
-    agg = await db.practice_records.aggregate(pipeline).to_list(length=1)
-    avg_score = round(agg[0]["avg_score"], 1) if agg else 0
+    avg_score = round(sum(scored_values) / len(scored_values), 2) if scored_values else None
 
     return {
         "history": history,
-        "stats": {
-            "total_done": total_count,
-            "avg_score": avg_score,
-        }
+        "total_completed": len(records),
+        "scored_count": len(scored_values),
+        "unscored_count": unscored_count,
+        "avg_score": avg_score,
     }
