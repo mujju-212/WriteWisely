@@ -1,51 +1,105 @@
 {
   "meta": {
-    "total_templates": 14,
-    "levels": ["beginner", "intermediate", "advanced"],
-    "version": "2.0"
+    "total_templates": 21,
+    "levels": [
+      "beginner",
+      "intermediate",
+      "advanced"
+    ],
+    "version": "2.0",
+    "placement_lab_version": "pl_v1.0"
   },
-
   "level_mapping": {
     "1": {
       "label": "Basic Spelling",
-      "show_types": ["journal", "conversation", "message", "email_simple", "description"],
+      "show_types": [
+        "journal",
+        "conversation",
+        "message",
+        "email_simple",
+        "description"
+      ],
       "focus": "Spelling + basic punctuation"
     },
     "2": {
       "label": "Punctuation",
-      "show_types": ["journal", "conversation", "message", "email_simple", "description"],
+      "show_types": [
+        "journal",
+        "conversation",
+        "message",
+        "email_simple",
+        "description"
+      ],
       "focus": "Punctuation use in writing"
     },
     "3": {
       "label": "Grammar Mistakes",
-      "show_types": ["email_simple", "email_professional", "letter", "conversation"],
+      "show_types": [
+        "email_simple",
+        "email_professional",
+        "letter",
+        "conversation"
+      ],
       "focus": "Grammar accuracy"
     },
     "4": {
       "label": "Sentence Structure",
-      "show_types": ["email_professional", "letter", "essay", "article", "story", "meeting_notes"],
+      "show_types": [
+        "email_professional",
+        "letter",
+        "essay",
+        "article",
+        "story",
+        "meeting_notes"
+      ],
       "focus": "Sentence variety and structure"
     },
     "5": {
       "label": "Formal Writing",
-      "show_types": ["email_professional", "letter", "report", "essay", "article", "cover_letter"],
+      "show_types": [
+        "email_professional",
+        "letter",
+        "report",
+        "essay",
+        "article",
+        "cover_letter"
+      ],
       "focus": "Formal tone and structure"
     }
   },
-
   "retry_rules": {
-    "first_attempt": { "credits_multiplier": 1.0, "label": "Full credits" },
-    "second_attempt": { "credits_multiplier": 0.5, "label": "50% credits" },
-    "third_attempt_plus": { "credits_multiplier": 0.0, "label": "No credits (practice only)" }
+    "first_attempt": {
+      "credits_multiplier": 1.0,
+      "label": "Full credits"
+    },
+    "second_attempt": {
+      "credits_multiplier": 0.5,
+      "label": "50% credits"
+    },
+    "third_attempt_plus": {
+      "credits_multiplier": 0.0,
+      "label": "No credits (practice only)"
+    }
   },
-
   "scoring_thresholds": {
-    "1-4": { "credits_multiplier": 0.0, "label": "No credits - try again" },
-    "5-6": { "credits_multiplier": 0.5, "label": "50% of template credits" },
-    "7-8": { "credits_multiplier": 1.0, "label": "Full template credits" },
-    "9-10": { "bonus_credits": 20, "credits_multiplier": 1.0, "label": "Full credits + 20 bonus" }
+    "1-4": {
+      "credits_multiplier": 0.0,
+      "label": "No credits - try again"
+    },
+    "5-6": {
+      "credits_multiplier": 0.5,
+      "label": "50% of template credits"
+    },
+    "7-8": {
+      "credits_multiplier": 1.0,
+      "label": "Full template credits"
+    },
+    "9-10": {
+      "bonus_credits": 20,
+      "credits_multiplier": 1.0,
+      "label": "Full credits + 20 bonus"
+    }
   },
-
   "evaluation_criteria": {
     "beginner": {
       "spelling": 35,
@@ -70,8 +124,305 @@
       "style_coherence": 5
     }
   },
-
   "templates": [
+    {
+      "task_id": "PL1_A",
+      "track": "placement_lab",
+      "pair_id": "status_update_01",
+      "pair_role": "baseline_a",
+      "task_mode": "unaided",
+      "type": "status_update",
+      "title": "Baseline (Unaided): Status Update — Missing Port Shipment Data",
+      "level": "intermediate",
+      "credits": 30,
+      "min_words": 90,
+      "max_words": 120,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "Two ports' shipment data is missing ahead of the scheduled dashboard refresh.",
+        "Name who will verify the missing feed with Data Engineering.",
+        "State a concrete verification deadline/time."
+      ],
+      "forbidden_inventions": [
+        "Do not invent an unverified delay estimate or ETA for when the data will be fixed.",
+        "Do not promise that the dashboard refresh will definitely be on time."
+      ],
+      "prompt": "Write a 90–120 word workplace status update to your project lead before today's 4:00 PM dashboard refresh. Situation: Shipment records from two ports (Chennai and Nhava Sheva) are missing from the staging table. You have asked Rohan (Data Engineering) to verify the ingestion pipeline by 2:30 PM. State what is known, what is still being checked, who owns the verification, and the next update time — without inventing a fix ETA.",
+      "llm_checks": [
+        "factual fidelity",
+        "clear owner and deadline",
+        "no invented delay estimates",
+        "concise workplace tone"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 25,
+        "clarity": 20,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL1_B",
+      "track": "placement_lab",
+      "pair_id": "status_update_01",
+      "pair_role": "transfer_b",
+      "task_mode": "unaided",
+      "type": "status_update",
+      "title": "Unseen Transfer (Unaided): Status Update — Duplicate Carrier Feed",
+      "level": "intermediate",
+      "credits": 30,
+      "min_words": 90,
+      "max_words": 120,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "A duplicate carrier feed may inflate today's dashboard numbers ahead of distribution.",
+        "Separate confirmed facts from possible impact.",
+        "Name who checks with Operations and by what time."
+      ],
+      "forbidden_inventions": [
+        "Do not invent an exact percentage of inflated rows unless confirmed.",
+        "Do not claim the issue is already resolved."
+      ],
+      "prompt": "Write a 90–120 word status update to your analytics manager ahead of the 5:00 PM weekly distribution. Situation: A duplicate carrier feed was detected in today's batch and may inflate shipment counts on the executive dashboard. Priya is checking the raw batch logs with Operations and will report back by 3:30 PM. Clearly separate confirmed findings from possible impact, state the owner and deadline, and specify when you will send the go/no-go update.",
+      "llm_checks": [
+        "separates known vs possible impact",
+        "clear owner and deadline",
+        "no fabricated metrics",
+        "concise professional tone"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 25,
+        "clarity": 20,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL2",
+      "track": "placement_lab",
+      "pair_id": null,
+      "pair_role": "practice",
+      "task_mode": "hints_only",
+      "type": "handover",
+      "title": "Practice (Hints-Only): Bug Handover Brief",
+      "level": "intermediate",
+      "credits": 25,
+      "min_words": 80,
+      "max_words": 130,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "Checkout API returns HTTP 500 when discount codes contain trailing spaces.",
+        "Impact: ~12 failed orders in the last hour; workaround is trimming input on frontend.",
+        "Owner for next shift: Karthik (Backend) to ship server-side trim fix and unit test by 11:00 AM tomorrow."
+      ],
+      "forbidden_inventions": [
+        "Do not claim payment gateways are down."
+      ],
+      "prompt": "Write an 80–130 word end-of-shift bug handover message for the incoming backend engineer (Karthik). Details: The checkout API throws HTTP 500 whenever a coupon code has trailing whitespace (~12 failed orders in the last hour). Frontend already deployed a temporary trim workaround. Karthik needs to add server-side input normalization plus a regression test by 11:00 AM tomorrow. State impact, current mitigation, owner, next step, and deadline clearly.",
+      "llm_checks": [
+        "impact stated",
+        "owner and deadline explicit",
+        "clear separation of workaround vs permanent fix"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 25,
+        "clarity": 20,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL3",
+      "track": "placement_lab",
+      "pair_id": null,
+      "pair_role": "practice",
+      "task_mode": "hints_only",
+      "type": "escalation",
+      "title": "Practice (Hints-Only): Production Incident Escalation",
+      "level": "intermediate",
+      "credits": 25,
+      "min_words": 85,
+      "max_words": 130,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "OTP delivery latency spiked above 90 seconds for 20% of signups since 10:15 AM.",
+        "Engineering lead Ananya is contacting the email provider support.",
+        "Decision needed from Product Lead by 1:00 PM on enabling backup SMTP."
+      ],
+      "forbidden_inventions": [
+        "Do not blame the user or invent a root cause before provider confirms."
+      ],
+      "prompt": "Write an 85–130 word escalation message to your Product Lead. Since 10:15 AM, 20% of new signup OTP emails are delayed by over 90 seconds. Root cause is not yet confirmed; Ananya has opened a P1 ticket with the email vendor. You need approval from the Product Lead by 1:00 PM to switch to the secondary SMTP relay if latency does not recover. Keep the tone calm, factual, and decision-oriented.",
+      "llm_checks": [
+        "calm escalation tone",
+        "no unverified root cause",
+        "explicit decision needed and deadline"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 25,
+        "clarity": 20,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL4",
+      "track": "placement_lab",
+      "pair_id": null,
+      "pair_role": "practice",
+      "task_mode": "hints_only",
+      "type": "meeting_followup",
+      "title": "Practice (Hints-Only): Sprint Review Follow-up & Action Items",
+      "level": "beginner",
+      "credits": 20,
+      "min_words": 80,
+      "max_words": 130,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "Decision: Mobile export feature deferred to Sprint 14.",
+        "Meera will finalize API pagination tests by Wednesday 5:00 PM.",
+        "Deepak will share revised Figma specs by Thursday 12:00 PM."
+      ],
+      "forbidden_inventions": [
+        "Do not add unagreed scope items."
+      ],
+      "prompt": "Write an 80–130 word post-meeting follow-up note to your 5-person engineering squad summarizing today's Sprint 13 review. Capture the one key decision (mobile CSV export moved to Sprint 14) and two concrete action items: Meera completes API pagination tests by Wednesday 5:00 PM, and Deepak shares updated Figma specs by Thursday 12:00 PM. Ask teammates to flag any corrections by EOD today.",
+      "llm_checks": [
+        "scannable action items",
+        "owners and deadlines clear",
+        "concise summary"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 20,
+        "clarity": 25,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL5",
+      "track": "placement_lab",
+      "pair_id": null,
+      "pair_role": "practice",
+      "task_mode": "hints_only",
+      "type": "clarification",
+      "title": "Practice (Hints-Only): Request for Clarification on Ambiguous Spec",
+      "level": "beginner",
+      "credits": 20,
+      "min_words": 75,
+      "max_words": 120,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "Ticket #418 asks to 'archive inactive users' without defining the inactivity threshold (30 vs 90 days) or whether archived users can still log in.",
+        "Development is blocked until Product clarifies by 3:00 PM today."
+      ],
+      "forbidden_inventions": [
+        "Do not implement a guess without confirming."
+      ],
+      "prompt": "Write a 75–120 word message to your Product Manager asking for clarification on Ticket #418 ('Archive inactive users'). Two details are missing: (1) the exact inactivity window (30 days vs 90 days), and (2) whether archived accounts should be blocked from login or auto-reactivated. Explain that backend implementation starts right after confirmation and request a reply by 3:00 PM today.",
+      "llm_checks": [
+        "specific closed questions",
+        "polite non-blaming tone",
+        "clear blocker and deadline"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 20,
+        "clarity": 25,
+        "tone": 15,
+        "next_action": 20
+      }
+    },
+    {
+      "task_id": "PL6",
+      "track": "placement_lab",
+      "pair_id": null,
+      "pair_role": "practice",
+      "task_mode": "hints_only",
+      "type": "professional_email",
+      "title": "Practice (Hints-Only): Client Delay Notice & Recovery Plan",
+      "level": "advanced",
+      "credits": 30,
+      "min_words": 95,
+      "max_words": 140,
+      "rubric_version": "pl_v1.0",
+      "rubric_dimensions": [
+        "purpose",
+        "accuracy",
+        "clarity",
+        "tone",
+        "next_action"
+      ],
+      "required_facts": [
+        "UAT environment delivery is delayed by 24 hours (from Thursday 5:00 PM to Friday 5:00 PM) due to a third-party SSO certificate issue.",
+        "No impact to the final go-live date next Wednesday.",
+        "Client contact can reach you for a 10-minute walkthrough at 5:15 PM Friday."
+      ],
+      "forbidden_inventions": [
+        "Do not blame the client's IT team."
+      ],
+      "prompt": "Write a 95–140 word professional email to an external client contact (Ms. Nair) informing her that UAT delivery will move by 24 hours from Thursday 5:00 PM to Friday 5:00 PM because of a third-party SSO certificate validation issue. Reassure her that next Wednesday's go-live date remains unchanged, explain the immediate next step, and offer a 10-minute walkthrough on Friday at 5:15 PM.",
+      "llm_checks": [
+        "accountable client-ready tone",
+        "clear revised date",
+        "no blame shifting",
+        "clear next step"
+      ],
+      "scoring_focus": {
+        "purpose": 20,
+        "accuracy": 25,
+        "clarity": 20,
+        "tone": 20,
+        "next_action": 15
+      }
+    },
     {
       "task_id": "B1",
       "type": "journal",
