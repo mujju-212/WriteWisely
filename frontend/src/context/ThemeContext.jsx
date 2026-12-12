@@ -7,13 +7,8 @@ function resolveInitialTheme() {
 	if (stored === 'dark' || stored === 'light') {
 		return stored;
 	}
-
-	const prefersDark =
-		typeof window !== 'undefined' &&
-		window.matchMedia &&
-		window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-	return prefersDark ? 'dark' : 'light';
+	// Modern Precision Workspace defaults to dark-mode-first
+	return 'dark';
 }
 
 export function ThemeProvider({ children }) {
@@ -22,6 +17,7 @@ export function ThemeProvider({ children }) {
 	useEffect(() => {
 		const root = document.documentElement;
 		root.classList.toggle('dark', theme === 'dark');
+		root.classList.toggle('light', theme === 'light');
 		localStorage.setItem('ww_theme', theme);
 	}, [theme]);
 
