@@ -1,0 +1,602 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  ArrowLeft,
+  ShieldAlert,
+  Sparkles,
+  GitCompare,
+  CheckCircle2,
+  AlertTriangle,
+  Send,
+  RefreshCw,
+  FileText,
+} from 'lucide-react';
+import {
+  getPlacementTemplates,
+  getPracticeTemplate,
+  checkPracticeLive,
+  submitPracticeLab,
+} from '../services/api';
+
+const RUBRIC_LABELS = {
+  purpose: 'Purpose',
+  accuracy: 'Accuracy & Fidelity',
+  clarity: 'Clarity & Structure',
+  tone: 'Workplace Tone',
+  next_action: 'Next Action, Owner & Deadline',
+};
+
+/**
+ * Sequential word-level LCS diff between Draft 1 and Revision.
+ * Preserves word order, deletions, and additions cleanly.
+ */
+function computeWordDiff(oldText, newText) {
+  const a = (oldText || '').trim().split(/\s+/).filter(Boolean);
+  const b = (newText || '').trim().split(/\s+/).filter(Boolean);
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const tokens = [];
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (a[i] === b[j]) {
+      tokens.push({ type: 'same', text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      tokens.push({ type: 'del', text: a[i] });
+      i++;
+    } else {
+      tokens.push({ type: 'ins', text: b[j] });
+      j++;
+    }
+  }
+  while (i < m) tokens.push({ type: 'del', text: a[i++] });
+  while (j < n) tokens.push({ type: 'ins', text: b[j++] });
+  return tokens;
+}
+
+function StatusBadge({ status }) {
+  if (status === 'revision_completed') {
+    return <span className="wl-badge wl-badge-ok"><span className="wl-badge-dot" />Completed</span>;
+  }
+  if (status === 'unscored_pending') {
+    return <span className="wl-badge wl-badge-warn"><span className="wl-badge-dot" />Pending review</span>;
+  }
+  if (status === 'draft_submitted') {
+    return <span className="wl-badge wl-badge-hints"><span className="wl-badge-dot" />Revision due</span>;
+  }
+  return <span className="wl-badge wl-badge-neutral">Not started</span>;
+}
+
+function ModeBadge({ mode, pairRole }) {
+  if (mode === 'unaided') {
+    const label = pairRole === 'transfer_b' ? 'Unaided Transfer' : 'Unaided Baseline';
+    return <span className="wl-badge wl-badge-unaided">{label}</span>;
+  }
+  return <span className="wl-badge wl-badge-hints">Practice · Hints-Only</span>;
+}
+
+export default function WritingLab() {
+  const [tasks, setTasks] = useState([]);
+  const [filter, setFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [activeTask, setActiveTask] = useState(null);
+  const [taskDetail, setTaskDetail] = useState(null);
+  const [draftText, setDraftText] = useState('');
+  const [liveHints, setLiveHints] = useState([]);
+  const [checkingHints, setCheckingHints] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const [parentDraft, setParentDraft] = useState(null); // { practice_id, text, overall_score }
+  const [showDiff, setShowDiff] = useState(false);
+
+  const hintTimerRef = useRef(null);
+
+  const loadTasks = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await getPlacementTemplates();
+      setTasks(res.templates || []);
+    } catch (err) {
+      setError(err.message || 'Unable to load Placement Writing Lab simulations.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTasks();
+  }, []);
+
+  const openTask = async (task) => {
+    setActiveTask(task);
+    setResult(null);
+    setLiveHints([]);
+    setShowDiff(false);
+    setParentDraft(null);
+    setDraftText('');
+    try {
+      const detail = await getPracticeTemplate(task.task_id);
+      setTaskDetail(detail);
+      const history = detail.history || [];
+      if (history.length > 0 && history[0].submitted_text) {
+        setParentDraft({
+          practice_id: history[0].practice_id,
+          text: history[0].submitted_text,
+          overall_score: history[0].overall_score,
+        });
+      }
+    } catch {
+      setTaskDetail(task);
+    }
+  };
+
+  const isUnaided = activeTask?.task_mode === 'unaided';
+  const wordCount = useMemo(() => {
+    const trimmed = draftText.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }, [draftText]);
+
+  // Debounced Hints-Only live check (strictly disabled on unaided tasks)
+  useEffect(() => {
+    if (!activeTask || isUnaided) {
+      setLiveHints([]);
+      return;
+    }
+    if (draftText.trim().length < 20) {
+      setLiveHints([]);
+      return;
+    }
+    clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = setTimeout(async () => {
+      setCheckingHints(true);
+      try {
+        const res = await checkPracticeLive(draftText, activeTask.type || 'general', activeTask.task_id);
+        setLiveHints(res.errors || []);
+      } catch {
+        setLiveHints([]);
+      } finally {
+        setCheckingHints(false);
+      }
+    }, 900);
+    return () => clearTimeout(hintTimerRef.current);
+  }, [draftText, activeTask, isUnaided]);
+
+  const handleSubmit = async (asRevision = false) => {
+    if (!activeTask || wordCount === 0) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const payload = {
+        task_id: activeTask.task_id,
+        text: draftText,
+        mode: isUnaided ? 'unaided' : 'hints_only',
+        attempt_number: asRevision ? (taskDetail?.times_done || 1) + 1 : 1,
+        attempt_stage: asRevision ? 'revision' : 'draft',
+        parent_submission_id: asRevision && parentDraft ? parentDraft.practice_id : null,
+      };
+      const res = await submitPracticeLab(payload);
+      setResult(res);
+      if (!asRevision) {
+        setParentDraft({
+          practice_id: res.practice_id,
+          text: draftText,
+          overall_score: res.overall_score,
+        });
+      }
+      const refreshed = await getPracticeTemplate(activeTask.task_id);
+      setTaskDetail(refreshed);
+    } catch (err) {
+      setError(err.message || 'Submission failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filteredTasks = useMemo(() => {
+    if (filter === 'unaided') return tasks.filter((t) => t.task_mode === 'unaided');
+    if (filter === 'practice') return tasks.filter((t) => t.task_mode !== 'unaided');
+    return tasks;
+  }, [tasks, filter]);
+
+  const diffTokens = useMemo(() => {
+    if (!parentDraft || !draftText) return [];
+    return computeWordDiff(parentDraft.text, draftText);
+  }, [parentDraft, draftText]);
+
+  // ─── Task Catalog View ────────────────────────────────────
+  if (!activeTask) {
+    return (
+      <div className="wl-page">
+        {(() => {
+          const startedCount = tasks.filter((t) => (t.times_done || 0) > 0 || t.lab_status !== 'not_started').length;
+          const totalCount = Math.max(tasks.length, 1);
+          const pct = Math.round((startedCount / totalCount) * 100);
+          const radius = 22;
+          const circ = 2 * Math.PI * radius;
+          const dashOffset = circ - (pct / 100) * circ;
+          return (
+            <div className="wl-hero">
+              <div className="wl-hero-copy">
+                <div className="wl-eyebrow">
+                  <span className="wl-eyebrow-dot" />
+                  Placement Writing Lab · Rubric pl_v1.0
+                </div>
+                <h1 className="wl-title">Workplace Writing Simulations</h1>
+                <p className="wl-subtitle">
+                  Practice realistic engineering &amp; client messages with hints-only coaching, compare Draft → Revision diffs, and verify independent transfer on unaided tasks.
+                </p>
+              </div>
+              <div className="wl-hero-aside">
+                <div className="wl-ring-card">
+                  <svg className="wl-ring-svg" width="54" height="54" viewBox="0 0 54 54">
+                    <circle className="wl-ring-track" cx="27" cy="27" r={radius} strokeWidth="4.5" />
+                    <circle
+                      className="wl-ring-progress"
+                      cx="27"
+                      cy="27"
+                      r={radius}
+                      strokeWidth="4.5"
+                      strokeDasharray={circ}
+                      strokeDashoffset={dashOffset}
+                    />
+                  </svg>
+                  <div className="wl-ring-meta">
+                    <span className="wl-ring-value">{startedCount}/{tasks.length}</span>
+                    <span className="wl-ring-label">Simulations active</span>
+                  </div>
+                </div>
+                <button type="button" className="wl-btn wl-btn-secondary" onClick={loadTasks}>
+                  <RefreshCw size={15} /> Refresh
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+
+        <div className="wl-toolbar">
+          <div className="wl-filters">
+            {[
+              { id: 'all', label: `All (${tasks.length})` },
+              { id: 'unaided', label: 'Unaided Assessments' },
+              { id: 'practice', label: 'Hints-Only Practice' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`wl-filter-btn ${filter === tab.id ? 'active' : ''}`}
+                onClick={() => setFilter(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <span className="wl-meta-mono">{filteredTasks.length} brief{filteredTasks.length === 1 ? '' : 's'} available</span>
+        </div>
+
+        {error && <div className="wl-banner wl-banner-warn">{error}</div>}
+
+        {loading ? (
+          <div className="wl-panel">Loading simulations...</div>
+        ) : (
+          <div className="wl-grid">
+            {filteredTasks.map((task) => (
+              <div
+                key={task.task_id}
+                className="wl-card wl-card-interactive"
+                onClick={() => openTask(task)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && openTask(task)}
+              >
+                <div>
+                  <div className="wl-card-top">
+                    <ModeBadge mode={task.task_mode} pairRole={task.pair_role} />
+                    <StatusBadge status={task.lab_status} />
+                  </div>
+                  <h2 className="wl-card-title">{task.title}</h2>
+                  <p className="wl-card-desc">{task.description}</p>
+                </div>
+
+                <div className="wl-card-foot">
+                  <span className="wl-meta-mono">
+                    {task.min_words}–{task.max_words || 140} words
+                  </span>
+                  <span className="wl-card-cta">
+                    {task.last_score != null
+                      ? `${task.last_score}/10 · Review →`
+                      : task.times_done > 0
+                      ? 'Inspect brief →'
+                      : 'Launch brief →'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ─── Split Workbench View ─────────────────────────────────
+  const isUnscored = result && (result.review_status === 'unscored' || result.overall_score == null);
+  const rubricScores = result?.rubric_scores || result?.category_scores || {};
+  const criterionFeedback = result?.criterion_feedback || {};
+
+  return (
+    <div className="wl-page">
+      <div className="wl-workspace-head">
+        <div>
+          <button
+            type="button"
+            className="wl-btn wl-btn-secondary"
+            style={{ marginBottom: '0.75rem', padding: '0.35rem 0.75rem' }}
+            onClick={() => {
+              setActiveTask(null);
+              loadTasks();
+            }}
+          >
+            <ArrowLeft size={15} /> Back to simulations
+          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <h1 className="wl-title" style={{ fontSize: '1.55rem' }}>{activeTask.title}</h1>
+            <ModeBadge mode={activeTask.task_mode} pairRole={activeTask.pair_role} />
+          </div>
+        </div>
+        <div className="wl-mono" style={{ color: 'var(--ww-ink-muted)' }}>
+          Rubric {activeTask.rubric_version || 'pl_v1.0'} · Target {activeTask.min_words}–{activeTask.max_words || 130} words
+        </div>
+      </div>
+
+      {isUnaided ? (
+        <div className="wl-mode-banner unaided">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
+            <ShieldAlert size={16} /> Unaided Assessment Mode — Live AI hints and spellcheck are disabled
+          </div>
+          <div style={{ marginTop: '0.25rem' }}>
+            Write independently without AI assistance so your baseline and unseen transfer progress are measured accurately.
+          </div>
+        </div>
+      ) : (
+        <div className="wl-mode-banner hints">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
+            <Sparkles size={16} /> Practice Hints-Only Mode — Guiding questions only (no auto-rewrites)
+          </div>
+          <div style={{ marginTop: '0.25rem' }}>
+            Submit Draft 1, review criterion evidence quotes, then revise and compare your changes.
+          </div>
+        </div>
+      )}
+
+      {error && <div className="wl-banner wl-banner-warn">{error}</div>}
+
+      <div className="wl-workspace">
+        {/* Left: Brief + Writing Sheet */}
+        <div className="wl-panel">
+          <div className="wl-brief">
+            <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--ww-ink-secondary)', marginBottom: '0.35rem' }}>
+              Scenario Brief
+            </div>
+            <p className="wl-prompt-text">{activeTask.prompt}</p>
+          </div>
+
+          <textarea
+            className="wl-textarea"
+            value={draftText}
+            onChange={(e) => setDraftText(e.target.value)}
+            spellCheck={!isUnaided}
+            placeholder={
+              isUnaided
+                ? 'Write your message independently here...'
+                : 'Draft your workplace message here. Hints will appear below without rewriting your sentences...'
+            }
+          />
+
+          <div className="wl-wordbar-wrap">
+            <div className="wl-wordbar-track">
+              <div
+                className="wl-wordbar-fill"
+                style={{
+                  width: `${Math.min(100, Math.round((wordCount / (activeTask.max_words || 130)) * 100))}%`,
+                  background:
+                    wordCount >= (activeTask.min_words || 60) && wordCount <= (activeTask.max_words || 130)
+                      ? 'var(--ww-ok)'
+                      : wordCount > (activeTask.max_words || 130)
+                      ? 'var(--ww-danger)'
+                      : 'var(--ww-warn)',
+                }}
+              />
+            </div>
+          </div>
+          <div className="wl-editor-bar" style={{ marginTop: 6 }}>
+            <span
+              className="wl-meta-mono"
+              style={{
+                color:
+                  wordCount >= (activeTask.min_words || 60) && wordCount <= (activeTask.max_words || 130)
+                    ? 'var(--ww-ok)'
+                    : 'var(--ww-warn)',
+              }}
+            >
+              {wordCount} words · target {activeTask.min_words || 60}–{activeTask.max_words || 130}
+            </span>
+
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {parentDraft && (
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-secondary"
+                  onClick={() => setShowDiff((v) => !v)}
+                >
+                  <GitCompare size={15} /> {showDiff ? 'Hide diff' : 'Compare with Draft 1'}
+                </button>
+              )}
+              {parentDraft && !isUnaided ? (
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-primary"
+                  disabled={submitting || wordCount === 0}
+                  onClick={() => handleSubmit(true)}
+                >
+                  <Send size={15} /> {submitting ? 'Evaluating revision...' : 'Submit revision'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-primary"
+                  disabled={submitting || wordCount === 0}
+                  onClick={() => handleSubmit(false)}
+                >
+                  <Send size={15} /> {submitting ? 'Evaluating draft...' : 'Submit draft'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Sequential Word-Level Diff View */}
+          {showDiff && parentDraft && (
+            <div style={{ marginTop: '1rem' }}>
+              <div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.4rem', color: 'var(--ww-ink-secondary)' }}>
+                Revision comparison against Draft 1
+              </div>
+              <div className="wl-diff-box">
+                {diffTokens.map((tok, idx) => {
+                  if (tok.type === 'del') {
+                    return <del key={idx} className="wl-diff-del">{tok.text} </del>;
+                  }
+                  if (tok.type === 'ins') {
+                    return <ins key={idx} className="wl-diff-ins">{tok.text} </ins>;
+                  }
+                  return <span key={idx}>{tok.text} </span>;
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Live Hints-Only Strip (Practice Mode only) */}
+          {!isUnaided && (liveHints.length > 0 || checkingHints) && (
+            <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--ww-border)' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ww-ink-secondary)', marginBottom: '0.5rem' }}>
+                {checkingHints ? 'Checking hints...' : `Hints to review yourself (${liveHints.length})`}
+              </div>
+              {liveHints.slice(0, 6).map((h, i) => (
+                <div
+                  key={i}
+                  style={{
+                    fontSize: '0.84rem',
+                    padding: '0.45rem 0.65rem',
+                    marginBottom: '0.4rem',
+                    borderRadius: '5px',
+                    background: 'var(--ww-ground)',
+                    border: '1px solid var(--ww-border)',
+                  }}
+                >
+                  <strong style={{ color: h.type === 'spelling' ? 'var(--ww-err)' : 'var(--ww-warn)' }}>
+                    {h.word || h.type}:
+                  </strong>{' '}
+                  {h.hint}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Rubric & Evidence Inspector */}
+        <div className="wl-panel">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
+            <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.2rem', fontWeight: 600 }}>
+              Rubric & Evidence Inspector
+            </h2>
+            {result && !isUnscored && (
+              <span className="wl-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ww-accent)' }}>
+                {result.overall_score} / 10
+              </span>
+            )}
+          </div>
+
+          {!result ? (
+            <div style={{ color: 'var(--ww-ink-muted)', fontSize: '0.9rem', lineHeight: 1.6 }}>
+              <FileText size={20} style={{ marginBottom: '0.5rem' }} />
+              <p>
+                Submit your draft to receive a 5-dimension workplace rubric evaluation with verbatim
+                evidence quotes from your writing.
+              </p>
+              <ul style={{ marginTop: '0.75rem', paddingLeft: '1.1rem', display: 'grid', gap: '0.35rem' }}>
+                <li><strong>Purpose</strong> — states reason and audience immediately</li>
+                <li><strong>Accuracy</strong> — includes required facts without invented claims</li>
+                <li><strong>Clarity</strong> — concise, scannable, unambiguous</li>
+                <li><strong>Tone</strong> — respectful, professional (Indian English–fair)</li>
+                <li><strong>Next Action</strong> — explicit owner, action, and deadline</li>
+              </ul>
+            </div>
+          ) : isUnscored ? (
+            <div className="wl-banner wl-banner-warn">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}>
+                <AlertTriangle size={16} /> Saved as Unscored — Queued for Instructor Review
+              </div>
+              <p style={{ marginTop: '0.4rem' }}>
+                {result.confidence_note ||
+                  'Automated evaluation could not be completed. Rather than saving a placeholder score, your draft is excluded from outcome averages until your instructor reviews it.'}
+              </p>
+              <div className="wl-mono" style={{ marginTop: '0.6rem', fontSize: '0.76rem' }}>
+                Status: {result.review_status} · Rubric: {result.rubric_version}
+                {result.evaluation_error ? ` · Reason: ${result.evaluation_error}` : ''}
+              </div>
+            </div>
+          ) : (
+            <div>
+              {Object.keys(RUBRIC_LABELS).map((dim) => {
+                const score = rubricScores[dim];
+                const cf = criterionFeedback[dim] || {};
+                if (score === undefined && !cf.feedback) return null;
+                return (
+                  <div key={dim} className="wl-criterion">
+                    <div className="wl-criterion-head">
+                      <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{RUBRIC_LABELS[dim]}</span>
+                      <span className="wl-mono" style={{ fontWeight: 600, color: score >= 7 ? 'var(--ww-ok)' : score >= 5 ? 'var(--ww-warn)' : 'var(--ww-err)' }}>
+                        {score != null ? `${score}/10` : '—'}
+                      </span>
+                    </div>
+                    {cf.feedback && (
+                      <p style={{ fontSize: '0.84rem', color: 'var(--ww-ink-secondary)', lineHeight: 1.5 }}>
+                        {cf.feedback}
+                      </p>
+                    )}
+                    {cf.evidence_quote && (
+                      <blockquote className="wl-quote">“{cf.evidence_quote}”</blockquote>
+                    )}
+                    {cf.revision_question && (
+                      <div style={{ fontSize: '0.82rem', color: 'var(--ww-accent)', marginTop: '0.3rem' }}>
+                        Revision prompt: {cf.revision_question}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {result.confidence_note && (
+                <div style={{ marginTop: '0.75rem', padding: '0.65rem 0.8rem', background: 'var(--ww-ground)', borderRadius: '6px', fontSize: '0.8rem', color: 'var(--ww-ink-muted)' }}>
+                  <CheckCircle2 size={13} style={{ display: 'inline', marginRight: '0.3rem' }} />
+                  {result.confidence_note}
+                  <div className="wl-mono" style={{ marginTop: '0.35rem', fontSize: '0.74rem' }}>
+                    Rubric {result.rubric_version} · {result.model_name || result.provider || 'verified'} · {result.review_status}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
