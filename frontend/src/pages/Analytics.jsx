@@ -148,7 +148,7 @@ function ActivityHeatmap({ heatmapData = {} }) {
   }
 
   function cellColor(mins) {
-    if (mins === 0) return '#EEF2FF';
+    if (mins === 0) return 'var(--ww-surface-subtle)';
     if (mins <= 20) return '#C7D2FE';
     if (mins <= 50) return '#818CF8';
     if (mins <= 90) return '#5B5FDE';
@@ -322,7 +322,7 @@ function Certificate({ cards }) {
             ['Credits', fmt(cards.credits)],
             ['Badges', `${cards.badgesEarned || 0} earned`],
           ].map(([k, v]) => (
-            <div key={k} style={{ background: '#F8FAFC', borderRadius: 10, padding: '8px 10px', border: '1px solid #E2E8F0' }}>
+            <div key={k} style={{ background: 'var(--ww-surface-subtle)', borderRadius: 10, padding: '8px 10px', border: '1px solid #E2E8F0' }}>
               <div style={{ fontSize: '0.56rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{k}</div>
               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>{v}</div>
             </div>
@@ -569,7 +569,7 @@ export default function Analytics() {
                     </thead>
                     <tbody>
                       {(errA.top_errors || []).map(e => (
-                        <tr key={e.rank} style={{ borderBottom: '1px solid #F8FAFC' }}>
+                        <tr key={e.rank} style={{ borderBottom: '1px solid var(--ww-border)' }}>
                           <td style={{ padding: '7px 4px', color: 'var(--text-muted)' }}>{e.rank}</td>
                           <td style={{ padding: '7px 4px', fontWeight: 700, color: 'var(--text-dark)' }}>{e.error}</td>
                           <td style={{ padding: '7px 4px', fontWeight: 600, color: ETYPE_COLOR[e.type] || ETYPE_COLOR.other, textTransform: 'capitalize' }}>{e.type}</td>
@@ -845,7 +845,7 @@ export default function Analytics() {
                       if (!d) return null;
                       const { arrow, color } = dirIcon(d.direction, m.lb);
                       return (
-                        <tr key={m.key} style={{ borderBottom: '1px solid #F8FAFC' }}>
+                        <tr key={m.key} style={{ borderBottom: '1px solid var(--ww-border)' }}>
                           <td style={{ padding: '7px 4px', fontWeight: 600, color: 'var(--text-dark)' }}>{m.label}</td>
                           <td style={{ padding: '7px 4px', textAlign: 'center', color: 'var(--text-muted)' }}>{d.previous}{m.unit}</td>
                           <td style={{ padding: '7px 4px', textAlign: 'center', fontWeight: 700, color: 'var(--text-dark)' }}>{d.current}{m.unit}</td>

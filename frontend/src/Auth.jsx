@@ -1,3 +1,5 @@
+import BrandLogo from './components/BrandLogo'
+import { useTheme } from './context/ThemeContext'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   GraduationCap,
@@ -55,66 +57,94 @@ function validateEmail(email) {
 }
 
 function AuthLayout({ children }) {
+  const { theme, toggleTheme } = useTheme()
   return (
-    <div className="min-h-screen md:grid md:grid-cols-5" style={{ background: '#F8F7FF' }}>
-      {/* Left Branded Panel */}
-      <div
-        className="hidden md:flex md:col-span-2 flex-col justify-between p-12"
-        style={{ background: 'linear-gradient(145deg, #4F46E5 0%, #5B5FDE 40%, #7C3AED 100%)' }}
-      >
-        <div className="flex items-center gap-3">
-          <div style={{ width: 40, height: 40, background: 'rgba(255,255,255,0.2)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}>
-            <BookOpen className="w-5 h-5 text-white" />
+    <div className="ww-auth-shell">
+      {/* Left Precision Showcase Panel */}
+      <div className="ww-auth-showcase">
+        <div className="ww-auth-showcase-inner flex items-center justify-between">
+          <BrandLogo size={38} showBadge />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.68rem', color: 'var(--ww-accent-bright)', background: 'var(--ww-accent-soft)', border: '1px solid var(--ww-accent-border)', padding: '4px 10px', borderRadius: 999, fontWeight: 600 }}>
+              v2.0
+            </span>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="ww-topbar-theme-btn"
+              title="Toggle light or dark workspace"
+            >
+              <i className={theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} />
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
           </div>
-          <span className="text-2xl font-bold text-white">WriteWisely</span>
         </div>
 
-        <div>
-          <h1 className="text-3xl font-bold text-white leading-tight mb-4">
-            Write Better.<br />Every Single Day.
+        <div className="ww-auth-showcase-inner" style={{ maxWidth: 460 }}>
+          <h1 style={{ fontSize: '2.35rem', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.12, color: 'var(--ww-ink)', marginBottom: 16 }}>
+            Workplace writing,<br />
+            <span style={{ background: 'linear-gradient(90deg, #4F46E5 0%, #0891B2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              measured with precision.
+            </span>
           </h1>
-          <p className="text-indigo-200 text-base mb-8">
-            AI-powered grammar coaching that adapts to your level and helps you build real writing skills.
+          <p style={{ color: 'var(--ww-ink-muted)', fontSize: '0.94rem', lineHeight: 1.62, marginBottom: 26 }}>
+            Train on realistic engineering &amp; placement writing simulations with strict hints-only coaching, linked Draft → Revision diffs, and unaided transfer verification.
           </p>
-          <div className="flex flex-col gap-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {[
-              { icon: Layers, text: '30-level structured curriculum' },
-              { icon: TrendingUp, text: 'Real-time AI writing feedback' },
-              { icon: Award, text: 'Earn credits & badges as you grow' },
-            ].map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-3">
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon className="w-4 h-4 text-white" />
+              { icon: ShieldCheck, title: 'Unaided Baseline → Transfer', desc: 'Live AI hints disabled on assessments for verifiable gains.' },
+              { icon: Layers, title: '5-Dimension Evidence Rubric', desc: 'Purpose, Accuracy, Clarity, Tone & Next Action with quotes.' },
+              { icon: TrendingUp, title: 'Zero-Hallucination Integrity', desc: 'Unscored fallback queue — never fabricates placeholder scores.' },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="ww-auth-feat">
+                <div style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--ww-accent-soft)', border: '1px solid var(--ww-accent-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
+                  <Icon style={{ width: 15, height: 15, color: 'var(--ww-accent-bright)' }} />
                 </div>
-                <span className="text-white text-sm font-medium">{text}</span>
+                <div>
+                  <div className="ww-auth-feat-title">{title}</div>
+                  <div className="ww-auth-feat-desc">{desc}</div>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 16, padding: '1.25rem', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)' }}>
-          <p className="text-white text-sm italic mb-3 leading-relaxed">
-            "WriteWisely helped me write professional emails confidently. My manager noticed the improvement immediately!"
-          </p>
-          <div className="flex items-center gap-3">
-            <div style={{ width: 34, height: 34, background: 'rgba(255,255,255,0.25)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.75rem', fontWeight: 700 }}>SM</div>
-            <div>
-              <p className="text-white text-sm font-semibold">Sarah M.</p>
-              <p className="text-indigo-200 text-xs">Marketing Professional</p>
-            </div>
+        <div className="ww-auth-showcase-inner ww-auth-preview">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.7rem', color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+              Live Rubric Telemetry · PL2
+            </span>
+            <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.74rem', fontWeight: 700, color: 'var(--ww-ok)', background: 'var(--ww-ok-soft)', border: '1px solid var(--ww-ok-border)', padding: '2px 9px', borderRadius: 999 }}>
+              8.8 / 10 · +1.6 uplift
+            </span>
           </div>
+          {[
+            { label: 'Purpose & Impact', pct: 95 },
+            { label: 'Accuracy & Fidelity', pct: 92 },
+            { label: 'Next Action & ETA', pct: 88 },
+          ].map((row) => (
+            <div key={row.label} style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--ww-ink-secondary)', marginBottom: 4 }}>
+                <span>{row.label}</span>
+                <span style={{ fontFamily: 'var(--ww-font-mono)', color: 'var(--ww-accent-bright)', fontWeight: 600 }}>{row.pct}%</span>
+              </div>
+              <div style={{ height: 4, borderRadius: 999, background: 'var(--ww-border)', overflow: 'hidden' }}>
+                <div style={{ width: `${row.pct}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg, #6366F1, #06B6D4)' }} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Right Form Panel */}
-      <div className="md:col-span-3 flex items-start md:items-center justify-center min-h-screen p-6 overflow-y-auto" style={{ background: '#F8F7FF' }}>
-        <div className="max-w-md w-full mx-auto py-4 md:py-6">{children}</div>
+      {/* Right Precision Form Panel */}
+      <div className="ww-auth-form-pane">
+        <div className="ww-auth-card">{children}</div>
       </div>
     </div>
   )
 }
 
-const WW_PRIMARY = '#5B5FDE'
+const WW_PRIMARY = '#6366F1'
 const WW_PRIMARY_LIGHT = '#EEF0FF'
 
 function StepIndicator({ currentStep }) {
@@ -283,7 +313,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
       </div>
 
       <div className="mb-8">
-        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#111827', marginBottom: 6 }}>Welcome back 👋</h2>
+        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#111827', marginBottom: 6 }}>Welcome back</h2>
         <p style={{ fontSize: '0.9rem', color: '#6B7280' }}>Sign in to continue your learning journey</p>
       </div>
 
@@ -622,6 +652,8 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
   const [showConfirm, setShowConfirm] = useState(false)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
+  const [ageConfirmed18, setAgeConfirmed18] = useState(false)
+  const [pilotConsent, setPilotConsent] = useState(false)
 
   const rules = {
     length: password.length >= 8,
@@ -847,6 +879,9 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
     if (!formData.role) {
       newErrors.role = 'Please select your role'
     }
+    if (!ageConfirmed18 || !pilotConsent) {
+      newErrors.submit = 'Please confirm you are 18+ and accept the pilot privacy notice.'
+    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -863,6 +898,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         phone: formData.phone.trim(),
         password: formData.password,
         role: formData.role,
+        is_adult_18_plus: ageConfirmed18,
+        privacy_consent_accepted: pilotConsent,
       })
 
       setAuthData((prev) => ({
@@ -1006,7 +1043,30 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
 
         {errors.submit && <p className="text-red-500 text-xs">{errors.submit}</p>}
 
-        <button
+        
+            <div className="space-y-2.5 pt-2 pb-1 text-xs text-slate-600">
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={ageConfirmed18}
+                  onChange={(e) => setAgeConfirmed18(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300"
+                  required
+                />
+                <span>I confirm I am <strong>18 years of age or older</strong> (adult-only pilot).</span>
+              </label>
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pilotConsent}
+                  onChange={(e) => setPilotConsent(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300"
+                  required
+                />
+                <span>I acknowledge the pilot privacy notice (my drafts are not used for model training and can be deleted anytime).</span>
+              </label>
+            </div>
+            <button
           type="button"
           disabled={isLoading}
           onClick={submit}

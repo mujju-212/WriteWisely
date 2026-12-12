@@ -53,7 +53,7 @@ function LevelCard({ level, title, category, status, quizScore, quizTotal, credi
   const isAvailable = status === 'available';
 
   const cardStyle = {
-    background: '#fff',
+    background: 'var(--ww-surface)',
     borderRadius: 16,
     padding: '1.1rem 1.25rem',
     cursor: isLocked ? 'default' : 'pointer',
@@ -80,7 +80,7 @@ function LevelCard({ level, title, category, status, quizScore, quizTotal, credi
           {isInProgress && <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#5B5FDE', boxShadow: '0 0 0 3px rgba(91,95,222,0.2)', animation: 'pulse 1.5s infinite' }} />}
         </div>
         {isCompleted && <CheckCircle style={{ width: 18, height: 18, color: cat.accent, flexShrink: 0 }} />}
-        {isInProgress && <BookOpen style={{ width: 16, height: 16, color: '#5B5FDE', flexShrink: 0 }} />}
+        {isInProgress && <BookOpen style={{ width: 16, height: 16, color: 'var(--ww-accent-bright)', flexShrink: 0 }} />}
         {isAvailable && <Play style={{ width: 16, height: 16, color: '#9CA3AF', flexShrink: 0 }} />}
         {isComingSoon && <Lock style={{ width: 16, height: 16, color: '#D1D5DB', flexShrink: 0 }} />}
       </div>
@@ -99,7 +99,7 @@ function LevelCard({ level, title, category, status, quizScore, quizTotal, credi
           )}
         </div>
       )}
-      {isInProgress && <p style={{ fontSize: '0.75rem', color: '#5B5FDE', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Continue <ChevronRight style={{ width: 12, height: 12 }} /></p>}
+      {isInProgress && <p style={{ fontSize: '0.75rem', color: 'var(--ww-accent-bright)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Continue <ChevronRight style={{ width: 12, height: 12 }} /></p>}
       {isAvailable && <p style={{ fontSize: '0.75rem', color: '#9CA3AF', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>Start <ChevronRight style={{ width: 12, height: 12 }} /></p>}
       {isLocked && <p style={{ fontSize: '0.72rem', color: '#9CA3AF', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{isComingSoon ? 'Coming Soon' : 'Locked'}</p>}
     </div>
@@ -158,11 +158,11 @@ export default function LearningHome({ onNavigateToLesson }) {
   ];
 
   return (
-    <div style={{ maxWidth: 1320, width: '100%', margin: '0 auto', padding: '0 0 3rem', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ maxWidth: 1320, width: '100%', margin: '0 auto', padding: '0 0 3rem', fontFamily: 'var(--ww-font-sans)' }}>
       <style>{`@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.15)} }`}</style>
 
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg, #5B5FDE 0%, #4F46E5 100%)', borderRadius: 20, padding: '2rem 2.25rem', marginBottom: 28, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ background: 'linear-gradient(135deg, var(--ww-surface) 0%, var(--ww-surface-elevated) 100%)', borderRadius: 20, padding: '2rem 2.25rem', marginBottom: 28, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
             <BookOpen style={{ width: 22, height: 22, color: 'rgba(255,255,255,0.85)' }} />
@@ -177,21 +177,21 @@ export default function LearningHome({ onNavigateToLesson }) {
       </div>
 
       {/* Progress bar */}
-      <div style={{ background: '#fff', borderRadius: 16, padding: '1.25rem 1.5rem', marginBottom: 28, border: '1px solid #E5E7EB', boxShadow: '0 2px 8px rgba(91,95,222,0.05)' }}>
+      <div style={{ background: 'var(--ww-surface)', borderRadius: 16, padding: '1.25rem 1.5rem', marginBottom: 28, border: '1px solid var(--ww-border)', boxShadow: '0 2px 8px rgba(91,95,222,0.05)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#1F2937', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--ww-ink)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Trophy style={{ width: 16, height: 16, color: '#D97706' }} /> Overall Progress
           </span>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#5B5FDE' }}>{progressPct}%</span>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--ww-accent-bright)' }}>{progressPct}%</span>
         </div>
-        <div style={{ height: 10, background: '#F1F5F9', borderRadius: 999, overflow: 'hidden' }}>
+        <div style={{ height: 10, background: 'var(--ww-surface-subtle)', borderRadius: 999, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: `${progressPct}%`, background: 'linear-gradient(90deg, #5B5FDE, #818CF8)', borderRadius: 999, transition: 'width 0.8s ease' }} />
         </div>
         {error && <p style={{ fontSize: '0.75rem', color: '#F59E0B', marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}><AlertCircle style={{ width: 12, height: 12 }} />{error}</p>}
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
+        <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ww-ink-muted)' }}>
           <Loader2 style={{ width: 32, height: 32, margin: '0 auto 12px', animation: 'spin 0.8s linear infinite' }} />
           <p>Loading your learning path...</p>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
@@ -206,8 +206,8 @@ export default function LearningHome({ onNavigateToLesson }) {
                   <i className={cat.iconClass} style={{ fontSize: '0.78rem' }} />
                 </span>
                 <div>
-                  <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1F2937', margin: 0 }}>{cat.label}</h2>
-                  <p style={{ fontSize: '0.76rem', color: '#6B7280', margin: 0 }}>Levels {cat.range}</p>
+                  <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--ww-ink)', margin: 0 }}>{cat.label}</h2>
+                  <p style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', margin: 0 }}>Levels {cat.range}</p>
                 </div>
                 <div style={{ flex: 1, height: 1, background: '#E5E7EB', marginLeft: 8 }} />
                 <span style={{ fontSize: '0.72rem', fontWeight: 700, color: cat.textColor, background: cat.bg, padding: '3px 10px', borderRadius: 999 }}>

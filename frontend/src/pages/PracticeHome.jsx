@@ -118,7 +118,7 @@ export default function PracticeHome({ onNavigate }) {
       <div className="pw-header-card" style={{ background: 'linear-gradient(135deg,#EFF6FF,#F0FDF4)', borderRadius: 18, padding: '1.5rem 2rem', border: '1px solid #DBEAFE' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1E293B', margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--ww-ink)', margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
               <i className="fa-solid fa-pen-ruler" style={{ color: '#2563EB' }}></i>
               Practice Mode
             </h1>
@@ -131,11 +131,11 @@ export default function PracticeHome({ onNavigate }) {
             </div>
             <div className="pw-stat-card" style={{ background: '#fff', borderRadius: 12, padding: '0.75rem 1.25rem', border: '1px solid #E2E8F0', textAlign: 'center' }}>
               <p style={{ margin: 0, fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase' }}>Tasks Done</p>
-              <p style={{ margin: 0, fontWeight: 700, color: '#1E293B', fontSize: '0.9rem' }}>{histLoading ? '—' : stats.total_done}</p>
+              <p style={{ margin: 0, fontWeight: 700, color: 'var(--ww-ink)', fontSize: '0.9rem' }}>{histLoading ? '—' : stats.total_done}</p>
             </div>
             <div className="pw-stat-card" style={{ background: '#fff', borderRadius: 12, padding: '0.75rem 1.25rem', border: '1px solid #E2E8F0', textAlign: 'center' }}>
               <p style={{ margin: 0, fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase' }}>Avg Score</p>
-              <p style={{ margin: 0, fontWeight: 700, color: '#1E293B', fontSize: '0.9rem' }}>{histLoading ? '—' : `${stats.avg_score}/10`}</p>
+              <p style={{ margin: 0, fontWeight: 700, color: 'var(--ww-ink)', fontSize: '0.9rem' }}>{histLoading ? '—' : `${stats.avg_score}/10`}</p>
             </div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function PracticeHome({ onNavigate }) {
         </div>
         <button
           onClick={handleRandom}
-          style={{ background: 'linear-gradient(135deg,#7C3AED,#2563EB)', color: '#fff', border: 'none', borderRadius: 999, padding: '8px 20px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'inherit' }}
+          style={{ background: 'linear-gradient(180deg, #6366F1 0%, #4F46E5 100%)', color: '#fff', border: 'none', borderRadius: 999, padding: '8px 20px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'inherit' }}
         >
           <i className="fa-solid fa-shuffle"></i>
           Random Task
@@ -196,7 +196,7 @@ export default function PracticeHome({ onNavigate }) {
 
       {/* ── Recent History ── */}
       <div className="pw-history-card" style={{ background: '#fff', borderRadius: 16, border: '1px solid #E2E8F0', padding: '1.5rem' }}>
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1rem', fontWeight: 700, color: '#1E293B', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <h2 style={{ margin: '0 0 1rem', fontSize: '1rem', fontWeight: 700, color: 'var(--ww-ink)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <i className="fa-solid fa-clock-rotate-left" style={{ color: '#2563EB' }}></i>
           Recent Practice
         </h2>
@@ -214,7 +214,7 @@ export default function PracticeHome({ onNavigate }) {
                 <i className={getTypeIconClass(item.task_type)} style={{ color: TYPE_COLORS[item.task_type] || '#64748B' }}></i>
               </div>
               <div style={{ flex: 1 }}>
-                <p style={{ margin: 0, fontWeight: 600, color: '#1E293B', fontSize: '0.875rem' }}>
+                <p style={{ margin: 0, fontWeight: 600, color: 'var(--ww-ink)', fontSize: '0.875rem' }}>
                   {item.task_type ? item.task_type.charAt(0).toUpperCase() + item.task_type.slice(1) : ''} - {item.task_title}
                 </p>
                 <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.75rem' }}>
@@ -264,7 +264,7 @@ function TaskCard({ task, onStart }) {
           <p style={{ margin: 0, fontSize: '0.68rem', fontWeight: 700, color: typeColor, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             {task.type}
           </p>
-          <p style={{ margin: 0, fontWeight: 700, color: '#1E293B', fontSize: '0.95rem' }}>{task.title}</p>
+          <p style={{ margin: 0, fontWeight: 700, color: 'var(--ww-ink)', fontSize: '0.95rem' }}>{task.title}</p>
         </div>
       </div>
 

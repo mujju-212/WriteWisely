@@ -1,12 +1,15 @@
+import BrandLogo from '../components/BrandLogo';
 import React, { useState, useRef, useEffect } from 'react';
 import './Dashboard.css';
 import { useDashboard } from '../hooks/useDashboard';
-import LearningHome from './LearningHome';
-import Lesson from './Lesson';
-import PracticeHome from './PracticeHome';
-import PracticeEditor from './PracticeEditor';
-import Projects from './Projects';
-import Analytics from './Analytics';
+const LearningHome = React.lazy(() => import('./LearningHome'));
+const Lesson = React.lazy(() => import('./Lesson'));
+const PracticeHome = React.lazy(() => import('./PracticeHome'));
+const PracticeEditor = React.lazy(() => import('./PracticeEditor'));
+const Projects = React.lazy(() => import('./Projects'));
+const Analytics = React.lazy(() => import('./Analytics'));
+const WritingLab = React.lazy(() => import('./WritingLab'));
+const InstructorConsole = React.lazy(() => import('./InstructorConsole'));
 import {
   fetchChatConversations,
   createChatConversation,
@@ -40,7 +43,7 @@ function Skel({ w = '100%', h = 18, r = 8 }) {
   return (
     <span style={{
       width: w, height: h, borderRadius: r,
-      background: 'linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)',
+      background: 'linear-gradient(90deg, var(--ww-surface-subtle) 25%, var(--ww-surface-hover) 50%, var(--ww-surface-subtle) 75%)',
       backgroundSize: '200% 100%',
       animation: 'ww-pulse 1.4s ease-in-out infinite',
       display: 'inline-block',
@@ -179,7 +182,7 @@ function DashboardViewComp({ setCurrentTab }) {
           )}
         </p>
       </div>
-      <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 14, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+      <div style={{ background: 'var(--ww-warn-soft)', border: '1px solid var(--ww-warn-border)', borderRadius: 14, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <i className="fa-solid fa-fire" style={{ fontSize: '1.4rem', color: '#EA580C' }}></i>
         <div>
           <p style={{ fontSize: '1.75rem', fontWeight: 800, color: '#F97316', lineHeight: 1, margin: 0 }}>
@@ -388,13 +391,13 @@ function DashboardViewComp({ setCurrentTab }) {
           <Skel h={80} r={10} /><Skel h={80} r={10} />
         </div>
       ) : weak.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '1.5rem', background: '#F0FDF4', borderRadius: 12 }}>
+        <div style={{ textAlign: 'center', padding: '1.5rem', background: 'var(--ww-ok-soft)', borderRadius: 12 }}>
           <p style={{ fontSize: '1.3rem', color: '#16A34A' }}><i className="fa-solid fa-circle-check"></i></p>
           <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#16A34A' }}>No weak areas!</p>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Keep up the great work</p>
         </div>
       ) : weak.map((area, i) => (
-        <div key={i} style={{ background: '#F8FAFC', borderRadius: 12, padding: '0.875rem', marginBottom: 10 }}>
+        <div key={i} style={{ background: 'var(--ww-surface-subtle)', borderRadius: 12, padding: '0.875rem', marginBottom: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
             <div>
               <p style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-dark)', margin: '0 0 2px' }}>{area.type}</p>
@@ -467,7 +470,7 @@ function DashboardViewComp({ setCurrentTab }) {
               <Skel h={48} r={10} /><Skel h={48} r={10} /><Skel h={48} r={10} />
             </div>
           ) : badges.recent.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '1rem', color: 'var(--text-muted)', background: '#F8FAFC', borderRadius: 10 }}>
+            <div style={{ textAlign: 'center', padding: '1rem', color: 'var(--text-muted)', background: 'var(--ww-surface-subtle)', borderRadius: 10 }}>
               <p style={{ fontSize: '1.2rem' }}><i className="fa-solid fa-flag-checkered"></i></p>
               <p style={{ fontSize: '0.82rem', fontWeight: 600 }}>No badges yet</p>
               <p style={{ fontSize: '0.75rem' }}>Complete lessons to earn them!</p>
@@ -514,7 +517,7 @@ function DashboardViewComp({ setCurrentTab }) {
               </p>
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '1.5rem', background: '#F0FDF4', borderRadius: 12 }}>
+            <div style={{ textAlign: 'center', padding: '1.5rem', background: 'var(--ww-ok-soft)', borderRadius: 12 }}>
               <p style={{ fontSize: '1.5rem' }}><i className="fa-solid fa-graduation-cap"></i></p>
               <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#16A34A' }}>All badges earned!</p>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>You are a legend</p>
@@ -1316,8 +1319,8 @@ function SettingsViewComp({
         </div>
       </div>
 
-      <div className="db-card db-card-p" style={{ borderColor: '#FECACA', background: '#FEF2F2' }}>
-        <h2 style={{ margin: '0 0 1rem', color: '#B91C1C', fontSize: '1rem', fontWeight: 700 }}>
+      <div className="db-card db-card-p" style={{ borderColor: 'var(--ww-danger-border)', background: 'var(--ww-danger-soft)' }}>
+        <h2 style={{ margin: '0 0 1rem', color: 'var(--ww-danger)', fontSize: '1rem', fontWeight: 700 }}>
           <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: 8 }}></i>
           Data & Account
         </h2>
@@ -1325,18 +1328,18 @@ function SettingsViewComp({
           <button className="db-btn-secondary" onClick={onExportData} disabled={isExportingData}>
             {isExportingData ? 'Exporting...' : 'Export My Data'}
           </button>
-          <button className="db-btn-secondary" onClick={onLogout}>Sign Out</button>
+          <button className="db-btn-secondary" onClick={handleLogout}>Sign Out</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0.9rem', alignItems: 'end' }}>
           <div>
-            <label style={{ fontSize: '0.78rem', color: '#991B1B', fontWeight: 700 }}>Confirm Password to Delete Account</label>
+            <label style={{ fontSize: '0.78rem', color: 'var(--ww-danger)', fontWeight: 700 }}>Confirm Password to Delete Account</label>
             <input type="password" className="db-input" value={dangerPassword} onChange={(e) => setDangerPassword(e.target.value)} placeholder="Enter password" />
           </div>
           <button className="db-btn-danger" onClick={onDeleteAccount} disabled={isDeletingAccount}>
             {isDeletingAccount ? 'Deleting...' : 'Delete Account'}
           </button>
         </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', fontSize: '0.82rem', color: '#991B1B', fontWeight: 600 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', fontSize: '0.82rem', color: 'var(--ww-danger)', fontWeight: 600 }}>
           <input type="checkbox" checked={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.checked)} />
           I understand this permanently deletes my account and progress.
         </label>
@@ -1372,6 +1375,8 @@ const FONT_SIZE_MAP = {
 };
 
 const DASHBOARD_TABS = new Set([
+  'lab',
+  'instructor',
   'dashboard',
   'learning',
   'chat',
@@ -1811,12 +1816,12 @@ function Dashboard({ onLogout }) {
     if(e.key===' ' && practiceMode==='realtime') {
       const currentText = e.currentTarget.value+' ';
       // #region debug-point A:live-keydown
-      fetch("http://127.0.0.1:7777/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId:"live-suggestions-missing",runId:"pre-fix",hypothesisId:"A",location:"frontend/src/pages/Dashboard.jsx:handlePracticeKeyDown",msg:"[DEBUG] Live keydown triggered in dashboard practice editor",data:{practiceMode,textSample:currentText.slice(0,80),textLength:currentText.length},ts:Date.now()})}).catch(()=>{});
+      
       // #endregion
       setTimeout(()=>{
         const detected = detectErrors(currentText);
         // #region debug-point A:live-detect-result
-        fetch("http://127.0.0.1:7777/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId:"live-suggestions-missing",runId:"pre-fix",hypothesisId:"A",location:"frontend/src/pages/Dashboard.jsx:handlePracticeKeyDown:setTimeout",msg:"[DEBUG] Local detectErrors completed in dashboard practice editor",data:{detectedCount:detected.length,detected},ts:Date.now()})}).catch(()=>{});
+        
         // #endregion
         if(detected.length>0){setSuggestions(detected);setShowSuggestions(true);}
         else setShowSuggestions(false);
@@ -2316,6 +2321,7 @@ function Dashboard({ onLogout }) {
   };
 
   const navItems = [
+    {id:'lab',label:'Writing Lab',icon:'fa-flask'},
     {id:'dashboard',label:'Dashboard',icon:'fa-house-chimney'},
     {id:'learning',label:'Learning Hub',icon:'fa-graduation-cap',section:'Workspace'},
     {id:'chat',label:'Chat AI',icon:'fa-comment-dots'},
@@ -2324,6 +2330,13 @@ function Dashboard({ onLogout }) {
     {id:'analytics',label:'Analytics',icon:'fa-chart-line'},
     {id:'settings',label:'Settings',icon:'fa-sliders'}
   ];
+  const _storedRole = (() => {
+    try { return (JSON.parse(localStorage.getItem('ww_user') || '{}').app_role || 'learner').toLowerCase(); }
+    catch { return 'learner'; }
+  })();
+  if (_storedRole === 'instructor' || _storedRole === 'admin') {
+    navItems.splice(1, 0, { id: 'instructor', label: 'Instructor Console', icon: 'fa-chalkboard-user' });
+  }
 
   const [learningLevelId, setLearningLevelId] = useState(() => {
     const raw = localStorage.getItem('ww_learning_level_id');
@@ -2352,6 +2365,20 @@ function Dashboard({ onLogout }) {
   }, [practiceTaskId]);
 
   const renderView = () => {
+    if (currentTab === 'lab') {
+      return (
+        <React.Suspense fallback={<div className="wl-panel">Loading Placement Writing Lab...</div>}>
+          <WritingLab />
+        </React.Suspense>
+      );
+    }
+    if (currentTab === 'instructor') {
+      return (
+        <React.Suspense fallback={<div className="wl-panel">Loading Instructor Console...</div>}>
+          <InstructorConsole />
+        </React.Suspense>
+      );
+    }
     if (currentTab === 'learning') {
       if (learningLevelId) {
         return (
@@ -2452,9 +2479,8 @@ function Dashboard({ onLogout }) {
     <div className="db-root">
       {/* Sidebar */}
       <aside className="db-sidebar">
-        <div className="db-sidebar-logo">
-          <div className="db-logo-icon">W</div>
-          <span className="db-logo-text">Write<span>Wisely</span></span>
+        <div className="db-sidebar-logo" style={{ padding: '18px 20px' }}>
+          <BrandLogo size={34} showBadge />
         </div>
         <nav className="db-nav">
           {navItems.map(item=>(
@@ -2477,8 +2503,20 @@ function Dashboard({ onLogout }) {
       <main className="db-main">
         {/* Top Bar */}
         <header className="db-topbar">
-          <div className="db-topbar-title">Welcome to <span>WriteWisely</span></div>
+          <div className="db-topbar-title">
+            Workspace <span style={{ color: 'var(--ww-border-strong)', margin: '0 2px' }}>/</span>{' '}
+            <span>{navItems.find((n) => n.id === currentTab)?.label || 'Overview'}</span>
+          </div>
           <div className="db-topbar-actions" ref={topbarRef}>
+            <button
+              type="button"
+              className="ww-topbar-theme-btn"
+              onClick={toggleTheme}
+              title="Switch theme"
+            >
+              <i className={theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'}></i>
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
             <div className="db-credits-badge">
               <i className="fa-solid fa-coins"></i> {credits.toLocaleString()} Credits
             </div>
@@ -2520,7 +2558,7 @@ function Dashboard({ onLogout }) {
         )}
 
         {/* Content */}
-        <div className="db-content">{renderView()}</div>
+        <div className="db-content"><React.Suspense fallback={<div className="wl-panel">Loading view...</div>}>{renderView()}</React.Suspense></div>
       </main>
 
         {/* Chat Rename Modal */}
