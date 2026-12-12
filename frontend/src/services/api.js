@@ -1,19 +1,17 @@
 /**
- * services/api.js — WriteWisely API Client
- * All backend calls go through here.
- * Token is read from localStorage (set by auth flow).
+ * services/api.js — WriteWisely API Client (Hardened)
+ * - Forces logout strictly on 401 Unauthorized (never on 403 RBAC denials)
+ * - Consistent 401 handling across JSON, FormData uploads, and CSV downloads
+ * - Clears all ww_* session & UI keys on logout
  */
+
+import { clearAllLocalAuthState } from '../utils/authRedirect';
 
 const BASE = '/api';
 const AUTH_LOGOUT_EVENT = 'ww:auth:logout';
 
 function getToken() {
   return localStorage.getItem('ww_token') || '';
-}
-
-function clearLocalAuth() {
-  localStorage.removeItem('ww_token');
-  localStorage.removeItem('ww_user');
 }
 
 function notifyAuthLogout(status) {
@@ -32,8 +30,8 @@ async function api(path, opts = {}) {
     },
   });
 
-  if (res.status === 401 || res.status === 403) {
-    clearLocalAuth();
+  if (res.status === 401) {
+    clearAllLocalAuthState();
     notifyAuthLogout(res.status);
   }
 
@@ -46,11 +44,11 @@ async function api(path, opts = {}) {
 }
 
 // ─── Auth ─────────────────────────────────────────────────
-export const login = (email, password) =>
-  api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+export const login = (email, password, nextUrl = null) =>
+  api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, next_url: nextUrl }) });
 
 export const register = (data) =>
-  api('/auth/register', { method: 'POST', body: JSON.stringify(data) });
+  api('/auth/signup', { method: 'POST', body: JSON.stringify(data) });
 
 export const getMe = () => api('/auth/profile');
 export const fetchUserProfile = () => api('/auth/profile');
@@ -87,14 +85,69 @@ export const submitQuiz = (levelId, answers) =>
 export const submitAssignment = (levelId, text) =>
   api(`/learning/assignment/${levelId}`, { method: 'POST', body: JSON.stringify({ text }) });
 
-// ─── Practice ─────────────────────────────────────────────
+// ─── Practice & Placement Writing Lab ─────────────────────
 export const fetchPracticeTemplates = () => api('/practice/templates');
+export const getPlacementTemplates = () => api('/practice/templates?track=placement_lab');
 export const getPracticeTask = (taskId) => api(`/practice/templates/${taskId}`);
-export const checkLiveText = (text, taskType) =>
-  api('/practice/check', { method: 'POST', body: JSON.stringify({ text, task_type: taskType }) });
+export const getPracticeTemplate = (taskId) => api(`/practice/templates/${taskId}`);
+export const checkLiveText = (text, taskType, taskId = null) =>
+  api('/practice/check', {
+    method: 'POST',
+    body: JSON.stringify({ text, task_type: taskType, task_id: taskId, hints_only: true }),
+  });
+export const checkPracticeLive = checkLiveText;
 export const submitPractice = (data) =>
   api('/practice/submit', { method: 'POST', body: JSON.stringify(data) });
+export const submitPracticeLab = submitPractice;
 export const fetchPracticeHistory = () => api('/practice/history');
+
+// ─── Instructor Cohort Console ────────────────────────────
+export const getCohortSummary = (cohortId = '') =>
+  api(`/instructor/cohort-summary${cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : ''}`);
+
+export const getCohortInterventions = (cohortId = '') =>
+  api(`/instructor/interventions${cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : ''}`);
+
+export const getUnscoredQueue = (includeScored = false, cohortId = '') => {
+  const params = new URLSearchParams();
+  if (includeScored) params.set('include_scored', 'true');
+  if (cohortId) params.set('cohort_id', cohortId);
+  const qs = params.toString();
+  return api(`/instructor/unscored-queue${qs ? `?${qs}` : ''}`);
+};
+
+export const overrideSubmissionScore = (submissionId, payload) =>
+  api(`/instructor/submissions/${encodeURIComponent(submissionId)}/override`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const getCalibrationSamples = () => api('/instructor/calibration-samples');
+
+export async function downloadCohortCsv(cohortId = '') {
+  const token = getToken();
+  const qs = cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : '';
+  const res = await fetch(`${BASE}/instructor/export.csv${qs}`, {
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  if (res.status === 401) {
+    clearAllLocalAuthState();
+    notifyAuthLogout(res.status);
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Export failed' }));
+    throw new Error(err.detail || `HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `writewisely-cohort${cohortId ? `-${cohortId}` : ''}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
 
 // ─── Checker ──────────────────────────────────────────────
 export const checkText = (text, mode, context) =>
@@ -113,15 +166,9 @@ export const deleteProject = (id) =>
 // ─── Chat ─────────────────────────────────────────────────
 export const fetchChatConversations = () => api('/chat/conversations');
 export const createChatConversation = (data = {}) =>
-  api('/chat/conversations', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  api('/chat/conversations', { method: 'POST', body: JSON.stringify(data) });
 export const updateChatConversation = (conversationId, data = {}) =>
-  api(`/chat/conversations/${conversationId}`, {
-    method: 'PATCH',
-    body: JSON.stringify(data),
-  });
+  api(`/chat/conversations/${conversationId}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteChatConversation = (conversationId) =>
   api(`/chat/conversations/${conversationId}`, { method: 'DELETE' });
 
@@ -156,23 +203,23 @@ export async function uploadChatDocument(file, title = '') {
   const token = getToken();
   const form = new FormData();
   form.append('file', file);
-  if (title) {
-    form.append('title', title);
-  }
+  if (title) form.append('title', title);
 
   const res = await fetch(`${BASE}/chat/upload-document`, {
     method: 'POST',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: form,
   });
+
+  if (res.status === 401) {
+    clearAllLocalAuthState();
+    notifyAuthLogout(res.status);
+  }
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Upload failed' }));
     throw new Error(err.detail || `HTTP ${res.status}`);
   }
-
   return res.json();
 }
 

@@ -1,39 +1,108 @@
-import { useEffect, useState } from 'react'
-import AuthApp from './Auth'
-import Dashboard from './pages/Dashboard'
-import { ThemeProvider } from './context/ThemeContext'
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
+import {
+  clearAllLocalAuthState,
+  getStoredUser,
+  isInstructorUser,
+  sanitizeNextPath,
+} from './utils/authRedirect';
+import { getMe } from './services/api';
 
-function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('ww_token')))
+const AuthApp = lazy(() => import('./Auth'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+
+function LoadingShell() {
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'var(--ww-ground, #F7F8FA)',
+        color: 'var(--ww-ink-muted, #64748B)',
+        fontFamily: 'var(--ww-font-sans, sans-serif)',
+        fontSize: '0.95rem',
+      }}
+    >
+      Loading WriteWisely...
+    </div>
+  );
+}
+
+export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(localStorage.getItem('ww_token'))
+  );
+  const [verifying, setVerifying] = useState(() => Boolean(localStorage.getItem('ww_token')));
+
+  // Validate stored session on mount so expired tokens don't flash protected views
+  useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem('ww_token');
+    if (!token) {
+      setVerifying(false);
+      return;
+    }
+    getMe()
+      .then((res) => {
+        if (!active) return;
+        if (res?.user) {
+          localStorage.setItem('ww_user', JSON.stringify(res.user));
+        }
+        setIsAuthenticated(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        clearAllLocalAuthState();
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setVerifying(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
-    const handleLogoutEvent = () => {
-      setIsAuthenticated(false)
-    }
-
-    window.addEventListener('ww:auth:logout', handleLogoutEvent)
-    return () => window.removeEventListener('ww:auth:logout', handleLogoutEvent)
-  }, [])
+    const onAuthLogout = () => setIsAuthenticated(false);
+    window.addEventListener('ww:auth:logout', onAuthLogout);
+    return () => window.removeEventListener('ww:auth:logout', onAuthLogout);
+  }, []);
 
   const handleAuthenticated = () => {
-    setIsAuthenticated(true)
-  }
+    const user = getStoredUser();
+    const params = new URLSearchParams(window.location.search);
+    const requestedNext = sanitizeNextPath(params.get('next'), '');
+    if (requestedNext === '/instructor' && isInstructorUser(user)) {
+      localStorage.setItem('ww_active_tab', 'instructor');
+    } else if (isInstructorUser(user)) {
+      localStorage.setItem('ww_active_tab', 'instructor');
+    } else if (!localStorage.getItem('ww_active_tab')) {
+      localStorage.setItem('ww_active_tab', 'lab');
+    }
+    setIsAuthenticated(true);
+  };
 
   const handleLogout = () => {
-    localStorage.removeItem('ww_token')
-    localStorage.removeItem('ww_user')
-    setIsAuthenticated(false)
-  }
+    clearAllLocalAuthState();
+    setIsAuthenticated(false);
+  };
 
   return (
     <ThemeProvider>
-      {isAuthenticated ? (
-        <Dashboard onLogout={handleLogout} />
+      {verifying ? (
+        <LoadingShell />
       ) : (
-        <AuthApp onAuthenticated={handleAuthenticated} />
+        <Suspense fallback={<LoadingShell />}>
+          {isAuthenticated ? (
+            <Dashboard onLogout={handleLogout} />
+          ) : (
+            <AuthApp onAuthenticated={handleAuthenticated} />
+          )}
+        </Suspense>
       )}
     </ThemeProvider>
-  )
+  );
 }
-
-export default App
