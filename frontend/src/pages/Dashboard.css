@@ -5,16 +5,16 @@
 
 /* CSS Variables — Login Page Design System (Light) */
 :root {
-  --primary: #1D4ED8;
-  --primary-hover: #1E40AF;
-  --primary-light: #EFF6FF;
+  --primary: #18181B;
+  --primary-hover: #27272A;
+  --primary-light: #F4F4F5;
   --text-dark: #0F172A;
   --text-muted: #64748B;
-  --border: #E2E8F0;
-  --bg-body: #F7F8FA;
+  --border: #E4E4E7;
+  --bg-body: #FAFAFA;
   --bg-white: #FFFFFF;
-  --surface-soft: #F8FAFC;
-  --surface-muted: #F1F5F9;
+  --surface-soft: #F4F4F5;
+  --surface-muted: #F4F4F5;
   --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -154,7 +154,7 @@ body {
 }
 
 .db-signout-btn:hover {
-  background: #EEF2FF;
+  background: #F4F4F5;
 }
 
 /* =============================================
@@ -200,13 +200,13 @@ body {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: #EEF2FF;
-  border: 1px solid #C7D2FE;
+  background: #F4F4F5;
+  border: 1px solid #E4E4E7;
   border-radius: 999px;
   padding: 0.25rem 0.875rem;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #5B5FDE;
+  color: #18181B;
 }
 
 .db-icon-btn {
@@ -226,7 +226,7 @@ body {
 
 .db-icon-btn:hover {
   color: var(--primary);
-  background: #EEF2FF;
+  background: #F4F4F5;
 }
 
 .db-notif-dot {
@@ -466,7 +466,7 @@ body {
 
 .db-badge-primary {
   background: rgba(91, 95, 222, 0.1);
-  color: #5B5FDE;
+  color: #18181B;
   border: 1px solid rgba(91, 95, 222, 0.3);
 }
 
@@ -924,16 +924,16 @@ body {
    Dark Theme Overrides
    ============================================= */
 html.dark {
-  --primary: #818CF8;
-  --primary-hover: #6366F1;
-  --primary-light: rgba(99, 102, 241, 0.18);
+  --primary: #FAFAFA;
+  --primary-hover: #FAFAFA;
+  --primary-light: rgba(255, 255, 255, 0.18);
   --text-dark: #E2E8F0;
   --text-muted: #94A3B8;
-  --border: #334155;
+  --border: rgba(255, 255, 255, 0.09);
   --bg-body: #0B1220;
-  --bg-white: #111827;
-  --surface-soft: #1E293B;
-  --surface-muted: #0F172A;
+  --bg-white: #141417;
+  --surface-soft: #1C1C20;
+  --surface-muted: #09090B;
 }
 
 html.dark body {
@@ -942,7 +942,7 @@ html.dark body {
 }
 
 html.dark .db-sidebar {
-  background: linear-gradient(165deg, #0F172A 0%, #111827 100%);
+  background: linear-gradient(165deg, #09090B 0%, #141417 100%);
 }
 
 html.dark .db-nav-item.active:hover,
@@ -956,23 +956,23 @@ html.dark .db-signout-btn:hover {
 }
 
 html.dark .db-topbar {
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(9, 9, 11, 0.9);
   border-bottom-color: var(--border);
   box-shadow: 0 1px 10px rgba(2, 6, 23, 0.45);
 }
 
 html.dark .db-credits-badge {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: rgba(129, 140, 248, 0.4);
-  color: #C7D2FE;
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #E4E4E7;
 }
 
 html.dark .db-icon-btn:hover {
-  background: #1E293B;
+  background: #1C1C20;
 }
 
 html.dark .db-notif-dot {
-  border-color: #0F172A;
+  border-color: #09090B;
 }
 
 html.dark .db-card,
@@ -982,32 +982,32 @@ html.dark .db-profile-dropdown {
 }
 
 html.dark .db-btn-secondary {
-  background: #1E293B;
+  background: #1C1C20;
   color: var(--text-dark);
-  border-color: #475569;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 html.dark .db-btn-secondary:hover {
-  background: #334155;
+  background: rgba(255, 255, 255, 0.09);
   border-color: #64748B;
 }
 
 html.dark .db-btn-primary:disabled,
 html.dark .db-btn-danger:disabled {
-  background: #334155;
+  background: rgba(255, 255, 255, 0.09);
   color: #94A3B8;
 }
 
 html.dark .db-input,
 html.dark .db-textarea,
 html.dark .db-chat-input {
-  background: #0F172A;
+  background: #09090B;
   color: var(--text-dark);
   border-color: var(--border);
 }
 
 html.dark .db-chat-input:focus {
-  background: #1E293B;
+  background: #1C1C20;
 }
 
 html.dark .db-input::placeholder,
@@ -1017,13 +1017,13 @@ html.dark .db-chat-input::placeholder {
 }
 
 html.dark .db-chat-attach-btn {
-  background: #0F172A;
+  background: #09090B;
   border-color: var(--border);
   color: var(--text-muted);
 }
 
 html.dark .db-chat-attach-btn:hover {
-  background: #1E293B;
+  background: #1C1C20;
   border-color: #64748B;
   color: var(--text-dark);
 }
@@ -1034,12 +1034,12 @@ html.dark .db-history-panel {
 
 html.dark .db-practice-toolbar,
 html.dark .db-stats-bar {
-  background: #0F172A;
+  background: #09090B;
 }
 
 html.dark .db-toolbar-btn:hover,
 html.dark .db-mode-btn:hover:not(.active) {
-  background: #1E293B;
+  background: #1C1C20;
   color: var(--text-dark);
 }
 
@@ -1058,7 +1058,7 @@ html.dark .db-toast {
 }
 
 html.dark select option {
-  background: #0F172A;
+  background: #09090B;
   color: #E2E8F0;
 }
 
@@ -1098,7 +1098,7 @@ html.dark .pw-hist-row {
 
 html.dark .pj-header-card,
 html.dark .pw-header-card {
-  background: linear-gradient(135deg, #111827, #0F172A) !important;
+  background: linear-gradient(135deg, #141417, #09090B) !important;
   border-color: var(--border) !important;
 }
 
@@ -1163,12 +1163,12 @@ html.dark .db-content [style*="background:rgb(243, 244, 246)"] {
   background: var(--surface-muted) !important;
 }
 
-html.dark .db-content [style*="color: '#111827'"],
-html.dark .db-content [style*="color:'#111827'"],
+html.dark .db-content [style*="color: '#141417'"],
+html.dark .db-content [style*="color:'#141417'"],
 html.dark .db-content [style*="color: '#1F2937'"],
 html.dark .db-content [style*="color:'#1F2937'"],
-html.dark .db-content [style*="color: '#1E293B'"],
-html.dark .db-content [style*="color:'#1E293B'"],
+html.dark .db-content [style*="color: '#1C1C20'"],
+html.dark .db-content [style*="color:'#1C1C20'"],
 html.dark .db-content [style*="color: rgb(17, 24, 39)"],
 html.dark .db-content [style*="color: rgb(31, 41, 55)"],
 html.dark .db-content [style*="color: rgb(30, 41, 59)"] {
@@ -1181,8 +1181,8 @@ html.dark .db-content [style*="color: '#6B7280'"],
 html.dark .db-content [style*="color:'#6B7280'"],
 html.dark .db-content [style*="color: '#94A3B8'"],
 html.dark .db-content [style*="color:'#94A3B8'"],
-html.dark .db-content [style*="color: '#475569'"],
-html.dark .db-content [style*="color:'#475569'"],
+html.dark .db-content [style*="color: 'rgba(255, 255, 255, 0.16)'"],
+html.dark .db-content [style*="color:'rgba(255, 255, 255, 0.16)'"],
 html.dark .db-content [style*="color: rgb(100, 116, 139)"],
 html.dark .db-content [style*="color: rgb(107, 114, 128)"],
 html.dark .db-content [style*="color: rgb(148, 163, 184)"],
@@ -1207,7 +1207,7 @@ html.dark .db-content [style*="linear-gradient(135deg,#F8FAFC,#EFF6FF)"],
 html.dark .db-content [style*="linear-gradient(135deg, #F8FAFC, #EFF6FF)"],
 html.dark .db-content [style*="linear-gradient(135deg,#EFF6FF,#F0FDF4)"],
 html.dark .db-content [style*="linear-gradient(135deg, #EFF6FF, #F0FDF4)"] {
-  background: linear-gradient(135deg, #111827, #0F172A) !important;
+  background: linear-gradient(135deg, #141417, #09090B) !important;
   border-color: var(--border) !important;
 }
 
