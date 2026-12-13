@@ -1,3 +1,8 @@
+import {
+  FlaskConical, LayoutDashboard, GraduationCap, PenTool, FolderKanban,
+  MessageSquare, BarChart3, SlidersHorizontal, Users, Sun, Moon,
+  Coins, Flame, LogOut, PanelLeftClose, PanelLeftOpen, BookOpen
+} from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import React, { useState, useRef, useEffect } from 'react';
 import './Dashboard.css';
@@ -54,21 +59,21 @@ function Skel({ w = '100%', h = 18, r = 8 }) {
 /* Badge colour map */
 const BADGE_COLORS = {
   first_steps:   { bg: '#FEF9C3', color: '#CA8A04', iconClass: 'fa-solid fa-award' },
-  bookworm:      { bg: '#DBEAFE', color: '#2563EB', iconClass: 'fa-solid fa-book-open' },
+  bookworm:      { bg: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', iconClass: 'fa-solid fa-book-open' },
   writer:        { bg: '#F3E8FF', color: '#9333EA', iconClass: 'fa-solid fa-pen-nib' },
-  on_fire:       { bg: '#FFEDD5', color: '#EA580C', iconClass: 'fa-solid fa-fire' },
+  on_fire:       { bg: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', iconClass: 'fa-solid fa-fire' },
   sharpshooter:  { bg: '#DCFCE7', color: '#16A34A', iconClass: 'fa-solid fa-bullseye' },
-  scholar:       { bg: '#DBEAFE', color: '#1D4ED8', iconClass: 'fa-solid fa-graduation-cap' },
+  scholar:       { bg: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', iconClass: 'fa-solid fa-graduation-cap' },
   perfectionist: { bg: '#FEF9C3', color: '#B45309', iconClass: 'fa-solid fa-gem' },
-  champion:      { bg: '#FFEDD5', color: '#C2410C', iconClass: 'fa-solid fa-trophy' },
-  master:        { bg: '#EDE9FE', color: '#7C3AED', iconClass: 'fa-solid fa-medal' },
+  champion:      { bg: 'var(--ww-surface-subtle)', color: 'var(--ww-ink-muted)', iconClass: 'fa-solid fa-trophy' },
+  master:        { bg: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', iconClass: 'fa-solid fa-medal' },
   legend:        { bg: '#FEF9C3', color: '#92400E', iconClass: 'fa-solid fa-crown' },
 };
 
 /* Activity type colour + icon map */
 const ACTIVITY_MAP = {
   success:  { bg: '#DCFCE7', iconClass: 'fa-solid fa-circle-check', color: '#16A34A' },
-  practice: { bg: '#DBEAFE', iconClass: 'fa-solid fa-pen-nib', color: '#2563EB' },
+  practice: { bg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-pen-nib', color: 'var(--ww-ink)' },
   project:  { bg: '#F3E8FF', iconClass: 'fa-solid fa-file-lines', color: '#9333EA' },
   badge:    { bg: '#FEF9C3', iconClass: 'fa-solid fa-award', color: '#CA8A04' },
   info:     { bg: '#F1F5F9', iconClass: 'fa-solid fa-circle-info', color: '#64748B' },
@@ -131,7 +136,7 @@ function DashboardViewComp({ setCurrentTab }) {
         border:1px solid rgba(148,163,184,0.25);
       }
       .ww-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.08); }
-      html.dark .ww-card:hover { box-shadow:0 8px 24px rgba(2,6,23,0.45); }
+      html.dark .ww-card:hover { box-shadow:0 8px 24px rgba(0,0,0,0.45); }
       .ww-btn-primary {
         background:var(--primary); color:#fff; border:none;
         border-radius:10px; padding:9px 18px; font-weight:600;
@@ -150,13 +155,13 @@ function DashboardViewComp({ setCurrentTab }) {
       .ww-btn-secondary:hover { background:rgba(148, 163, 184, 0.2); }
       .ww-pill-green { background:#F0FDF4; color:#16A34A; border-radius:8px;
         font-size:0.7rem; font-weight:700; padding:3px 8px; display:inline-flex; align-items:center; gap:3px; }
-      .ww-pill-orange { background:#FFF7ED; color:#EA580C; border-radius:8px;
+      .ww-pill-orange { background:var(--ww-surface-subtle); color:#EA580C; border-radius:8px;
         font-size:0.7rem; font-weight:700; padding:3px 8px; display:inline-flex; align-items:center; gap:3px; }
       .ww-pill-muted  { background:#F1F5F9; color:#64748B; border-radius:8px;
         font-size:0.7rem; font-weight:700; padding:3px 8px; }
       html.dark .ww-pill-green { background:rgba(22,163,74,0.2); color:#86efac; }
       html.dark .ww-pill-orange { background:rgba(234,88,12,0.22); color:#fdba74; }
-      html.dark .ww-pill-muted  { background:#1e293b; color:#94a3b8; }
+      html.dark .ww-pill-muted  { background:#1C1C20; color:#A1A1AA; }
     `;
   }, []);
 
@@ -175,7 +180,7 @@ function DashboardViewComp({ setCurrentTab }) {
         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 6 }}>
           {loading ? <Skel w={280} h={14} /> : (
             g.streak > 0
-              ? <>You're on a <strong style={{ color: '#F97316' }}>{g.streak}-day streak</strong> · {
+              ? <>You're on a <strong style={{ color: 'var(--ww-ink-muted)' }}>{g.streak}-day streak</strong> · {
                   g.streak < 7 ? `${7 - g.streak} more days for Week Warrior!` : 'Amazing consistency!'
                 }</>
               : 'Start your streak — complete a lesson today!'
@@ -183,9 +188,9 @@ function DashboardViewComp({ setCurrentTab }) {
         </p>
       </div>
       <div style={{ background: 'var(--ww-warn-soft)', border: '1px solid var(--ww-warn-border)', borderRadius: 14, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-        <i className="fa-solid fa-fire" style={{ fontSize: '1.4rem', color: '#EA580C' }}></i>
+        <i className="fa-solid fa-fire" style={{ fontSize: '1.4rem', color: 'var(--ww-ink)' }}></i>
         <div>
-          <p style={{ fontSize: '1.75rem', fontWeight: 800, color: '#F97316', lineHeight: 1, margin: 0 }}>
+          <p style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--ww-ink-muted)', lineHeight: 1, margin: 0 }}>
             {loading ? '—' : g.streak}
           </p>
           <p style={{ fontSize: '0.7rem', color: '#FB923C', fontWeight: 600, margin: 0 }}>Day Streak</p>
@@ -197,7 +202,7 @@ function DashboardViewComp({ setCurrentTab }) {
   /* ══════════ SECTION 2 — STAT CARDS ══════════ */
   const statCards = [
     {
-      iconBg: '#DBEAFE', iconClass: 'fa-solid fa-chart-line', label: 'Current Level',
+      iconBg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-chart-line', label: 'Current Level',
       value: loading ? null : `${level.current} / 30`,
       pill: 'green', pillLabel: level.change || 'Learning',
       sub: loading ? null : `Level ${level.current} · Keep going!`
@@ -215,7 +220,7 @@ function DashboardViewComp({ setCurrentTab }) {
       sub: loading ? null : (acc.percentage >= 80 ? 'Excellent work!' : 'Keep practicing!')
     },
     {
-      iconBg: '#FFEDD5', iconClass: 'fa-solid fa-fire', label: 'Current Streak',
+      iconBg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-fire', label: 'Current Streak',
       value: loading ? null : `${streak.current} days`,
       pill: 'orange', pillLabel: 'Active',
       sub: loading ? null : `Best: ${streak.best} days`
@@ -384,7 +389,7 @@ function DashboardViewComp({ setCurrentTab }) {
     <div className="ww-card" style={{ padding: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-dark)', margin: 0 }}>Weak Areas</h2>
-        <span style={{ color: '#EA580C' }}><i className="fa-solid fa-triangle-exclamation"></i></span>
+        <span style={{ color: 'var(--ww-ink)' }}><i className="fa-solid fa-triangle-exclamation"></i></span>
       </div>
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -404,7 +409,7 @@ function DashboardViewComp({ setCurrentTab }) {
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{area.example}</p>
             </div>
             <span style={{
-              background: area.severity === 'high' ? '#FEE2E2' : '#FFEDD5',
+              background: area.severity === 'high' ? '#FEE2E2' : 'var(--ww-surface-subtle)',
               color: area.severity === 'high' ? '#DC2626' : '#EA580C',
               borderRadius: 8, fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', flexShrink: 0, marginLeft: 8
             }}>{area.count} errors</span>
@@ -437,7 +442,7 @@ function DashboardViewComp({ setCurrentTab }) {
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 140, paddingBottom: 4 }}>
           {chart.map(({ day, accuracy }, i) => (
             <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
-              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: accuracy > 0 ? '#2563EB' : 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: accuracy > 0 ? 'var(--ww-ink)' : 'var(--text-muted)' }}>
                 {accuracy > 0 ? `${accuracy}%` : '—'}
               </span>
               <div
@@ -445,7 +450,7 @@ function DashboardViewComp({ setCurrentTab }) {
                   width: '100%', borderRadius: '6px 6px 0 0',
                   height: accuracy > 0 ? `${Math.max((accuracy / chartMax) * 100, 6)}%` : '6%',
                   background: accuracy > 0
-                    ? `linear-gradient(to top, #1D4ED8, #60A5FA)`
+                    ? 'var(--ww-ink)'
                     : '#E2E8F0',
                   transition: 'height 0.5s ease'
                 }}
@@ -498,9 +503,9 @@ function DashboardViewComp({ setCurrentTab }) {
         <div style={{ borderLeft: '1px solid #F1F5F9', paddingLeft: '2rem' }}>
           <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-dark)', marginBottom: 14 }}>Next Badge</h3>
           {loading ? <Skel h={160} r={12} /> : badges.next ? (
-            <div style={{ background: 'linear-gradient(135deg,#FFF7ED,#FEFCE8)', border: '1px solid #FED7AA', borderRadius: 14, padding: '1.25rem', textAlign: 'center' }}>
+            <div style={{ background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 14, padding: '1.25rem', textAlign: 'center' }}>
               <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px', boxShadow: '0 1px 6px rgba(0,0,0,0.1)', fontSize: '1.5rem' }}>
-                <i className={BADGE_COLORS[badges.next.badge_id || 'on_fire']?.iconClass || 'fa-solid fa-fire'} style={{ color: '#EA580C' }}></i>
+                <i className={BADGE_COLORS[badges.next.badge_id || 'on_fire']?.iconClass || 'fa-solid fa-fire'} style={{ color: 'var(--ww-ink)' }}></i>
               </div>
               <p style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-dark)', margin: '0 0 4px' }}>{badges.next.name}</p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 14px' }}>{badges.next.description}</p>
@@ -511,7 +516,7 @@ function DashboardViewComp({ setCurrentTab }) {
               <div style={{ height: 7, background: '#fff', borderRadius: 999, boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)', marginBottom: 10 }}>
                 <div style={{ height: 7, borderRadius: 999, background: '#FB923C', width: `${badges.next.percentage}%` }} />
               </div>
-              <p style={{ fontSize: '0.78rem', fontWeight: 700, color: '#EA580C', margin: 0 }}>
+              <p style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ww-ink)', margin: 0 }}>
                 <i className="fa-solid fa-fire" style={{ marginRight: 4 }}></i>
                 {badges.next.required - badges.next.current} more to unlock
               </p>
@@ -607,7 +612,7 @@ function LearningViewComp({ setCurrentTab, completedModules, handleOpenModule, h
                 <span><i className="fa-solid fa-font" style={{marginRight:6}}></i><strong style={{color:'var(--text-dark)'}}>{practiceText.length}</strong> Chars</span>
               </div>
               {showSuggestions && suggestions.length>0 && (
-                <div style={{padding:'0.75rem 1rem',background:'#EEF2FF',borderTop:'1px solid #C7D2FE'}}>
+                <div style={{padding:'0.75rem 1rem',background:'var(--ww-surface-subtle)',borderTop:'1px solid var(--ww-border)'}}>
                   <p style={{fontSize:'0.8rem',fontWeight:700,color:'var(--primary)',marginBottom:'0.35rem'}}><i className="fa-regular fa-lightbulb" style={{marginRight:6}}></i>Suggestions:</p>
                   {suggestions.slice(0,2).map((s,i)=>(
                     <p key={i} style={{fontSize:'0.8rem',color:'var(--text-muted)'}}><code style={{color:'#DC2626'}}>{s.text}</code> → <code style={{color:'#059669'}}>{s.suggestion}</code></p>
@@ -1328,7 +1333,7 @@ function SettingsViewComp({
           <button className="db-btn-secondary" onClick={onExportData} disabled={isExportingData}>
             {isExportingData ? 'Exporting...' : 'Export My Data'}
           </button>
-          <button className="db-btn-secondary" onClick={handleLogout}>Sign Out</button>
+          <button className="db-btn-secondary" onClick={onLogout}>Sign Out</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0.9rem', alignItems: 'end' }}>
           <div>
@@ -2320,22 +2325,31 @@ function Dashboard({ onLogout }) {
     }
   };
 
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => localStorage.getItem('ww_sidebar_collapsed') === 'true');
+  const toggleSidebar = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('ww_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
+
   const navItems = [
-    {id:'lab',label:'Writing Lab',icon:'fa-flask'},
-    {id:'dashboard',label:'Dashboard',icon:'fa-house-chimney'},
-    {id:'learning',label:'Learning Hub',icon:'fa-graduation-cap',section:'Workspace'},
-    {id:'chat',label:'Chat AI',icon:'fa-comment-dots'},
-    {id:'practice',label:'Practice Panel',icon:'fa-pen-nib'},
-    {id:'projects',label:'Projects',icon:'fa-layer-group'},
-    {id:'analytics',label:'Analytics',icon:'fa-chart-line'},
-    {id:'settings',label:'Settings',icon:'fa-sliders'}
+    { id: 'lab', label: 'Writing Lab', Icon: FlaskConical, section: 'Core', badge: '7' },
+    { id: 'dashboard', label: 'Overview', Icon: LayoutDashboard },
+    { id: 'learning', label: 'Learning Hub', Icon: GraduationCap, section: 'Learn & Practice', badge: '30' },
+    { id: 'practice', label: 'Practice Panel', Icon: PenTool },
+    { id: 'projects', label: 'Projects', Icon: FolderKanban },
+    { id: 'chat', label: 'Chat AI', Icon: MessageSquare, section: 'Workspace' },
+    { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+    { id: 'settings', label: 'Settings', Icon: SlidersHorizontal },
   ];
   const _storedRole = (() => {
     try { return (JSON.parse(localStorage.getItem('ww_user') || '{}').app_role || 'learner').toLowerCase(); }
     catch { return 'learner'; }
   })();
   if (_storedRole === 'instructor' || _storedRole === 'admin') {
-    navItems.splice(1, 0, { id: 'instructor', label: 'Instructor Console', icon: 'fa-chalkboard-user' });
+    navItems.splice(1, 0, { id: 'instructor', label: 'Instructor Console', Icon: Users });
   }
 
   const [learningLevelId, setLearningLevelId] = useState(() => {
@@ -2478,24 +2492,105 @@ function Dashboard({ onLogout }) {
   return (
     <div className="db-root">
       {/* Sidebar */}
-      <aside className="db-sidebar">
-        <div className="db-sidebar-logo" style={{ padding: '18px 20px' }}>
-          <BrandLogo size={34} showBadge />
+      <aside className={'db-sidebar' + (isSidebarCollapsed ? ' collapsed' : '')}>
+        <div className="db-sidebar-header">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', gap: 8 }}>
+            <BrandLogo size={28} showBadge={!isSidebarCollapsed} compact={isSidebarCollapsed} badgeText={authUser?.cohort_id || 'Placement Lab'} />
+            {!isSidebarCollapsed && (
+              <button
+                type="button"
+                className="db-sidebar-collapse-btn"
+                onClick={toggleSidebar}
+                title="Minimize sidebar"
+                aria-label="Minimize sidebar"
+              >
+                <PanelLeftClose size={16} strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
+          {isSidebarCollapsed ? (
+            <button
+              type="button"
+              className="db-sidebar-collapse-btn"
+              onClick={toggleSidebar}
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+              style={{ margin: '0 auto' }}
+            >
+              <PanelLeftOpen size={16} strokeWidth={1.75} />
+            </button>
+          ) : (
+            <div className="db-workspace-pill" title="Active workspace cohort">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span className="db-workspace-pill-dot" />
+                {authUser?.cohort_id || 'Placement Cohort'}
+              </span>
+              <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.66rem', color: 'var(--ww-ink-muted)' }}>
+                {_storedRole === 'instructor' || _storedRole === 'admin' ? 'Staff' : 'Learner'}
+              </span>
+            </div>
+          )}
         </div>
-        <nav className="db-nav">
-          {navItems.map(item=>(
-            <React.Fragment key={item.id}>
-              {item.section && <div className="db-nav-section-label">{item.section}</div>}
-              <div className={'db-nav-item'+(currentTab===item.id?' active':'')} onClick={()=>setCurrentTab(item.id)}>
-                <i className={'fa-solid '+item.icon} style={{width:18}}></i> {item.label}
-              </div>
-            </React.Fragment>
-          ))}
+        <nav className="db-nav" aria-label="Primary navigation">
+          {navItems.map(item => {
+            const NavIcon = item.Icon;
+            return (
+              <React.Fragment key={item.id}>
+                {item.section && !isSidebarCollapsed && <div className="db-nav-section-label">{item.section}</div>}
+                <div
+                  className={'db-nav-item' + (currentTab === item.id ? ' active' : '')}
+                  onClick={() => setCurrentTab(item.id)}
+                  title={isSidebarCollapsed ? item.label : undefined}
+                >
+                  <span className="db-nav-item-left">
+                    <NavIcon size={16} strokeWidth={1.7} style={{ flexShrink: 0 }} />
+                    {!isSidebarCollapsed && <span>{item.label}</span>}
+                  </span>
+                  {!isSidebarCollapsed && item.badge && <span className="db-nav-badge">{item.badge}</span>}
+                </div>
+              </React.Fragment>
+            );
+          })}
         </nav>
         <div className="db-sidebar-footer">
-          <button className="db-signout-btn" onClick={()=>onLogout()}>
-            <i className="fa-solid fa-power-off" style={{width:18}}></i> Sign Out
-          </button>
+          {!isSidebarCollapsed && (
+            <div className="db-sidebar-progress">
+              <div className="db-sidebar-progress-top">
+                <span>Level {profileStats.level || 1} / 30</span>
+                <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.7rem', color: 'var(--ww-ink-muted)' }}>
+                  {credits.toLocaleString()} cr
+                </span>
+              </div>
+              <div className="db-sidebar-progress-bar">
+                <div
+                  className="db-sidebar-progress-fill"
+                  style={{ width: `${Math.min(100, Math.max(4, Math.round(((profileStats.level || 1) / 30) * 100)))}%` }}
+                />
+              </div>
+            </div>
+          )}
+          <div className="db-sidebar-user" style={isSidebarCollapsed ? { flexDirection: 'column', gap: 6, padding: '2px 0' } : undefined}>
+            <div className="db-sidebar-user-left" onClick={() => setCurrentTab('settings')} title="Account settings">
+              <div className="db-sidebar-avatar">
+                {(userName || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+              </div>
+              {!isSidebarCollapsed && (
+                <div className="db-sidebar-user-meta">
+                  <span className="db-sidebar-user-name">{userName || 'Learner'}</span>
+                  <span className="db-sidebar-user-role">{_storedRole}</span>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className="db-sidebar-signout-icon"
+              onClick={() => onLogout()}
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut size={15} strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -2514,11 +2609,11 @@ function Dashboard({ onLogout }) {
               onClick={toggleTheme}
               title="Switch theme"
             >
-              <i className={theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'}></i>
+              {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
             <div className="db-credits-badge">
-              <i className="fa-solid fa-coins"></i> {credits.toLocaleString()} Credits
+              <Coins size={13} strokeWidth={1.75} /> {credits.toLocaleString()} Credits
             </div>
             <NotificationBell
               isOpen={openPanel === 'notifications'}
@@ -2744,7 +2839,7 @@ function Dashboard({ onLogout }) {
               {(() => {
                 const allRead = curatedModules[showCuratedModule].content.every((_,idx)=>readSections[showCuratedModule+'-'+idx]);
                 return (
-                  <div style={{padding:'1rem',borderRadius:12,background:allRead?'#EDE9FE':'#F9FAFB',border:'1px solid',borderColor:allRead?'#DDD6FE':'var(--border)'}}>
+                  <div style={{padding:'1rem',borderRadius:12,background:allRead?'var(--ww-surface-subtle)':'#F9FAFB',border:'1px solid',borderColor:allRead?'#DDD6FE':'var(--border)'}}>
                     <p style={{fontWeight:700,color:allRead?'var(--primary)':'var(--text-dark)',marginBottom:'0.2rem'}}>{allRead ? <><i className="fa-solid fa-circle-check" style={{marginRight:6}}></i>All Sections Read!</> : <><i className="fa-solid fa-book-open" style={{marginRight:6}}></i>Mark sections as read to complete</>}</p>
                     <p style={{fontSize:'0.8rem',color:'var(--text-muted)'}}>{Object.values(readSections).filter(v=>v).length}/{curatedModules[showCuratedModule].content.length} sections read</p>
                   </div>
