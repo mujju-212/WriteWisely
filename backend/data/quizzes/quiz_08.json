@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_08",
+  "level": 8,
+  "title": "Articles (a, an, the)",
+  "questions": [
+    {
+      "id": "l8q1",
+      "question": "Choose the correct phrase:",
+      "options": [
+        "a hour",
+        "an hour",
+        "the an hour",
+        "a hours"
+      ],
+      "correct": 1,
+      "explanation": "'Hour' starts with a silent 'h' and a vowel sound, so it takes 'an'."
+    },
+    {
+      "id": "l8q2",
+      "question": "Choose the correct phrase:",
+      "options": [
+        "an university",
+        "a university",
+        "an universities",
+        "university"
+      ],
+      "correct": 1,
+      "explanation": "'University' begins with a 'yoo' consonant sound, so it takes 'a'."
+    },
+    {
+      "id": "l8q3",
+      "question": "Which sentence handles uncountable nouns correctly?",
+      "options": [
+        "He gave me an useful advice.",
+        "He gave me a useful advice.",
+        "He gave me useful advice.",
+        "He gave me useful advices."
+      ],
+      "correct": 2,
+      "explanation": "'Advice' is uncountable—never use 'a/an' or plural '-s' with it."
+    },
+    {
+      "id": "l8q4",
+      "question": "Fill in the blank: 'She completed ___ MBA before joining the firm.'",
+      "options": [
+        "a",
+        "an",
+        "the",
+        "no article"
+      ],
+      "correct": 1,
+      "explanation": "'MBA' is pronounced 'em-bee-ay', starting with a vowel sound."
+    },
+    {
+      "id": "l8q5",
+      "question": "Which sentence sounds most natural in global workplace English?",
+      "options": [
+        "I sent mail to client about project.",
+        "I sent an email to the client about the project.",
+        "I sent email to a clients about project.",
+        "I sent the an email to client about the project."
+      ],
+      "correct": 1,
+      "explanation": "Singular countable nouns ('email', 'client', 'project') require articles."
+    },
+    {
+      "id": "l8q6",
+      "question": "Fill in the blank: 'This is ___ one-time setup fee.'",
+      "options": [
+        "an",
+        "a",
+        "the",
+        "no article"
+      ],
+      "correct": 1,
+      "explanation": "'One' starts with a 'w' consonant sound ('wun'), so it takes 'a'."
+    },
+    {
+      "id": "l8q7",
+      "question": "Which sentence correctly uses the zero article for a general concept?",
+      "options": [
+        "The honesty is essential in leadership.",
+        "Honesty is essential in leadership.",
+        "An honesty is essential in leadership.",
+        "A honesty is essential in leadership."
+      ],
+      "correct": 1,
+      "explanation": "Abstract nouns used in a general sense take no article."
+    },
+    {
+      "id": "l8q8",
+      "question": "Choose the correct sentence:",
+      "options": [
+        "Please share a feedback on the draft.",
+        "Please share feedback on the draft.",
+        "Please share feedbacks on draft.",
+        "Please share an feedback on the draft."
+      ],
+      "correct": 1,
+      "explanation": "'Feedback' is uncountable, while 'draft' is a specific singular noun needing 'the'."
+    },
+    {
+      "id": "l8q9",
+      "question": "Fill in the blank: 'We built ___ user-friendly dashboard for ___ HR team.'",
+      "options": [
+        "a / the",
+        "an / a",
+        "an / the",
+        "a / an"
+      ],
+      "correct": 0,
+      "explanation": "'User' starts with a 'yoo' sound ('a'); 'the HR team' refers to a specific team."
+    },
+    {
+      "id": "l8q10",
+      "question": "When should you use 'the' instead of 'a/an'?",
+      "options": [
+        "Before every plural noun",
+        "When referring to a specific item already known to the reader",
+        "Before every proper noun",
+        "Only at the start of a sentence"
+      ],
+      "correct": 1,
+      "explanation": "'The' signals a specific, identifiable person, place, or thing."
+    }
+  ]
+}

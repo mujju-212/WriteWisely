@@ -1,0 +1,99 @@
+{
+  "level": 29,
+  "title": "Editing & Proofreading Mastery",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "editing_proofreading",
+  "category": "advanced",
+  "xp_reward": 145,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Great Writers Don't Write Clean First Drafts—They Edit in Passes",
+      "body": "Trying to fix structure, tone, and commas all at once misses half your errors. Professional editors run three fast, separate passes: (1) Structure & BLUF, (2) Clarity & Conciseness, (3) Mechanics & Proofreading.",
+      "comparison": {
+        "wrong": "Hi Team, After reviewing the Q4 numbers, it was noticed by us that less students completed level 5 yesterday, therefore kindly revert back on how we can cope up with this.",
+        "right": "Hi team, fewer students completed Level 5 yesterday; therefore, let's meet at 3 PM to address the drop-off. Please reply if you can join."
+      },
+      "key_point": "Never proofread while still deciding what to say—finish the message first, then run a 30-second mechanical sweep."
+    },
+    {
+      "id": "s2",
+      "heading": "The 3-Pass Editing Protocol",
+      "rule": "Pass 1: Big Picture (BLUF/Order) -> Pass 2: Trim & Tighten (Active/Concise) -> Pass 3: Micro-Check (Numbers, Names, Punctuation).",
+      "sub_rules": [
+        {
+          "title": "Pass 1 — Structure & Reader Value",
+          "explanation": "Is the ask or takeaway in lines 1–2? Does each paragraph hold one idea?",
+          "examples": [
+            "Move the deadline and owner from paragraph 3 up to line 1."
+          ]
+        },
+        {
+          "title": "Pass 2 — Clarity & Style",
+          "explanation": "Cut filler ('in order to', 'due to the fact that'), convert passive to active, fix dangling modifiers and Indianisms.",
+          "examples": [
+            "Change 'It is requested that the file be shared' -> 'Please share the file.'"
+          ]
+        },
+        {
+          "title": "Pass 3 — Proofreading High-Risk Traps",
+          "explanation": "Double-check names, dates, currency, homophones (its/it's, affect/effect, fewer/less), and attachments BEFORE hitting Send.",
+          "examples": [
+            "Read the email out loud or scan backwards sentence-by-sentence to catch skipped words."
+          ]
+        }
+      ],
+      "memory_trick": "Always check the 4 fatal traps last: Recipient name spelling, Attachment actually attached, Date/Day match, and Numbers/Units."
+    }
+  ],
+  "assignment": {
+    "title": "Level 29 Assignment: Multi-Pass Editing",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Perform a full 3-pass edit on each multi-error sentence.",
+        "sentences": [
+          {
+            "text": "Due to the fact that we had less engineers, the release was delayed by us yesterday, however its ready now.",
+            "answer": "Because we had fewer engineers, we delayed the release yesterday; however, it's ready now."
+          },
+          {
+            "text": "Having reviewed the Client's feedback, a decision was made to prepone the launch.",
+            "answer": "After reviewing the client's feedback, we decided to move the launch earlier."
+          },
+          {
+            "text": "In order to ensure you of quality, we have tested the API since three hours.",
+            "answer": "To assure you of quality, we have been testing the API for three hours."
+          },
+          {
+            "text": "Our goals are: cutting cost, faster speed, and to improve security.",
+            "answer": "Our goals are cutting cost, increasing speed, and improving security."
+          },
+          {
+            "text": "Kindly revert back if you would have any doubts about the real time dashboard.",
+            "answer": "Please reply if you have any questions about the real-time dashboard."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 tightly self-edited sentences summarizing a completed technical project:",
+        "words": [
+          "completed",
+          "reduced",
+          "verified",
+          "next"
+        ],
+        "example": "Our team completed the Phase 2 hardening sprint. We removed all external CDNs and reduced load time by 40%. Automated suites verified all 30 lessons; next, we will deploy to production."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

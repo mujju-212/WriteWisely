@@ -1,0 +1,119 @@
+{
+  "level": 10,
+  "title": "Beginner Assessment & Homophones",
+  "chapter": "Chapter 2: Mechanics & Everyday Clarity",
+  "emoji": "🟢",
+  "topic": "homophones_beginner_review",
+  "category": "beginner",
+  "xp_reward": 125,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Why Spellcheck Misses Homophones",
+      "body": "Homophones sound alike (or nearly alike) but have completely different meanings and spellings. Because both words are real dictionary words, basic spellcheckers often let them slip right into client emails.",
+      "comparison": {
+        "wrong": "This delay will effect our launch, and we might loose the account.",
+        "right": "This delay will affect our launch, and we might lose the account."
+      },
+      "key_point": "Always proofread high-risk pairs manually before sending an email or submitting a resume."
+    },
+    {
+      "id": "s2",
+      "heading": "Top 5 Workplace Homophone Pairs",
+      "rule": "Anchor each word to a short meaning cue so you never mix them up under pressure.",
+      "sub_rules": [
+        {
+          "title": "Affect (Verb) vs Effect (Noun)",
+          "explanation": "Affect = Action (verb: to influence). Effect = End result (noun: outcome).",
+          "examples": [
+            "The outage will affect 200 users.",
+            "The effect of the patch was immediate."
+          ]
+        },
+        {
+          "title": "Lose (Misplace/Fail) vs Loose (Not Tight)",
+          "explanation": "Lose has one 'o' (lost an 'o'). Loose rhymes with 'goose' and means not tight.",
+          "examples": [
+            "We cannot afford to lose this client.",
+            "Check for any loose cables."
+          ]
+        },
+        {
+          "title": "Accept (Receive/Agree) vs Except (Exclude)",
+          "explanation": "Accept = agree to take. Except = excluding ('ex-' means out).",
+          "examples": [
+            "We accept all major cards.",
+            "Everyone joined except Rahul."
+          ]
+        },
+        {
+          "title": "Quiet (Silent) vs Quite (Very/Fairly)",
+          "explanation": "Quiet ends in '-et' (silent). Quite ends in '-te' (fairly/completely).",
+          "examples": [
+            "Please find a quiet room for the interview.",
+            "The demo went quite well."
+          ]
+        },
+        {
+          "title": "Stationary (Not Moving) vs Stationery (Paper/Office Supplies)",
+          "explanation": "StationEry has an 'E' for Envelopes.",
+          "examples": [
+            "The bike remained stationary.",
+            "Order new office stationery for onboarding."
+          ]
+        }
+      ],
+      "memory_trick": "RAVEN: Remember Affect Verb, Effect Noun. And StationEry = Envelopes!"
+    }
+  ],
+  "assignment": {
+    "title": "Level 10 Capstone: Beginner Synthesis & Homophones",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Correct all homophone, capitalization, article, apostrophe, and tense errors in each sentence.",
+        "sentences": [
+          {
+            "text": "This bug will effect our users and we could loose trust.",
+            "answer": "This bug will affect our users, and we could lose trust."
+          },
+          {
+            "text": "Everyone accept rohan attended the monday call.",
+            "answer": "Everyone except Rohan attended the Monday call."
+          },
+          {
+            "text": "The office was quite during the client's presentation.",
+            "answer": "The office was quiet during the client's presentation."
+          },
+          {
+            "text": "I didn't received a email about the stationary order.",
+            "answer": "I didn't receive an email about the stationery order."
+          },
+          {
+            "text": "Its quite clear that the company updated it's pricing.",
+            "answer": "It's quite clear that the company updated its pricing."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 error-free workplace sentences using these 5 words:",
+        "words": [
+          "affect",
+          "effect",
+          "lose",
+          "accept",
+          "quiet"
+        ],
+        "example": "We accept the new schedule, as it will not affect the launch or cause a negative effect."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

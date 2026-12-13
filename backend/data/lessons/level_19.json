@@ -1,0 +1,111 @@
+{
+  "level": 19,
+  "title": "Professional Tone & Global English",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "professional_tone_indianisms",
+  "category": "intermediate",
+  "xp_reward": 125,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Modern Global English vs Dated Corporate Phrases",
+      "body": "Phrases like 'do the needful', 'kindly revert', 'please find attached the same', and 'prepone' are common locally but confuse or sound stiff to international teams. Replacing them with crisp modern equivalents makes your writing clear everywhere.",
+      "comparison": {
+        "wrong": "Kindly find attached the same and do the needful. Please revert ASAP as I am out of station.",
+        "right": "I've attached the updated proposal. Could you approve it by 4 PM? I'll be out of the office tomorrow."
+      },
+      "key_point": "Say the exact action you want ('Could you approve this by 4 PM?') instead of vague placeholders like 'do the needful'."
+    },
+    {
+      "id": "s2",
+      "heading": "Direct Swaps for International Clarity",
+      "explanation": "Use these clear global equivalents in client emails, interviews, and Slack messages.",
+      "groups": [
+        {
+          "type": "High-Impact Phrase Upgrades",
+          "words": [
+            {
+              "word": "do the needful -> please approve / handle [X]",
+              "meaning": "Name the exact action"
+            },
+            {
+              "word": "kindly revert -> please reply",
+              "meaning": "In global English, 'revert' means roll back"
+            },
+            {
+              "word": "prepone -> move earlier / reschedule earlier",
+              "meaning": "'Prepone' is rarely understood abroad"
+            },
+            {
+              "word": "out of station -> out of the office / traveling",
+              "meaning": "Clear global phrasing"
+            },
+            {
+              "word": "pass out -> graduate",
+              "meaning": "'Pass out' means faint in US/UK English"
+            },
+            {
+              "word": "good name -> your name",
+              "meaning": "Say 'May I have your name?'"
+            }
+          ],
+          "examples": [
+            "I graduated in 2025 and can move our call earlier to 2 PM if needed."
+          ],
+          "memory_trick": "Never say 'I passed out in 2025' in a global interview—say 'I graduated in 2025'!"
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 19 Assignment: Global Workplace Tone",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each dated or local workplace sentence into clear global English.",
+        "sentences": [
+          {
+            "text": "Please find attached the same and do the needful.",
+            "answer": "I have attached the invoice. Please process payment by Friday."
+          },
+          {
+            "text": "Can we prepone tomorrow's sync by one hour?",
+            "answer": "Can we move tomorrow's sync earlier by one hour?"
+          },
+          {
+            "text": "I passed out from VTU in 2025.",
+            "answer": "I graduated from VTU in 2025."
+          },
+          {
+            "text": "Kindly revert at the earliest as I am out of station.",
+            "answer": "Please reply by 5 PM today, as I will be traveling tomorrow."
+          },
+          {
+            "text": "May I know your good name, please?",
+            "answer": "May I have your name, please?"
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 polite global workplace sentences using these phrases:",
+        "words": [
+          "could you",
+          "please share",
+          "move earlier",
+          "out of office",
+          "graduated"
+        ],
+        "example": "Could you please share the deck before 3 PM? I will be out of the office tomorrow."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

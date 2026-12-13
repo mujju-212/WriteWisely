@@ -1,0 +1,92 @@
+{
+  "level": 24,
+  "title": "Parallel Structure",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "parallel_structure",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Match Grammatical Forms in Lists & Resumes",
+      "body": "Parallelism means giving equal ideas the same grammatical pattern—all verbs in the same tense, all gerunds (-ing), or all noun phrases. Broken parallelism makes slide decks, OKRs, and resume bullets feel clunky and amateurish.",
+      "comparison": {
+        "wrong": "Our goals are reducing latency, to improve security, and clean documentation.",
+        "right": "Our goals are reducing latency, improving security, and standardizing documentation."
+      },
+      "key_point": "Check every bullet list and 'and/or' series: do all items start with the same part of speech?"
+    },
+    {
+      "id": "s2",
+      "heading": "Correlative Pairs & Bullet Lists",
+      "rule": "Whatever grammatical form follows the first half of 'not only...but also', 'either...or', or 'both...and' MUST match the second half.",
+      "sub_rules": [
+        {
+          "title": "Matching Verb Lists (Resumes & Status Updates)",
+          "explanation": "Start every resume bullet with the same verb form (e.g., past-tense action verbs).",
+          "examples": [
+            "Designed the schema, built the FastAPI routes, and automated 30 integration tests."
+          ]
+        },
+        {
+          "title": "Correlative Conjunctions",
+          "explanation": "Keep both sides balanced in 'not only...but also' and 'either...or'.",
+          "examples": [
+            "The upgrade not only reduced costs but also doubled throughput."
+          ]
+        }
+      ],
+      "memory_trick": "Read the lead-in phrase before EACH item individually—if item #3 sounds awkward, fix its form."
+    }
+  ],
+  "assignment": {
+    "title": "Level 24 Assignment: Parallel Precision",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each sentence to fix faulty parallelism.",
+        "sentences": [
+          {
+            "text": "She likes coding in Python, analyzing SQL data, and to design dashboards.",
+            "answer": "She likes coding in Python, analyzing SQL data, and designing dashboards."
+          },
+          {
+            "text": "The new middleware is fast, reliable, and it scales easily.",
+            "answer": "The new middleware is fast, reliable, and scalable."
+          },
+          {
+            "text": "We must either optimize the query or adding a Redis cache.",
+            "answer": "We must either optimize the query or add a Redis cache."
+          },
+          {
+            "text": "The pilot not only improved grammar but also student confidence grew.",
+            "answer": "The pilot not only improved grammar but also boosted student confidence."
+          },
+          {
+            "text": "Onboarding requires verifying your email, profile setup, and to sign the consent form.",
+            "answer": "Onboarding requires verifying your email, setting up your profile, and signing the consent form."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 parallel workplace sentences using:",
+        "words": [
+          "not only...but also",
+          "either...or",
+          "designed, built, and tested",
+          "speed, clarity, and reliability"
+        ],
+        "example": "Our team designed, built, and tested the module to deliver speed, clarity, and reliability."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

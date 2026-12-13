@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_18",
+  "level": 18,
+  "title": "Prepositions & Indianisms",
+  "questions": [
+    {
+      "id": "l18q1",
+      "question": "Which sentence is correct in global English?",
+      "options": [
+        "Let's discuss about the pricing tier.",
+        "Let's discuss the pricing tier.",
+        "Let's discuss on the pricing tier.",
+        "Let's discuss over the pricing tier."
+      ],
+      "correct": 1,
+      "explanation": "'Discuss' already means 'talk about'—no preposition needed."
+    },
+    {
+      "id": "l18q2",
+      "question": "Choose the correct phrase:",
+      "options": [
+        "cope up with stress",
+        "cope with stress",
+        "cope on with stress",
+        "cope over stress"
+      ],
+      "correct": 1,
+      "explanation": "The standard idiom is 'cope with' (no 'up')."
+    },
+    {
+      "id": "l18q3",
+      "question": "Which sentence avoids redundancy?",
+      "options": [
+        "Please revert back with your confirmation.",
+        "Please repeat again what you said.",
+        "Please reply with your confirmation.",
+        "Please return back the badge."
+      ],
+      "correct": 2,
+      "explanation": "'Revert back', 'repeat again', and 'return back' are all redundant."
+    },
+    {
+      "id": "l18q4",
+      "question": "Fill in the blank: 'Every vendor must comply ___ our security policy.'",
+      "options": [
+        "to",
+        "with",
+        "on",
+        "for"
+      ],
+      "correct": 1,
+      "explanation": "'Comply' always pairs with 'with'."
+    },
+    {
+      "id": "l18q5",
+      "question": "Which sentence uses 'comprise' correctly?",
+      "options": [
+        "The sprint comprises of six tasks.",
+        "The sprint comprises six tasks.",
+        "The sprint is comprise of six tasks.",
+        "The sprint comprises with six tasks."
+      ],
+      "correct": 1,
+      "explanation": "Use 'comprises' (no 'of') OR 'consists of'."
+    },
+    {
+      "id": "l18q6",
+      "question": "Choose the correct time prepositions: 'The launch is ___ Monday ___ 10 AM ___ October.'",
+      "options": [
+        "on / at / in",
+        "in / on / at",
+        "at / on / in",
+        "on / in / at"
+      ],
+      "correct": 0,
+      "explanation": "ON days, AT exact times, IN months/years."
+    },
+    {
+      "id": "l18q7",
+      "question": "Fix: 'We ordered for five new monitors.'",
+      "options": [
+        "We ordered about five new monitors.",
+        "We ordered five new monitors.",
+        "We ordered to five new monitors.",
+        "We ordered on five new monitors."
+      ],
+      "correct": 1,
+      "explanation": "'Order' as a verb takes a direct object without 'for'."
+    },
+    {
+      "id": "l18q8",
+      "question": "Fill in the blank: 'Who is responsible ___ maintaining the CI pipeline?'",
+      "options": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "correct": 2,
+      "explanation": "'Responsible for' + noun/gerund."
+    },
+    {
+      "id": "l18q9",
+      "question": "Choose the right phrase: 'The team will arrive ___ Bengaluru tonight and arrive ___ the venue at 9 AM.'",
+      "options": [
+        "at / in",
+        "in / at",
+        "to / at",
+        "on / in"
+      ],
+      "correct": 1,
+      "explanation": "Arrive IN cities/countries; arrive AT specific buildings/venues."
+    },
+    {
+      "id": "l18q10",
+      "question": "Fix: 'Please emphasize on the user benefits.'",
+      "options": [
+        "Please emphasize about the user benefits.",
+        "Please emphasize the user benefits.",
+        "Please emphasize over the user benefits.",
+        "Please emphasize to the user benefits."
+      ],
+      "correct": 1,
+      "explanation": "'Emphasize' (verb) takes a direct object with no 'on'."
+    }
+  ]
+}

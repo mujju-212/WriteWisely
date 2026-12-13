@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_11",
+  "level": 11,
+  "title": "Semicolons, Colons & Quotation Marks",
+  "questions": [
+    {
+      "id": "l11q1",
+      "question": "Which sentence punctuates 'however' correctly between two independent clauses?",
+      "options": [
+        "We fixed the bug, however, tests still fail.",
+        "We fixed the bug; however, tests still fail.",
+        "We fixed the bug: however, tests still fail.",
+        "We fixed the bug however tests still fail."
+      ],
+      "correct": 1,
+      "explanation": "Use a semicolon before 'however' and a comma after it when joining two complete sentences."
+    },
+    {
+      "id": "l11q2",
+      "question": "Which sentence uses a colon correctly?",
+      "options": [
+        "The team needs: Python, SQL, and Docker.",
+        "The team needs three tools: Python, SQL, and Docker.",
+        "The team: needs Python, SQL, and Docker.",
+        "The team needs such as: Python, SQL, and Docker."
+      ],
+      "correct": 1,
+      "explanation": "A colon must follow a complete independent clause, never directly after a verb like 'needs'."
+    },
+    {
+      "id": "l11q3",
+      "question": "When should semicolons replace commas inside a list?",
+      "options": [
+        "In every list of 3+ items",
+        "When list items themselves contain internal commas",
+        "Only before the last item",
+        "Never—semicolons are not used in lists"
+      ],
+      "correct": 1,
+      "explanation": "Super-commas (semicolons) clarify complex lists like 'Bengaluru, India; Austin, Texas; and London, UK'."
+    },
+    {
+      "id": "l11q4",
+      "question": "Choose the sentence with a proper semicolon:",
+      "options": [
+        "Because the server crashed; we lost five minutes of logs.",
+        "The server crashed; we lost five minutes of logs.",
+        "The server crashed; and we lost five minutes of logs.",
+        "Although the server crashed; we recovered fast."
+      ],
+      "correct": 1,
+      "explanation": "Both sides of a semicolon must be independent clauses, without 'and/but'."
+    },
+    {
+      "id": "l11q5",
+      "question": "Which sentence misuses quotation marks?",
+      "options": [
+        "Click \"Save Draft\" before closing the tab.",
+        "The VP noted, \"Latency must stay below 200 ms.\"",
+        "Please submit your \"urgent\" timesheet today.",
+        "The report is titled \"Q3 Placement Outcomes.\""
+      ],
+      "correct": 2,
+      "explanation": "Never use quotation marks for emphasis ('scare quotes')—they can look sarcastic."
+    },
+    {
+      "id": "l11q6",
+      "question": "Which colon introduces an explanation properly?",
+      "options": [
+        "There is only one blocker: the staging database is offline.",
+        "There is only one blocker; the staging database is offline.",
+        "The blocker is: the staging database is offline.",
+        "Because of: the staging database is offline."
+      ],
+      "correct": 0,
+      "explanation": "'There is only one blocker' is a complete clause introducing the explanation."
+    },
+    {
+      "id": "l11q7",
+      "question": "How do you punctuate a direct quote introduced by 'asked'?",
+      "options": [
+        "Priya asked \"When is the code freeze?\"",
+        "Priya asked, \"When is the code freeze?\"",
+        "Priya asked; \"When is the code freeze?\"",
+        "Priya asked: when is the code freeze?"
+      ],
+      "correct": 1,
+      "explanation": "Use a comma before a short direct quotation introduced by a reporting verb."
+    },
+    {
+      "id": "l11q8",
+      "question": "Choose the correctly punctuated complex list:",
+      "options": [
+        "Attendees include Asha, PM, Vikram, Tech Lead, and Sara, QA.",
+        "Attendees include Asha, PM; Vikram, Tech Lead; and Sara, QA.",
+        "Attendees include Asha: PM; Vikram: Tech Lead; and Sara: QA.",
+        "Attendees include Asha; PM, Vikram; Tech Lead, and Sara; QA."
+      ],
+      "correct": 1,
+      "explanation": "Semicolons separate items that already contain commas."
+    },
+    {
+      "id": "l11q9",
+      "question": "Which sentence has a comma splice that needs a semicolon?",
+      "options": [
+        "The demo ran smoothly, and the client approved phase two.",
+        "The demo ran smoothly, the client approved phase two.",
+        "Because the demo ran smoothly, the client approved phase two.",
+        "The demo ran smoothly; the client approved phase two."
+      ],
+      "correct": 1,
+      "explanation": "Joining two independent clauses with only a comma is a comma splice."
+    },
+    {
+      "id": "l11q10",
+      "question": "Which sentence is completely error-free?",
+      "options": [
+        "We reviewed three metrics; accuracy, latency, and cost.",
+        "We reviewed three metrics: accuracy, latency, and cost.",
+        "We reviewed: accuracy, latency, and cost.",
+        "We reviewed three metrics, accuracy, latency, and cost."
+      ],
+      "correct": 1,
+      "explanation": "A complete clause followed by a colon cleanly introduces the list."
+    }
+  ]
+}

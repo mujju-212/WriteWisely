@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_21",
+  "level": 21,
+  "title": "Style, Tone & Diplomatic Language",
+  "questions": [
+    {
+      "id": "l21q1",
+      "question": "Which phrase is widely read as passive-aggressive in global emails?",
+      "options": [
+        "Following up on the draft below",
+        "As per my last email",
+        "Could you confirm by 3 PM?",
+        "Thanks for the quick turnaround"
+      ],
+      "correct": 1,
+      "explanation": "'As per my last email' often signals irritation."
+    },
+    {
+      "id": "l21q2",
+      "question": "What is the best way to push back on last-minute scope creep?",
+      "options": [
+        "Say 'That is impossible.'",
+        "Stay silent and miss the deadline.",
+        "Present clear timeline/scope options and ask which priority the stakeholder prefers.",
+        "Apologize repeatedly without offering options."
+      ],
+      "correct": 2,
+      "explanation": "Trade-off framing puts the decision back on the stakeholder constructively."
+    },
+    {
+      "id": "l21q3",
+      "question": "How do you flag a teammate's spreadsheet error diplomatically?",
+      "options": [
+        "You entered the wrong numbers again.",
+        "I spotted a discrepancy in Q3 totals—can we double-check Row 5 together?",
+        "Obviously this table is broken.",
+        "Someone didn't check their math."
+      ],
+      "correct": 1,
+      "explanation": "Focus on the data ('a discrepancy') rather than personal blame."
+    },
+    {
+      "id": "l21q4",
+      "question": "Which opener avoids overly deferential hedging?",
+      "options": [
+        "Sorry to bother you, I hope I'm not interrupting, just wondering if...",
+        "Could you share the staging credentials by 2 PM today?",
+        "If it's not too much trouble maybe sometime...",
+        "I'm so sorry to ask again..."
+      ],
+      "correct": 1,
+      "explanation": "Polite, direct, and confident."
+    },
+    {
+      "id": "l21q5",
+      "question": "How should you deliver bad news (a 2-day delay) to a client?",
+      "options": [
+        "Hide it at the bottom of paragraph four.",
+        "State the delay clearly up front, explain the mitigation, and give a firm new date.",
+        "Blame another department.",
+        "Wait until after the deadline passes."
+      ],
+      "correct": 1,
+      "explanation": "Early transparency + mitigation builds trust."
+    },
+    {
+      "id": "l21q6",
+      "question": "Which word makes disagreement sound harsh?",
+      "options": [
+        "I recommend",
+        "One risk is",
+        "Obviously",
+        "To stay on track"
+      ],
+      "correct": 2,
+      "explanation": "'Obviously' implies the other person missed something simple."
+    },
+    {
+      "id": "l21q7",
+      "question": "Choose the most diplomatic way to decline a meeting:",
+      "options": [
+        "I don't have time for this.",
+        "I'm focused on the release today—could we cover this async in Slack, or meet Thursday?",
+        "Cancel it.",
+        "This meeting is unnecessary."
+      ],
+      "correct": 1,
+      "explanation": "States priority and offers a constructive alternative."
+    },
+    {
+      "id": "l21q8",
+      "question": "Why is 'Thank you for your patience' stronger than 'Sorry for the delay' in routine updates?",
+      "options": [
+        "It avoids admitting fault when none exists while still showing appreciation.",
+        "It is longer.",
+        "It uses passive voice.",
+        "It removes the deadline."
+      ],
+      "correct": 0,
+      "explanation": "Positive framing keeps tone confident and service-oriented."
+    },
+    {
+      "id": "l21q9",
+      "question": "Which sentence balances candor and respect best?",
+      "options": [
+        "Your design is confusing.",
+        "Users struggled to find the Save button in testing; moving it top-right should fix it.",
+        "Maybe the design could possibly be slightly nicer.",
+        "Fix the UI immediately."
+      ],
+      "correct": 1,
+      "explanation": "Evidence-based observation + constructive recommendation."
+    },
+    {
+      "id": "l21q10",
+      "question": "What is the 3-step diplomatic pushback pattern?",
+      "options": [
+        "Blame -> Escalate -> Ignore",
+        "Acknowledge -> State Constraint -> Offer Options",
+        "Apologize -> Agree -> Miss Deadline",
+        "Delay -> Hide -> Pivot"
+      ],
+      "correct": 1,
+      "explanation": "Acknowledge the goal, state the constraint, and propose options."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_28",
+  "level": 28,
+  "title": "Persuasive & Storytelling Techniques",
+  "questions": [
+    {
+      "id": "l28q1",
+      "question": "Which sentence is more persuasive?",
+      "options": [
+        "We deliver world-class, holistic AI synergy.",
+        "Our rubric flags weak drafts in 4 seconds and cuts repeat errors by 35%.",
+        "Our platform is very innovative and cutting-edge.",
+        "We leverage best-in-class methodologies."
+      ],
+      "correct": 1,
+      "explanation": "Specific numbers and mechanisms persuade; buzzwords do not."
+    },
+    {
+      "id": "l28q2",
+      "question": "What does 'contrast framing' do?",
+      "options": [
+        "Changes font color",
+        "Highlights the sharp difference between the painful 'before' and improved 'after'",
+        "Uses passive voice",
+        "Adds extra adjectives"
+      ],
+      "correct": 1,
+      "explanation": "Before/after contrast makes value immediately tangible."
+    },
+    {
+      "id": "l28q3",
+      "question": "In a STAR interview answer, which section should get the most detail?",
+      "options": [
+        "Situation (5 minutes of backstory)",
+        "Action & Result (what YOU specifically built and the measurable outcome)",
+        "Greeting",
+        "Company history"
+      ],
+      "correct": 1,
+      "explanation": "Interviewers hire you for your Actions and measurable Results."
+    },
+    {
+      "id": "l28q4",
+      "question": "Why does varying sentence length improve persuasive prose?",
+      "options": [
+        "It creates rhythm and lets short sentences land key takeaways with punch.",
+        "It increases word count.",
+        "It hides grammar errors.",
+        "It replaces punctuation."
+      ],
+      "correct": 0,
+      "explanation": "A short 4-word sentence after a detailed sentence grabs instant attention."
+    },
+    {
+      "id": "l28q5",
+      "question": "Which phrase uses the Rule of Three effectively?",
+      "options": [
+        "Faster builds, stricter security, and zero external CDNs.",
+        "Faster builds and also stricter security and zero CDNs and maybe cheaper hosting and nice icons.",
+        "Faster builds.",
+        "Good, nice, okay, fine, great."
+      ],
+      "correct": 0,
+      "explanation": "Three parallel items feel complete and memorable."
+    },
+    {
+      "id": "l28q6",
+      "question": "Which word is an empty corporate buzzword to cut?",
+      "options": [
+        "synergistic",
+        "indexed",
+        "reduced",
+        "verified"
+      ],
+      "correct": 0,
+      "explanation": "'Synergistic' says nothing concrete."
+    },
+    {
+      "id": "l28q7",
+      "question": "How do you make a product pitch audience-centered?",
+      "options": [
+        "Talk only about your internal tech stack",
+        "Frame features in terms of the reader's time, money, or risk saved",
+        "Use 10 acronyms in sentence one",
+        "Hide the pricing"
+      ],
+      "correct": 1,
+      "explanation": "Readers care about outcomes for their own goals."
+    },
+    {
+      "id": "l28q8",
+      "question": "Choose the strongest LinkedIn hook:",
+      "options": [
+        "I am pleased to announce that I am humbled to share an update.",
+        "We removed two CDN scripts from our app—and shaved 450 ms off every page load.",
+        "Hello connections, today I want to talk about web development.",
+        "Technology is changing the world every day."
+      ],
+      "correct": 1,
+      "explanation": "Specific action + measurable outcome hooks readers instantly."
+    },
+    {
+      "id": "l28q9",
+      "question": "What is the 'swap test' for buzzwords?",
+      "options": [
+        "If a competitor could paste your exact sentence on their homepage without changing a word, it's too generic.",
+        "Swapping nouns with verbs",
+        "Swapping dark mode to light mode",
+        "Swapping commas for colons"
+      ],
+      "correct": 0,
+      "explanation": "Specificity makes your message uniquely yours."
+    },
+    {
+      "id": "l28q10",
+      "question": "Which closing call to action is strongest?",
+      "options": [
+        "Let me know if you ever want to chat sometime.",
+        "Reply with 'Thursday 3 PM' and I'll send a 15-minute live demo invite.",
+        "Thanks for reading this post.",
+        "Hope this was interesting."
+      ],
+      "correct": 1,
+      "explanation": "Low-friction, concrete next step drives action."
+    }
+  ]
+}

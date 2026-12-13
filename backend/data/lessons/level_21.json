@@ -1,0 +1,92 @@
+{
+  "level": 21,
+  "title": "Style, Tone & Diplomatic Language",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "style_and_tone",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Firm on Facts, Respectful on People",
+      "body": "Advanced workplace writing balances candor with diplomacy. Too blunt sounds combative ('You failed to send the spec'); too deferential sounds unsure ('Sorry to bother you, maybe if you have time...'). Great professionals state constraints calmly and propose options.",
+      "comparison": {
+        "wrong": "As per my last email, you still haven't sent the API spec, so we can't start.",
+        "right": "To keep Friday's launch on track, we need the API spec by 2 PM today. If it's still in review, we can shift testing to Monday—which works better?"
+      },
+      "key_point": "Replace blame ('You missed...') with shared goals + clear trade-offs ('To hit Friday's target, we need X by 2 PM; otherwise Y shifts to Monday')."
+    },
+    {
+      "id": "s2",
+      "heading": "Diplomatic Pushback Patterns",
+      "rule": "Acknowledge -> State Constraint/Trade-off -> Offer Concrete Options.",
+      "sub_rules": [
+        {
+          "title": "Eliminate Passive-Aggressive Phrases",
+          "explanation": "Cut 'As per my last email', 'As you know', 'Obviously', and 'Just checking in again'.",
+          "examples": [
+            "Instead of 'As per my last email', write: 'Following up on the approval below—needed by 4 PM to stay on schedule.'"
+          ]
+        },
+        {
+          "title": "Push Back on Scope Creep Gracefully",
+          "explanation": "Frame trade-offs around quality and deadlines rather than saying a flat 'No'.",
+          "examples": [
+            "We can add SSO this sprint if we move CSV export to next week, or ship CSV Friday and SSO next Wednesday. Which priority fits best?"
+          ]
+        }
+      ],
+      "memory_trick": "Never apologize for doing your job ('Sorry to bother you'); thank them for clarity or speed instead."
+    }
+  ],
+  "assignment": {
+    "title": "Level 21 Assignment: Diplomatic Communication",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each blunt or overly apologetic sentence into calm, diplomatic global English.",
+        "sentences": [
+          {
+            "text": "As per my last email, you still haven't approved the quote.",
+            "answer": "Following up on the quote below—approval by 4 PM keeps Monday's kickoff on track."
+          },
+          {
+            "text": "That idea won't work and will break production.",
+            "answer": "That approach carries a high outage risk in production; I recommend testing it behind a feature flag first."
+          },
+          {
+            "text": "Sorry to disturb you, maybe if you are free could you check my PR?",
+            "answer": "Could you review PR #42 before 3 PM today so we can merge for the release?"
+          },
+          {
+            "text": "No, we cannot add three more features by Friday.",
+            "answer": "Adding those three features would move Friday's launch to next Wednesday—would you prefer to keep Friday's scope or extend the timeline?"
+          },
+          {
+            "text": "You made a mistake in the Q3 revenue table.",
+            "answer": "I noticed a discrepancy in Row 4 of the Q3 revenue table—could we verify the figure before sending?"
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 diplomatic sentences pushing back on a tight deadline or scope change:",
+        "words": [
+          "on track",
+          "trade-off",
+          "recommend",
+          "prefer"
+        ],
+        "example": "To keep Friday's release on track, I recommend moving the analytics export to Sprint 14—would you prefer that trade-off?"
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

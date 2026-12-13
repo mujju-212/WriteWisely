@@ -7,35 +7,35 @@ import { getAllLevels } from '../services/dataService';
 
 const ALL_LEVELS = [
   { level: 1, title: 'Basic Spelling Rules', category: 'beginner' },
-  { level: 2, title: 'Common Misspellings', category: 'beginner' },
-  { level: 3, title: 'Capitalization Rules', category: 'beginner' },
-  { level: 4, title: 'Basic Punctuation', category: 'beginner' },
-  { level: 5, title: 'Subject-Verb Agreement', category: 'beginner' },
-  { level: 6, title: 'Apostrophes & Contractions', category: 'beginner' },
-  { level: 7, title: 'Articles (a, an, the)', category: 'beginner' },
-  { level: 8, title: 'Basic Tenses', category: 'beginner' },
-  { level: 9, title: 'Common Homophones', category: 'beginner' },
-  { level: 10, title: 'Beginner Assessment', category: 'beginner' },
-  { level: 11, title: 'Advanced Punctuation', category: 'intermediate' },
-  { level: 12, title: 'Complex Sentences', category: 'intermediate' },
+  { level: 2, title: 'Punctuation Basics', category: 'beginner' },
+  { level: 3, title: 'Common Grammar Mistakes', category: 'beginner' },
+  { level: 4, title: 'Sentence Structure', category: 'beginner' },
+  { level: 5, title: 'Formal vs Informal Writing', category: 'beginner' },
+  { level: 6, title: 'Capitalization Rules', category: 'beginner' },
+  { level: 7, title: 'Apostrophes & Contractions', category: 'beginner' },
+  { level: 8, title: 'Articles (a, an, the)', category: 'beginner' },
+  { level: 9, title: 'Basic Tenses & Time Signals', category: 'beginner' },
+  { level: 10, title: 'Beginner Assessment & Homophones', category: 'beginner' },
+  { level: 11, title: 'Semicolons, Colons & Quotation Marks', category: 'intermediate' },
+  { level: 12, title: 'Modifiers & Sentence Clarity', category: 'intermediate' },
   { level: 13, title: 'Active vs Passive Voice', category: 'intermediate' },
   { level: 14, title: 'Commonly Confused Words', category: 'intermediate' },
-  { level: 15, title: 'Paragraph Structure', category: 'intermediate' },
-  { level: 16, title: 'Transition Words', category: 'intermediate' },
-  { level: 17, title: 'Advanced Tenses', category: 'intermediate' },
-  { level: 18, title: 'Prepositions', category: 'intermediate' },
-  { level: 19, title: 'Formal vs Informal Writing', category: 'intermediate' },
+  { level: 15, title: 'Paragraph Structure & Topic Sentences', category: 'intermediate' },
+  { level: 16, title: 'Transition Words & Cohesion', category: 'intermediate' },
+  { level: 17, title: 'Perfect & Progressive Tenses', category: 'intermediate' },
+  { level: 18, title: 'Prepositions & Indianisms', category: 'intermediate' },
+  { level: 19, title: 'Professional Tone & Global English', category: 'intermediate' },
   { level: 20, title: 'Intermediate Assessment', category: 'intermediate' },
-  { level: 21, title: 'Style & Tone', category: 'advanced' },
-  { level: 22, title: 'Conciseness', category: 'advanced' },
-  { level: 23, title: 'Advanced Punctuation (Em Dash)', category: 'advanced' },
+  { level: 21, title: 'Style, Tone & Diplomatic Language', category: 'advanced' },
+  { level: 22, title: 'Conciseness & Plain English', category: 'advanced' },
+  { level: 23, title: 'Em Dashes, En Dashes & Hyphens', category: 'advanced' },
   { level: 24, title: 'Parallel Structure', category: 'advanced' },
-  { level: 25, title: 'Conditional Sentences', category: 'advanced' },
-  { level: 26, title: 'Academic Writing', category: 'advanced' },
-  { level: 27, title: 'Business Writing', category: 'advanced' },
-  { level: 28, title: 'Creative Writing Techniques', category: 'advanced' },
-  { level: 29, title: 'Editing & Proofreading', category: 'advanced' },
-  { level: 30, title: 'Final Assessment', category: 'advanced' },
+  { level: 25, title: 'Conditional Sentences & Nuance', category: 'advanced' },
+  { level: 26, title: 'Academic & Analytical Writing', category: 'advanced' },
+  { level: 27, title: 'Business & Executive Writing', category: 'advanced' },
+  { level: 28, title: 'Persuasive & Storytelling Techniques', category: 'advanced' },
+  { level: 29, title: 'Editing & Proofreading Mastery', category: 'advanced' },
+  { level: 30, title: 'Final Assessment & Mastery Capstone', category: 'advanced' },
 ];
 
 const CAT_CONFIG = {
@@ -122,12 +122,12 @@ export default function LearningHome({ onNavigateToLesson }) {
         const merged = ALL_LEVELS.map((def) => {
           const api = apiMap[def.level];
           if (!api) {
-            const status = def.level <= 5 ? 'available' : 'coming_soon';
-            return { ...def, status, available: status === 'available', has_content: def.level <= 5 };
+            const status = def.level <= 30 ? 'available' : 'coming_soon';
+            return { ...def, status, available: status === 'available', has_content: def.level <= 30 };
           }
 
           const hasContent = Boolean(api.has_content);
-          const status = hasContent ? (api.status || (def.level <= 5 ? 'available' : 'locked')) : 'coming_soon';
+          const status = hasContent ? (api.status || (def.level <= 1 ? 'available' : 'locked')) : 'coming_soon';
 
           return {
             ...def,
@@ -141,7 +141,7 @@ export default function LearningHome({ onNavigateToLesson }) {
       })
       .catch(() => {
         // Fallback: use static definitions for coming soon
-        const fallback = ALL_LEVELS.map((d) => ({ ...d, status: d.level <= 5 ? 'available' : 'coming_soon', available: d.level <= 5, has_content: d.level <= 5 }));
+        const fallback = ALL_LEVELS.map((d) => ({ ...d, status: d.level <= 30 ? 'available' : 'coming_soon', available: d.level <= 30, has_content: d.level <= 30 }));
         if (!cancelled) { setLevels(fallback); setError('Could not load progress from server'); }
       })
       .finally(() => { if (!cancelled) setLoading(false); });

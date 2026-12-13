@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_15",
+  "level": 15,
+  "title": "Paragraph Structure & Topic Sentences",
+  "questions": [
+    {
+      "id": "l15q1",
+      "question": "What is the primary job of a topic sentence?",
+      "options": [
+        "To list every minor detail",
+        "To state the paragraph's single central point clearly up front",
+        "To greet the reader politely",
+        "To summarize unrelated updates"
+      ],
+      "correct": 1,
+      "explanation": "A strong topic sentence tells the reader immediately what the paragraph is about."
+    },
+    {
+      "id": "l15q2",
+      "question": "Which sentence is the strongest topic sentence?",
+      "options": [
+        "I am writing to share some thoughts about testing.",
+        "Automated regression tests cut our post-release bugs by 60% this quarter.",
+        "Testing is very important in software engineering.",
+        "Here are a few random updates from QA."
+      ],
+      "correct": 1,
+      "explanation": "It is specific, concrete, and states the takeaway immediately."
+    },
+    {
+      "id": "l15q3",
+      "question": "When should you start a new paragraph in a business email?",
+      "options": [
+        "Only after 15 lines",
+        "Whenever you shift to a new topic, sub-point, or call to action",
+        "After every single word",
+        "Never—one paragraph is more formal"
+      ],
+      "correct": 1,
+      "explanation": "One idea per paragraph keeps emails scannable."
+    },
+    {
+      "id": "l15q4",
+      "question": "What does the P-E-A paragraph formula stand for?",
+      "options": [
+        "Passive, Elaborate, Abstract",
+        "Point, Evidence, Action",
+        "Problem, Excuse, Apology",
+        "Plan, Email, Archive"
+      ],
+      "correct": 1,
+      "explanation": "Lead with the Point, support with Evidence, close with Action."
+    },
+    {
+      "id": "l15q5",
+      "question": "Which sentence breaks paragraph unity in a paragraph about database latency?",
+      "options": [
+        "Query P95 dropped from 420 ms to 85 ms.",
+        "Adding a compound index on user_id eliminated full collection scans.",
+        "Also, please remember to submit your Diwali holiday preferences.",
+        "We will monitor peak load through Friday."
+      ],
+      "correct": 2,
+      "explanation": "Unrelated HR reminders belong in a separate paragraph or message."
+    },
+    {
+      "id": "l15q6",
+      "question": "What is the ideal length for an email paragraph?",
+      "options": [
+        "10–12 lines",
+        "2–4 lines (around 40–70 words)",
+        "1 full page",
+        "Exactly 1 word"
+      ],
+      "correct": 1,
+      "explanation": "Short 2–4 line paragraphs read cleanly on both desktop and mobile."
+    },
+    {
+      "id": "l15q7",
+      "question": "How can you test whether your document's paragraph structure works?",
+      "options": [
+        "Check if every paragraph has a semicolon",
+        "Skim only the first sentence of each paragraph to see if the full story makes sense",
+        "Count total adjectives",
+        "Make the font smaller"
+      ],
+      "correct": 1,
+      "explanation": "Good topic sentences form a readable outline on their own."
+    },
+    {
+      "id": "l15q8",
+      "question": "Which closing sentence best completes a status paragraph?",
+      "options": [
+        "Hope this makes sense.",
+        "Next, I will deploy the fix to staging by 4 PM and notify QA.",
+        "That is all for now.",
+        "Thanks in advance."
+      ],
+      "correct": 1,
+      "explanation": "A concrete next step with an owner and time closes the loop."
+    },
+    {
+      "id": "l15q9",
+      "question": "Why should you avoid 'I am writing this email to inform you that...'?",
+      "options": [
+        "It is grammatically wrong.",
+        "It wastes the most valuable opening words before delivering the actual point.",
+        "It is too informal.",
+        "It uses active voice."
+      ],
+      "correct": 1,
+      "explanation": "Cut throat-clearing openers and state the point directly."
+    },
+    {
+      "id": "l15q10",
+      "question": "Which formatting choice helps when a paragraph lists 4 distinct deliverables?",
+      "options": [
+        "Combine them with commas in one 70-word sentence",
+        "Use a short lead-in sentence followed by a clean bulleted list",
+        "Put them all in ALL CAPS",
+        "Hide them in a footnote"
+      ],
+      "correct": 1,
+      "explanation": "Bullets make multi-item deliverables instantly scannable."
+    }
+  ]
+}

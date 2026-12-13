@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_17",
+  "level": 17,
+  "title": "Perfect & Progressive Tenses",
+  "questions": [
+    {
+      "id": "l17q1",
+      "question": "Which sentence is correct?",
+      "options": [
+        "I have submitted the invoice yesterday.",
+        "I submitted the invoice yesterday.",
+        "I had submit the invoice yesterday.",
+        "I was submit the invoice yesterday."
+      ],
+      "correct": 1,
+      "explanation": "A finished past time marker ('yesterday') requires Simple Past."
+    },
+    {
+      "id": "l17q2",
+      "question": "Fix: 'I am working at this company since 2023.'",
+      "options": [
+        "I have been working at this company since 2023.",
+        "I am working at this company for 2023.",
+        "I work at this company since 2023.",
+        "I worked at this company since 2023."
+      ],
+      "correct": 0,
+      "explanation": "Actions continuing from a past starting point into the present use Present Perfect Continuous."
+    },
+    {
+      "id": "l17q3",
+      "question": "Choose 'since' or 'for': 'The service has been running smoothly ___ six months.'",
+      "options": [
+        "since",
+        "for",
+        "from",
+        "during"
+      ],
+      "correct": 1,
+      "explanation": "'Six months' is a duration -> use 'for'."
+    },
+    {
+      "id": "l17q4",
+      "question": "Choose 'since' or 'for': 'We have tracked this KPI ___ Q1 2025.'",
+      "options": [
+        "for",
+        "since",
+        "during",
+        "until"
+      ],
+      "correct": 1,
+      "explanation": "'Q1 2025' is a starting point -> use 'since'."
+    },
+    {
+      "id": "l17q5",
+      "question": "Which sentence uses Past Perfect correctly for the earlier of two past events?",
+      "options": [
+        "Before the client called, we had already fixed the outage.",
+        "Before the client called, we have already fixed the outage.",
+        "Before the client had called, we fix the outage.",
+        "Before the client calls, we had fixed the outage."
+      ],
+      "correct": 0,
+      "explanation": "'had already fixed' happened before 'called'."
+    },
+    {
+      "id": "l17q6",
+      "question": "Fill in the blank: 'Has the legal team approved the NDA ___?'",
+      "options": [
+        "yesterday",
+        "last week",
+        "yet",
+        "ago"
+      ],
+      "correct": 2,
+      "explanation": "'Yet' pairs naturally with Present Perfect questions."
+    },
+    {
+      "id": "l17q7",
+      "question": "Which sentence is grammatically sound?",
+      "options": [
+        "She has been debugging the issue for 9 AM.",
+        "She has been debugging the issue since 9 AM.",
+        "She is debugging the issue since 9 AM.",
+        "She debugged the issue since 9 AM."
+      ],
+      "correct": 1,
+      "explanation": "Present Perfect Continuous + 'since' + starting time."
+    },
+    {
+      "id": "l17q8",
+      "question": "Fill in the blank: 'We ___ three major releases so far this year.'",
+      "options": [
+        "shipped",
+        "have shipped",
+        "are shipping",
+        "had ship"
+      ],
+      "correct": 1,
+      "explanation": "'So far this year' connects past actions up to the present -> Present Perfect."
+    },
+    {
+      "id": "l17q9",
+      "question": "Identify the error: 'They have launched the product in January 2024.'",
+      "options": [
+        "Wrong preposition",
+        "Present perfect cannot pair with a finished past date ('in January 2024')",
+        "'Launched' is misspelled",
+        "Missing article"
+      ],
+      "correct": 1,
+      "explanation": "Use Simple Past: 'They launched the product in January 2024.'"
+    },
+    {
+      "id": "l17q10",
+      "question": "Fill in the blank: 'By 5 PM, the team ___ all 25 test cases.'",
+      "options": [
+        "have run",
+        "had run",
+        "was ran",
+        "running"
+      ],
+      "correct": 1,
+      "explanation": "Past Perfect ('had run') shows completion before a past reference point ('By 5 PM')."
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "chapter": "Chapter 4: Building Strong Sentences",
   "emoji": "🟡",
   "topic": "sentence_structure",
-  "category": "intermediate",
+  "category": "beginner",
   "xp_reward": 120,
   "sections": [
     {
@@ -12,26 +12,83 @@
       "heading": "What Makes a Complete Sentence",
       "explanation": "Every complete sentence MUST have: 1. A SUBJECT (who/what the sentence is about), 2. A VERB (what the subject does/is), 3. A COMPLETE THOUGHT (makes sense alone).",
       "examples": [
-        { "sentence": "Birds fly.", "subject": "Birds", "verb": "fly" },
-        { "sentence": "She laughed.", "subject": "She", "verb": "laughed" },
-        { "sentence": "The old man walks slowly.", "subject": "The old man", "verb": "walks" },
-        { "sentence": "My dog barks at strangers.", "subject": "My dog", "verb": "barks" },
-        { "sentence": "Rain falls from clouds.", "subject": "Rain", "verb": "falls" },
-        { "sentence": "They finished the work.", "subject": "They", "verb": "finished" }
+        {
+          "sentence": "Birds fly.",
+          "subject": "Birds",
+          "verb": "fly"
+        },
+        {
+          "sentence": "She laughed.",
+          "subject": "She",
+          "verb": "laughed"
+        },
+        {
+          "sentence": "The old man walks slowly.",
+          "subject": "The old man",
+          "verb": "walks"
+        },
+        {
+          "sentence": "My dog barks at strangers.",
+          "subject": "My dog",
+          "verb": "barks"
+        },
+        {
+          "sentence": "Rain falls from clouds.",
+          "subject": "Rain",
+          "verb": "falls"
+        },
+        {
+          "sentence": "They finished the work.",
+          "subject": "They",
+          "verb": "finished"
+        }
       ],
       "fragments": {
         "description": "A fragment is missing something. It feels unfinished.",
         "examples": [
-          { "fragment": "Running fast.", "missing": "Who is running? (subject)" },
-          { "fragment": "The big red house.", "missing": "What about it? (verb)" },
-          { "fragment": "Because she was tired.", "missing": "What happened? (main idea)" },
-          { "fragment": "When the bell rang.", "missing": "What happened then?" },
-          { "fragment": "Although it was raining.", "missing": "What happened despite rain?" }
+          {
+            "fragment": "Running fast.",
+            "missing": "Who is running? (subject)"
+          },
+          {
+            "fragment": "The big red house.",
+            "missing": "What about it? (verb)"
+          },
+          {
+            "fragment": "Because she was tired.",
+            "missing": "What happened? (main idea)"
+          },
+          {
+            "fragment": "When the bell rang.",
+            "missing": "What happened then?"
+          },
+          {
+            "fragment": "Although it was raining.",
+            "missing": "What happened despite rain?"
+          }
         ],
         "how_to_fix": [
-          { "fragment": "Running fast.", "fixes": ["He was running fast.", "She kept running fast."] },
-          { "fragment": "Because she was tired.", "fixes": ["Because she was tired, she went to bed.", "She left early because she was tired."] },
-          { "fragment": "Although it was raining.", "fixes": ["Although it was raining, we went outside.", "We stayed home although it was raining."] }
+          {
+            "fragment": "Running fast.",
+            "fixes": [
+              "He was running fast.",
+              "She kept running fast."
+            ]
+          },
+          {
+            "fragment": "Because she was tired.",
+            "fixes": [
+              "Because she was tired, she went to bed.",
+              "She left early because she was tired."
+            ]
+          },
+          {
+            "fragment": "Although it was raining.",
+            "fixes": [
+              "Although it was raining, we went outside.",
+              "We stayed home although it was raining."
+            ]
+          }
         ]
       },
       "complete_thought_test": "Read the words out loud. Does the listener feel like waiting for more? YES = It's a FRAGMENT (add more!). NO = It's COMPLETE ✅"
@@ -75,7 +132,24 @@
           "type": 3,
           "name": "Complex Sentence",
           "description": "One main sentence + one dependent clause (joined by subordinating conjunctions)",
-          "subordinating_conjunctions": ["because", "although", "when", "while", "if", "unless", "until", "since", "before", "after", "as", "though", "even though", "whenever", "wherever", "as long as"],
+          "subordinating_conjunctions": [
+            "because",
+            "although",
+            "when",
+            "while",
+            "if",
+            "unless",
+            "until",
+            "since",
+            "before",
+            "after",
+            "as",
+            "though",
+            "even though",
+            "whenever",
+            "wherever",
+            "as long as"
+          ],
           "patterns": [
             "Pattern A: [Main sentence] [because/when/if...] [dependent] — NO comma",
             "Pattern B: [Because/When/If...] [dependent], [Main sentence] — needs COMMA"
@@ -162,12 +236,60 @@
         "mixed": "Paris took my breath away. As I walked through its elegant streets, I felt like I was inside a painting. The Eiffel Tower stood magnificent against the golden sky, and the croissants melted on my tongue. I fell in love with the city. I will definitely return. (natural and engaging)"
       },
       "transition_words": {
-        "adding_information": ["Furthermore", "Moreover", "In addition", "Also", "Besides", "Additionally", "Not only that"],
-        "showing_contrast": ["However", "On the other hand", "Nevertheless", "Despite this", "Although", "Even so", "Yet"],
-        "cause_effect": ["Therefore", "As a result", "Consequently", "Because of this", "Thus", "Hence"],
-        "showing_time": ["First", "Then", "Next", "After that", "Subsequently", "Finally", "Meanwhile", "Eventually", "Later", "Immediately"],
-        "giving_examples": ["For example", "For instance", "Such as", "To illustrate", "Specifically", "Namely"],
-        "concluding": ["In conclusion", "To summarize", "Overall", "In summary", "All in all", "To conclude"]
+        "adding_information": [
+          "Furthermore",
+          "Moreover",
+          "In addition",
+          "Also",
+          "Besides",
+          "Additionally",
+          "Not only that"
+        ],
+        "showing_contrast": [
+          "However",
+          "On the other hand",
+          "Nevertheless",
+          "Despite this",
+          "Although",
+          "Even so",
+          "Yet"
+        ],
+        "cause_effect": [
+          "Therefore",
+          "As a result",
+          "Consequently",
+          "Because of this",
+          "Thus",
+          "Hence"
+        ],
+        "showing_time": [
+          "First",
+          "Then",
+          "Next",
+          "After that",
+          "Subsequently",
+          "Finally",
+          "Meanwhile",
+          "Eventually",
+          "Later",
+          "Immediately"
+        ],
+        "giving_examples": [
+          "For example",
+          "For instance",
+          "Such as",
+          "To illustrate",
+          "Specifically",
+          "Namely"
+        ],
+        "concluding": [
+          "In conclusion",
+          "To summarize",
+          "Overall",
+          "In summary",
+          "All in all",
+          "To conclude"
+        ]
       }
     }
   ],

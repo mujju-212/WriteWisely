@@ -1,0 +1,106 @@
+{
+  "level": 20,
+  "title": "Intermediate Assessment",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "intermediate_review",
+  "category": "intermediate",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Putting Levels 11–19 Together",
+      "body": "Intermediate mastery means combining clean punctuation, misplaced-modifier awareness, active ownership, exact word choice, logical transitions, perfect tenses, and global workplace phrasing in a single cohesive message.",
+      "comparison": {
+        "wrong": "After checking logs, the bug was found by us yesterday, however we have fixed it yesterday and are monitoring it since 2 hours. Kindly revert back.",
+        "right": "After checking the logs, our team found and fixed the bug yesterday; however, we have been monitoring latency for two hours to ensure stability. Please let us know if you see any issues."
+      },
+      "key_point": "Before hitting Send on any stakeholder email, run a 15-second check: Active voice? Clear transitions? Right tense? Zero Indianisms?"
+    },
+    {
+      "id": "s2",
+      "heading": "Intermediate Self-Audit Checklist",
+      "rule": "Verify these four pillars on every medium-length message.",
+      "sub_rules": [
+        {
+          "title": "Punctuation & Transitions",
+          "explanation": "Use semicolons before 'however/therefore' and colons only after complete clauses.",
+          "examples": [
+            "The build passed; however, one metric needs review."
+          ]
+        },
+        {
+          "title": "Clarity & Ownership",
+          "explanation": "Eliminate dangling modifiers and replace heavy passive voice with active ownership.",
+          "examples": [
+            "After auditing the API, our team cut P95 latency by 40%."
+          ]
+        },
+        {
+          "title": "Tenses & Prepositions",
+          "explanation": "Simple past with finished dates; 'for' with duration, 'since' with start time; no 'discuss about' or 'cope up with'.",
+          "examples": [
+            "We discussed the rollout yesterday and have been testing it for four hours."
+          ]
+        },
+        {
+          "title": "Word Choice & Global Tone",
+          "explanation": "Distinguish fewer/less, ensure/assure, advice/advise, and replace 'do the needful' / 'revert back'.",
+          "examples": [
+            "I assure you we have fewer errors than last release."
+          ]
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 20 Capstone: Intermediate Mastery",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix all intermediate-level errors in each sentence.",
+        "sentences": [
+          {
+            "text": "After reviewing the quote, the price was approved by us yesterday, however less features were included.",
+            "answer": "After reviewing the quote, we approved the price yesterday; however, fewer features were included."
+          },
+          {
+            "text": "We have discussed about the delay last Friday and are working on it since three days.",
+            "answer": "We discussed the delay last Friday and have been working on it for three days."
+          },
+          {
+            "text": "I can ensure you that the team can cope up with the traffic; kindly revert back.",
+            "answer": "I can assure you that the team can cope with the traffic; please reply to confirm."
+          },
+          {
+            "text": "Our stack includes: Python, Redis, and React, therefore performance improved.",
+            "answer": "Our stack includes Python, Redis, and React; therefore, performance improved."
+          },
+          {
+            "text": "I passed out in 2025 and have a small doubt about the project.",
+            "answer": "I graduated in 2025 and have a quick question about the project."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 error-free intermediate workplace sentences using:",
+        "words": [
+          "However",
+          "fewer",
+          "discuss",
+          "since",
+          "ensure"
+        ],
+        "example": "We have been tracking errors since Monday to ensure we ship fewer bugs; however, let's discuss the edge cases today."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

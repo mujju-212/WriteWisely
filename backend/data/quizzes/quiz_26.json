@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_26",
+  "level": 26,
+  "title": "Academic & Analytical Writing",
+  "questions": [
+    {
+      "id": "l26q1",
+      "question": "Which sentence uses calibrated analytical hedging?",
+      "options": [
+        "This chart proves beyond doubt that remote work fails.",
+        "The survey data suggests a link between meeting load and burnout.",
+        "I feel like meetings are totally awful.",
+        "Everyone knows remote work is always better."
+      ],
+      "correct": 1,
+      "explanation": "'Suggests a link' accurately reflects observational survey data."
+    },
+    {
+      "id": "l26q2",
+      "question": "Which phrase should be avoided in formal analytical writing?",
+      "options": [
+        "According to the 2025 benchmark",
+        "The findings indicate",
+        "Everyone knows that",
+        "In contrast to prior studies"
+      ],
+      "correct": 2,
+      "explanation": "'Everyone knows' is an unsupported generalization."
+    },
+    {
+      "id": "l26q3",
+      "question": "When is 'correlates with' safer than 'causes'?",
+      "options": [
+        "When analyzing observational data without a randomized controlled trial",
+        "Never—they mean the same thing",
+        "Only in creative stories",
+        "When describing math equations"
+      ],
+      "correct": 0,
+      "explanation": "Correlation does not prove causation."
+    },
+    {
+      "id": "l26q4",
+      "question": "Upgrade 'The results are super good':",
+      "options": [
+        "The results are really awesome.",
+        "The results show a statistically significant 18% gain.",
+        "The results are totally great.",
+        "The results are goodish."
+      ],
+      "correct": 1,
+      "explanation": "Quantify the outcome objectively."
+    },
+    {
+      "id": "l26q5",
+      "question": "Which sentence maintains an objective academic tone?",
+      "options": [
+        "You can clearly see the authors messed up the sample.",
+        "A key limitation of the study is its small sample size (n = 24).",
+        "The study is basically useless.",
+        "Honestly, they forgot to test edge cases."
+      ],
+      "correct": 1,
+      "explanation": "Critique methodology neutrally without emotional language."
+    },
+    {
+      "id": "l26q6",
+      "question": "What is 'over-hedging'?",
+      "options": [
+        "Citing two sources",
+        "Stacking weak hedges ('It might possibly perhaps seem to suggest...')",
+        "Using numbers in a paragraph",
+        "Writing in active voice"
+      ],
+      "correct": 1,
+      "explanation": "Use one clean hedge ('suggests'), not three stacked together."
+    },
+    {
+      "id": "l26q7",
+      "question": "Which verb best reports a verified benchmark measurement?",
+      "options": [
+        "guesses",
+        "demonstrates",
+        "feels",
+        "hopes"
+      ],
+      "correct": 1,
+      "explanation": "'Demonstrates' or 'shows' fits verified test measurements."
+    },
+    {
+      "id": "l26q8",
+      "question": "Why should analytical reports state limitations explicitly?",
+      "options": [
+        "To make the report longer",
+        "To build reader trust and define where conclusions apply",
+        "To undermine the entire paper",
+        "Because grammar rules require it"
+      ],
+      "correct": 1,
+      "explanation": "Transparent scope strengthens credibility."
+    },
+    {
+      "id": "l26q9",
+      "question": "Replace 'a lot of users':",
+      "options": [
+        "tons of users",
+        "68% of surveyed users (n = 340)",
+        "many many users",
+        "bunch of users"
+      ],
+      "correct": 1,
+      "explanation": "Concrete figures beat vague quantifiers."
+    },
+    {
+      "id": "l26q10",
+      "question": "Which transition cleanly introduces a counter-finding?",
+      "options": [
+        "Furthermore",
+        "However",
+        "For example",
+        "Similarly"
+      ],
+      "correct": 1,
+      "explanation": "'However' signals an opposing finding or nuance."
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "level": 18,
+  "title": "Prepositions & Indianisms",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "prepositions_indianisms",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Cut Redundant Prepositions Immediately",
+      "body": "Several everyday Indian English phrases add an extra preposition that global English drops ('discuss about', 'order for', 'return back', 'cope up with', 'comprise of'). Removing those extra words instantly sharpens your writing.",
+      "comparison": {
+        "wrong": "Let's discuss about the budget and cope up with the tight timeline.",
+        "right": "Let's discuss the budget and cope with the tight timeline."
+      },
+      "key_point": "Verbs like 'discuss', 'order', 'emphasize', 'request', and 'reach' take a direct object with NO preposition."
+    },
+    {
+      "id": "s2",
+      "heading": "High-Frequency Preposition Fixes",
+      "explanation": "Memorize these direct swaps for emails, interviews, and reports.",
+      "groups": [
+        {
+          "type": "Drop the Extra Word",
+          "words": [
+            {
+              "word": "discuss (NOT discuss about)",
+              "meaning": "We will discuss the roadmap."
+            },
+            {
+              "word": "cope with (NOT cope up with)",
+              "meaning": "How does the server cope with spikes?"
+            },
+            {
+              "word": "comprise (NOT comprise of)",
+              "meaning": "The cohort comprises 50 students."
+            },
+            {
+              "word": "return (NOT return back)",
+              "meaning": "Please return the signed form."
+            },
+            {
+              "word": "order (NOT order for)",
+              "meaning": "We ordered two test devices."
+            },
+            {
+              "word": "reach (NOT reach to)",
+              "meaning": "I will reach the office by 10 AM."
+            }
+          ],
+          "examples": [
+            "Let's discuss the architecture after we reach the office."
+          ],
+          "memory_trick": "Never stack a direction word onto a verb that already means it: return (= go back), revert (= reply back), repeat (= say again)."
+        },
+        {
+          "type": "Exact Dependent Prepositions",
+          "words": [
+            {
+              "word": "responsible for",
+              "meaning": "She is responsible for QA."
+            },
+            {
+              "word": "comply with",
+              "meaning": "We comply with DPDP rules."
+            },
+            {
+              "word": "interested in",
+              "meaning": "I am interested in ML roles."
+            },
+            {
+              "word": "arrive at / in",
+              "meaning": "Arrive at the venue; arrive in Bengaluru."
+            }
+          ],
+          "examples": [
+            "Our platform complies with strict data-privacy standards."
+          ]
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 18 Assignment: Preposition Precision",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Remove or fix the wrong preposition in each sentence.",
+        "sentences": [
+          {
+            "text": "Let's discuss about the Q4 roadmap in tomorrow's call.",
+            "answer": "Let's discuss the Q4 roadmap in tomorrow's call."
+          },
+          {
+            "text": "The backend can easily cope up with 10,000 requests per minute.",
+            "answer": "The backend can easily cope with 10,000 requests per minute."
+          },
+          {
+            "text": "The committee comprises of five senior engineers.",
+            "answer": "The committee comprises five senior engineers."
+          },
+          {
+            "text": "Please return back the signed NDA by evening.",
+            "answer": "Please return the signed NDA by evening."
+          },
+          {
+            "text": "We must comply to all security guidelines.",
+            "answer": "We must comply with all security guidelines."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 clean workplace sentences using these exact verbs/phrases:",
+        "words": [
+          "discuss",
+          "cope with",
+          "responsible for",
+          "comply with",
+          "arrive at"
+        ],
+        "example": "We will discuss how to comply with the audit once we arrive at the client office."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "level": 11,
+  "title": "Semicolons, Colons & Quotation Marks",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "intermediate_punctuation",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Precision Punctuation for Structured Updates",
+      "body": "Semicolons, colons, and quotation marks turn messy walls of text into crisp, scannable business communication. Used properly, they signal exact logical relationships between ideas.",
+      "comparison": {
+        "wrong": "The build failed, however we rolled back quickly.",
+        "right": "The build failed; however, we rolled back quickly."
+      },
+      "key_point": "A semicolon joins two closely related complete sentences; a colon introduces a list, quote, or explanation after a complete sentence."
+    },
+    {
+      "id": "s2",
+      "heading": "Rules for Semicolons, Colons & Quotes",
+      "rule": "Check whether the left side is a complete sentence before dropping a semicolon or colon.",
+      "sub_rules": [
+        {
+          "title": "Semicolons (;) — Two Related Complete Clauses",
+          "explanation": "Join two independent clauses without 'and/but', or precede conjunctive adverbs like 'however', 'therefore', and 'meanwhile'.",
+          "examples": [
+            "QA finished early; we can deploy at 4 PM.",
+            "Traffic doubled overnight; therefore, we scaled up two nodes."
+          ]
+        },
+        {
+          "title": "Colons (:) — Introduce Lists or Explanations",
+          "explanation": "Place a colon ONLY after a complete sentence—never right after a verb like 'are' or 'include'.",
+          "examples": [
+            "We need three items: the API key, the schema, and test data.",
+            "One risk remains: the vendor has not signed the DPA."
+          ]
+        },
+        {
+          "title": "Quotation Marks (\"\") — Exact Words & Titles",
+          "explanation": "Use double quotes for exact spoken/written words or exact UI labels. Never use quotes for random emphasis.",
+          "examples": [
+            "The client wrote, \"Please keep the checkout flow under three clicks.\"",
+            "Click \"Export CSV\" in the top-right corner."
+          ]
+        }
+      ],
+      "memory_trick": "Colon = 'here it comes!' Semicolon = 'period with a bridge.'"
+    }
+  ],
+  "assignment": {
+    "title": "Level 11 Assignment: Semicolons, Colons & Quotes",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the punctuation in each workplace sentence.",
+        "sentences": [
+          {
+            "text": "The sprint is complete, however QA found two minor bugs.",
+            "answer": "The sprint is complete; however, QA found two minor bugs."
+          },
+          {
+            "text": "Our stack includes: React, FastAPI, and MongoDB.",
+            "answer": "Our stack includes React, FastAPI, and MongoDB."
+          },
+          {
+            "text": "We have one goal today ship the patch before 6 PM.",
+            "answer": "We have one goal today: ship the patch before 6 PM."
+          },
+          {
+            "text": "The client said Please confirm the launch date.",
+            "answer": "The client said, \"Please confirm the launch date.\""
+          },
+          {
+            "text": "We invited teams from Bengaluru, India, Austin, Texas, and London, UK.",
+            "answer": "We invited teams from Bengaluru, India; Austin, Texas; and London, UK."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 workplace sentences: one with a semicolon + 'however', one with a colon list, one with a colon explanation, and one quoting a stakeholder.",
+        "words": [
+          "however",
+          "three priorities",
+          "one risk",
+          "client said"
+        ],
+        "example": "The draft is ready; however, one risk remains: the client said, \"We need legal sign-off first.\""
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

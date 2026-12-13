@@ -59,6 +59,11 @@ async def get_all_levels(user=Depends(get_current_user)):
         elif progress:
             level_data["status"] = progress.get("status", "available")
             level_data["score"] = progress.get("assignment", {}).get("score")
+            quiz_scores = progress.get("quiz_scores") or []
+            if quiz_scores:
+                last_q = quiz_scores[-1]
+                level_data["quiz_score"] = last_q.get("score")
+                level_data["quiz_total"] = last_q.get("total", 10)
             level_data["credits_earned"] = progress.get("credits_earned", 0)
         elif i <= user_level:
             level_data["status"] = "available"
@@ -291,10 +296,10 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
     existing_progress = await db.learning_progress.find_one({"user_id": user_id, "level_number": level_id})
     was_completed = bool(existing_progress and existing_progress.get("status") == "completed")
     
-    # Determine level name
-    if user_level <= 10:
+    # Determine level name from the assignment's level
+    if level_id <= 10:
         level_name = "beginner"
-    elif user_level <= 20:
+    elif level_id <= 20:
         level_name = "intermediate"
     else:
         level_name = "advanced"
@@ -357,7 +362,7 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
     if level_id >= user_level:
         await db.users.update_one(
             {"_id": ObjectId(user_id)},
-            {"$set": {"profile.current_level": level_id + 1}}
+            {"$set": {"profile.current_level": min(level_id + 1, 30)}}
         )
     
     await add_credits(user_id, credits, f"Assignment Level {level_id}")

@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_16",
+  "level": 16,
+  "title": "Transition Words & Cohesion",
+  "questions": [
+    {
+      "id": "l16q1",
+      "question": "Which transition signals a contrast?",
+      "options": [
+        "Furthermore",
+        "Consequently",
+        "However",
+        "Moreover"
+      ],
+      "correct": 2,
+      "explanation": "'However' pivots to a contrasting point or caveat."
+    },
+    {
+      "id": "l16q2",
+      "question": "Which transition signals cause and effect?",
+      "options": [
+        "Meanwhile",
+        "Therefore",
+        "Nevertheless",
+        "In addition"
+      ],
+      "correct": 1,
+      "explanation": "'Therefore' introduces a logical result."
+    },
+    {
+      "id": "l16q3",
+      "question": "Choose the correctly punctuated sentence:",
+      "options": [
+        "The vendor missed the SLA, consequently, we escalated.",
+        "The vendor missed the SLA; consequently, we escalated.",
+        "The vendor missed the SLA consequently we escalated.",
+        "The vendor missed the SLA: consequently; we escalated."
+      ],
+      "correct": 1,
+      "explanation": "Use a semicolon (or period) before conjunctive adverbs and a comma after."
+    },
+    {
+      "id": "l16q4",
+      "question": "Fill in the blank: 'The redesign improved readability. ___, it cut page weight by 35%.'",
+      "options": [
+        "However",
+        "Furthermore",
+        "Nevertheless",
+        "Instead"
+      ],
+      "correct": 1,
+      "explanation": "Both sentences are positive -> use an addition transition ('Furthermore')."
+    },
+    {
+      "id": "l16q5",
+      "question": "Fill in the blank: 'The API returned 503; ___, the retry loop backed off cleanly.'",
+      "options": [
+        "moreover",
+        "nevertheless",
+        "consequently",
+        "meanwhile"
+      ],
+      "correct": 2,
+      "explanation": "The backoff was a direct result of the 503 -> 'consequently'."
+    },
+    {
+      "id": "l16q6",
+      "question": "Which word indicates two actions happening at the same time?",
+      "options": [
+        "Subsequently",
+        "Meanwhile",
+        "Therefore",
+        "Finally"
+      ],
+      "correct": 1,
+      "explanation": "'Meanwhile' signals parallel activity."
+    },
+    {
+      "id": "l16q7",
+      "question": "Fill in the blank: 'The dataset had noisy labels; ___, our model reached 91% F1.'",
+      "options": [
+        "therefore",
+        "nevertheless",
+        "consequently",
+        "for example"
+      ],
+      "correct": 1,
+      "explanation": "'Nevertheless' means 'in spite of that obstacle'."
+    },
+    {
+      "id": "l16q8",
+      "question": "Why is 'We shipped early; however, we also saved $2,000' illogical?",
+      "options": [
+        "Missing semicolon",
+        "'However' signals contrast, but both clauses are positive achievements.",
+        "'Also' cannot follow 'we'",
+        "Currency cannot follow 'saved'"
+      ],
+      "correct": 1,
+      "explanation": "Use 'moreover' or 'furthermore' when stacking two positive outcomes."
+    },
+    {
+      "id": "l16q9",
+      "question": "Which transition best introduces a concrete illustration?",
+      "options": [
+        "For example",
+        "Nevertheless",
+        "Consequently",
+        "Meanwhile"
+      ],
+      "correct": 0,
+      "explanation": "'For example' signals an illustrative instance."
+    },
+    {
+      "id": "l16q10",
+      "question": "Where does the comma go when 'However' starts a new sentence?",
+      "options": [
+        "No comma needed",
+        "Directly after 'However,'",
+        "Before 'However'",
+        "At the end of the sentence"
+      ],
+      "correct": 1,
+      "explanation": "Always put a comma after an introductory transition word ('However, ...')."
+    }
+  ]
+}

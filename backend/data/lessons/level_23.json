@@ -1,0 +1,119 @@
+{
+  "level": 23,
+  "title": "Em Dashes, En Dashes & Hyphens",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "advanced_dashes_hyphens",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Three Horizontal Marks, Three Different Jobs",
+      "body": "Hyphens (-), en dashes (–), and em dashes (—) are not interchangeable. Knowing when to link compound modifiers, mark ranges, or add crisp emphasis gives your docs, resumes, and release notes publication-grade polish.",
+      "comparison": {
+        "wrong": "We built a real time dashboard for the 2024-2026 cohort - our biggest release yet.",
+        "right": "We built a real-time dashboard for the 2024–2026 cohort—our biggest release yet."
+      },
+      "key_point": "Hyphen (-) joins compound words; En dash (–) spans ranges; Em dash (—) sets off emphasis or an aside."
+    },
+    {
+      "id": "s2",
+      "heading": "Exact Rules for Each Mark",
+      "rule": "Hyphenate compound modifiers BEFORE a noun ('a long-term plan'), but drop the hyphen AFTER the noun ('the plan is long term').",
+      "sub_rules": [
+        {
+          "title": "Hyphen (-) — Compound Modifiers",
+          "explanation": "Link two words acting together as one adjective before a noun. Never hyphenate '-ly' adverbs ('highly scalable', NOT 'highly-scalable').",
+          "words": [
+            {
+              "word": "real-time",
+              "meaning": "Before noun: real-time alerts"
+            },
+            {
+              "word": "long-term",
+              "meaning": "Before noun: long-term strategy"
+            },
+            {
+              "word": "up-to-date",
+              "meaning": "Before noun: up-to-date docs"
+            },
+            {
+              "word": "well-known",
+              "meaning": "Before noun: well-known issue"
+            }
+          ],
+          "examples": [
+            "We deployed a high-availability cluster.",
+            "Our cluster is high availability."
+          ]
+        },
+        {
+          "title": "En Dash (–) — Number & Date Ranges",
+          "explanation": "Replaces 'to' or 'through' in ranges (9–5, pages 12–18, 2024–2026).",
+          "examples": [
+            "Office hours run 10:00 AM–12:00 PM IST.",
+            "See Levels 6–30 in the Learning Hub."
+          ]
+        },
+        {
+          "title": "Em Dash (—) — Emphasis & Asides",
+          "explanation": "Stronger than commas and cleaner than parentheses. Use sparingly (max 1–2 per paragraph).",
+          "examples": [
+            "Three metrics matter most—accuracy, latency, and cost."
+          ]
+        }
+      ],
+      "memory_trick": "Never put a hyphen after an '-ly' adverb ('newly launched', 'widely used'—no hyphen!)."
+    }
+  ],
+  "assignment": {
+    "title": "Level 23 Assignment: Dashes & Hyphens",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the hyphen or dash error in each sentence.",
+        "sentences": [
+          {
+            "text": "We built a highly-scalable backend for real time analytics.",
+            "answer": "We built a highly scalable backend for real-time analytics."
+          },
+          {
+            "text": "The long term roadmap covers 2025 to 2027.",
+            "answer": "The long-term roadmap covers 2025–2027."
+          },
+          {
+            "text": "Our documentation is always up-to-date.",
+            "answer": "Our documentation is always up to date."
+          },
+          {
+            "text": "One blocker remains -- the vendor has not signed the DPA.",
+            "answer": "One blocker remains—the vendor has not signed the DPA."
+          },
+          {
+            "text": "She is a well known speaker on data-driven hiring.",
+            "answer": "She is a well-known speaker on data-driven hiring."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 workplace sentences using an em dash, an en-dash range, 'long-term', and 'up-to-date':",
+        "words": [
+          "long-term",
+          "up-to-date",
+          "2025–2026",
+          "—"
+        ],
+        "example": "Our long-term 2025–2026 plan relies on up-to-date metrics—not guesswork."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

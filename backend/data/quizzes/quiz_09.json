@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_09",
+  "level": 9,
+  "title": "Basic Tenses & Time Signals",
+  "questions": [
+    {
+      "id": "l9q1",
+      "question": "Which sentence is grammatically correct?",
+      "options": [
+        "I am having two years of experience.",
+        "I have two years of experience.",
+        "I having two years of experience.",
+        "I am have two years of experience."
+      ],
+      "correct": 1,
+      "explanation": "'Have' (possession/experience) is a stative verb and uses simple present."
+    },
+    {
+      "id": "l9q2",
+      "question": "Fix the error: 'He didn't went to the client site.'",
+      "options": [
+        "He didn't gone to the client site.",
+        "He didn't go to the client site.",
+        "He not went to the client site.",
+        "He doesn't went to the client site."
+      ],
+      "correct": 1,
+      "explanation": "Always use the base verb after 'did' or 'didn't'."
+    },
+    {
+      "id": "l9q3",
+      "question": "Which sentence uses a stative verb correctly?",
+      "options": [
+        "I am understanding your concern.",
+        "I am knowing the answer.",
+        "I understand your concern.",
+        "I am believing this will work."
+      ],
+      "correct": 2,
+      "explanation": "'Understand', 'know', and 'believe' are stative verbs."
+    },
+    {
+      "id": "l9q4",
+      "question": "Fill in the blank: 'Our team ___ a standup every morning at 10 AM.'",
+      "options": [
+        "is having",
+        "holds",
+        "held",
+        "holding"
+      ],
+      "correct": 1,
+      "explanation": "Recurring habits/schedules use simple present."
+    },
+    {
+      "id": "l9q5",
+      "question": "Fill in the blank: 'Right now, DevOps ___ the database migration.'",
+      "options": [
+        "runs",
+        "ran",
+        "is running",
+        "will ran"
+      ],
+      "correct": 2,
+      "explanation": "'Right now' signals an active ongoing action -> present continuous."
+    },
+    {
+      "id": "l9q6",
+      "question": "Which sentence matches the time signal 'last Friday'?",
+      "options": [
+        "We finalize the contract last Friday.",
+        "We finalized the contract last Friday.",
+        "We are finalizing the contract last Friday.",
+        "We will finalize the contract last Friday."
+      ],
+      "correct": 1,
+      "explanation": "Completed past events with a specific past time use simple past."
+    },
+    {
+      "id": "l9q7",
+      "question": "Choose the correct negative past sentence:",
+      "options": [
+        "The script didn't ran properly.",
+        "The script didn't run properly.",
+        "The script wasn't run properly.",
+        "The script don't ran properly."
+      ],
+      "correct": 1,
+      "explanation": "'Didn't' + base verb ('run')."
+    },
+    {
+      "id": "l9q8",
+      "question": "Choose the correct third-person singular present sentence:",
+      "options": [
+        "This API return JSON responses.",
+        "This API returns JSON responses.",
+        "This API returning JSON responses.",
+        "This API is return JSON responses."
+      ],
+      "correct": 1,
+      "explanation": "Singular third-person subjects ('This API') add '-s' in simple present."
+    },
+    {
+      "id": "l9q9",
+      "question": "Which sentence correctly expresses a future commitment?",
+      "options": [
+        "I will sent the invoice by 4 PM.",
+        "I will send the invoice by 4 PM.",
+        "I will sending the invoice by 4 PM.",
+        "I am send the invoice by 4 PM."
+      ],
+      "correct": 1,
+      "explanation": "'Will' is always followed by the base verb."
+    },
+    {
+      "id": "l9q10",
+      "question": "When IS 'having' acceptable in continuous tense?",
+      "options": [
+        "When describing ownership ('I am having a laptop')",
+        "When describing an active experience ('We are having a meeting right now')",
+        "When describing family ('I am having two sisters')",
+        "Never under any circumstance"
+      ],
+      "correct": 1,
+      "explanation": "'Having' works for active events/experiences (having lunch, having a meeting), not static possession."
+    }
+  ]
+}

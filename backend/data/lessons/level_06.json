@@ -1,0 +1,162 @@
+{
+  "level": 6,
+  "title": "Capitalization Rules",
+  "chapter": "Chapter 2: Mechanics & Everyday Clarity",
+  "emoji": "🟢",
+  "topic": "capitalization_rules",
+  "category": "beginner",
+  "xp_reward": 100,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Why Capitalization Matters in Workplace Writing",
+      "body": "Random capitalization makes an email look rushed or overly loud, while missing capitals make it look careless. In global English, capital letters signal sentence starts, the pronoun 'I', and specific proper nouns—not emphasis.",
+      "comparison": {
+        "wrong": "hi team, i will share the Report with the Manager on monday.",
+        "right": "Hi team, I will share the report with the manager on Monday."
+      },
+      "key_point": "Never capitalize common nouns like 'report', 'manager', 'team', or 'urgent' just to make them feel important."
+    },
+    {
+      "id": "s2",
+      "heading": "The Four Core Capitalization Rules",
+      "rule": "Capitalize specific names (proper nouns), sentence starts, the pronoun 'I', and days/months/holidays.",
+      "sub_rules": [
+        {
+          "title": "Sentence Starts & Pronoun 'I'",
+          "explanation": "Always capitalize the first word of a sentence and the pronoun 'I' (including I'm, I've, I'll)—even in Slack or WhatsApp work messages.",
+          "examples": [
+            "I'll review the deck after lunch.",
+            "Please confirm if I should join the call."
+          ]
+        },
+        {
+          "title": "Proper Nouns vs Common Nouns",
+          "explanation": "Capitalize specific names of people, companies, cities, products, and languages, but keep general categories lowercase.",
+          "words": [
+            {
+              "word": "Bengaluru",
+              "meaning": "Proper noun (specific city)"
+            },
+            {
+              "word": "city",
+              "meaning": "Common noun (lowercase)"
+            },
+            {
+              "word": "Python",
+              "meaning": "Proper noun (language/brand)"
+            },
+            {
+              "word": "database",
+              "meaning": "Common noun (lowercase)"
+            }
+          ],
+          "examples": [
+            "We hired two engineers in Bengaluru.",
+            "Our company uses Python for analytics."
+          ]
+        },
+        {
+          "title": "Job Titles Before vs After Names",
+          "explanation": "Capitalize a title only when it comes directly before a person's name. Keep it lowercase when it stands alone or follows a name.",
+          "examples": [
+            "Dr. Meera Nair approved the budget.",
+            "Meera Nair, our engineering director, approved the budget."
+          ]
+        },
+        {
+          "title": "Days, Months, and Holidays (Not Seasons)",
+          "explanation": "Capitalize days of the week, months, and holidays, but keep seasons (summer, winter, monsoon) lowercase.",
+          "examples": [
+            "The release is scheduled for Monday, October 12.",
+            "Our summer internship cohort begins after Diwali."
+          ]
+        }
+      ],
+      "memory_trick": "If you can put 'the' or 'my' before a job title ('my manager', 'the CEO' in general), keep it lowercase unless it's an acronym like CEO or VP."
+    },
+    {
+      "id": "s3",
+      "heading": "Common Indian Workplace Over-Capitalization Traps",
+      "explanation": "Avoid capitalizing everyday office nouns for emphasis.",
+      "groups": [
+        {
+          "type": "Keep Lowercase",
+          "note": "General roles, departments in generic use, and document types stay lowercase.",
+          "words": [
+            {
+              "word": "manager",
+              "meaning": "Lowercase unless before a name"
+            },
+            {
+              "word": "project",
+              "meaning": "Lowercase unless part of an official name"
+            },
+            {
+              "word": "deadline",
+              "meaning": "Always lowercase mid-sentence"
+            },
+            {
+              "word": "meeting",
+              "meaning": "Always lowercase mid-sentence"
+            }
+          ],
+          "examples": [
+            "Please send the project update before the Friday deadline."
+          ],
+          "memory_trick": "Use clear words—not Capital Letters—to show urgency."
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 6 Assignment: Capitalization Cleanup",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Correct all capitalization errors in each sentence.",
+        "sentences": [
+          {
+            "text": "hi priya, i will send the Final Report on tuesday.",
+            "answer": "Hi Priya, I will send the final report on Tuesday."
+          },
+          {
+            "text": "our Manager visited the mumbai office in january.",
+            "answer": "Our manager visited the Mumbai office in January."
+          },
+          {
+            "text": "we are planning a Summer launch after diwali.",
+            "answer": "We are planning a summer launch after Diwali."
+          },
+          {
+            "text": "please ask professor rao to review the english draft.",
+            "answer": "Please ask Professor Rao to review the English draft."
+          },
+          {
+            "text": "the Client requested an Urgent Meeting for friday.",
+            "answer": "The client requested an urgent meeting for Friday."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 original workplace sentences using these words with correct capitalization:",
+        "words": [
+          "Monday",
+          "Bengaluru",
+          "Dr.",
+          "I",
+          "Diwali"
+        ],
+        "example": "I will meet Dr. Rao in Bengaluru on Monday after Diwali."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

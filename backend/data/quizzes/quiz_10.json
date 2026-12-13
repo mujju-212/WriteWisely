@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_10",
+  "level": 10,
+  "title": "Beginner Assessment & Homophones",
+  "questions": [
+    {
+      "id": "l10q1",
+      "question": "Fill in the blank: 'The API timeout will ___ checkout conversion.'",
+      "options": [
+        "effect",
+        "affect",
+        "affected",
+        "effective"
+      ],
+      "correct": 1,
+      "explanation": "You need a verb meaning 'to influence' -> 'affect'."
+    },
+    {
+      "id": "l10q2",
+      "question": "Fill in the blank: 'The positive ___ of the redesign showed up in week two.'",
+      "options": [
+        "affect",
+        "effect",
+        "affecting",
+        "affects"
+      ],
+      "correct": 1,
+      "explanation": "You need a noun meaning 'result' -> 'effect'."
+    },
+    {
+      "id": "l10q3",
+      "question": "Choose the right word: 'If we miss this SLA, we may ___ the contract.'",
+      "options": [
+        "loose",
+        "lose",
+        "loosen",
+        "lost"
+      ],
+      "correct": 1,
+      "explanation": "'Lose' means to fail to keep; 'loose' means not tight."
+    },
+    {
+      "id": "l10q4",
+      "question": "Choose the right word: 'All engineers ___ Priya have completed security training.'",
+      "options": [
+        "accept",
+        "except",
+        "expect",
+        "aspect"
+      ],
+      "correct": 1,
+      "explanation": "'Except' means 'excluding'."
+    },
+    {
+      "id": "l10q5",
+      "question": "Choose the right word: 'Please step into a ___ cabin for the client call.'",
+      "options": [
+        "quite",
+        "quiet",
+        "quit",
+        "quits"
+      ],
+      "correct": 1,
+      "explanation": "'Quiet' means low noise / silent."
+    },
+    {
+      "id": "l10q6",
+      "question": "Which word refers to notebooks, pens, and envelopes?",
+      "options": [
+        "stationary",
+        "stationery",
+        "stationing",
+        "stationed"
+      ],
+      "correct": 1,
+      "explanation": "StationEry = Envelopes and office supplies."
+    },
+    {
+      "id": "l10q7",
+      "question": "Which sentence combines Levels 1–10 rules with ZERO errors?",
+      "options": [
+        "Its quite clear the delay didnt effect an client.",
+        "It's quite clear the delay didn't affect the client.",
+        "Its quiet clear the delay didn't affect the Client.",
+        "It's quiet clear the delay didn't effect the client."
+      ],
+      "correct": 1,
+      "explanation": "Correct contraction ('It's'), adverb ('quite'), base verb after 'didn't' ('affect'), and article ('the client')."
+    },
+    {
+      "id": "l10q8",
+      "question": "Fill in the blank: 'We are happy to ___ your offer and start on Monday.'",
+      "options": [
+        "except",
+        "accept",
+        "expect",
+        "aspect"
+      ],
+      "correct": 1,
+      "explanation": "'Accept' means to agree to receive."
+    },
+    {
+      "id": "l10q9",
+      "question": "Identify the sentence with a homophone mistake:",
+      "options": [
+        "The team had a quiet celebration.",
+        "That policy had an immediate effect.",
+        "Make sure no loose ends remain before release.",
+        "We cannot afford to loose another sprint."
+      ],
+      "correct": 3,
+      "explanation": "'loose' should be 'lose'."
+    },
+    {
+      "id": "l10q10",
+      "question": "Fill in the blank: 'The demo went ___ smoothly despite an ___ delay.'",
+      "options": [
+        "quiet / hour",
+        "quite / hour's",
+        "quite / hour",
+        "quiet / hours"
+      ],
+      "correct": 1,
+      "explanation": "'Quite' = fairly/very; 'an hour's delay' = singular possessive duration."
+    }
+  ]
+}

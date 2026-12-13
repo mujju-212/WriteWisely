@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_12",
+  "level": 12,
+  "title": "Modifiers & Sentence Clarity",
+  "questions": [
+    {
+      "id": "l12q1",
+      "question": "Which sentence fixes the dangling modifier in 'Having tested the API, the ticket was closed'?",
+      "options": [
+        "Having tested the API, the ticket closed itself.",
+        "Having tested the API, the engineer closed the ticket.",
+        "The ticket was closed, having tested the API.",
+        "Having tested, the API closed the ticket."
+      ],
+      "correct": 1,
+      "explanation": "The engineer—not the ticket—tested the API."
+    },
+    {
+      "id": "l12q2",
+      "question": "Where does 'only' belong to mean 'no more than 5 minutes'?",
+      "options": [
+        "The deployment only took 5 minutes.",
+        "Only the deployment took 5 minutes.",
+        "The deployment took only 5 minutes.",
+        "The deployment took 5 minutes only by us."
+      ],
+      "correct": 2,
+      "explanation": "Placing 'only' directly before '5 minutes' removes all ambiguity."
+    },
+    {
+      "id": "l12q3",
+      "question": "Identify the sentence with a dangling modifier:",
+      "options": [
+        "While debugging the query, Maya noticed a missing index.",
+        "To improve latency, we added Redis caching.",
+        "Walking into the conference room, the projector failed.",
+        "After signing the NDA, the vendor shared the dataset."
+      ],
+      "correct": 2,
+      "explanation": "The projector wasn't walking into the conference room."
+    },
+    {
+      "id": "l12q4",
+      "question": "Which sentence has a clear pronoun reference?",
+      "options": [
+        "When Maya met Ananya, she shared the Q3 numbers.",
+        "The manager told the intern that his laptop needed an update.",
+        "When Maya met Ananya, Maya shared the Q3 numbers.",
+        "The API calls the cache before it expires."
+      ],
+      "correct": 2,
+      "explanation": "Repeating the specific name eliminates 'she' ambiguity."
+    },
+    {
+      "id": "l12q5",
+      "question": "Fix: 'We found a server rack for the new team that supports 40 Gbps.'",
+      "options": [
+        "We found a server rack that supports 40 Gbps for the new team.",
+        "For the new team, we found a server rack that supports 40 Gbps.",
+        "Both A and B are clear.",
+        "We found for the new team a server rack supports 40 Gbps."
+      ],
+      "correct": 2,
+      "explanation": "Keeping 'that supports 40 Gbps' next to 'server rack' prevents describing the team as 40 Gbps."
+    },
+    {
+      "id": "l12q6",
+      "question": "What is a 'squinting modifier'?",
+      "options": [
+        "A modifier that could describe either the word before it or the word after it",
+        "A modifier placed at the start of a sentence",
+        "Any adjective longer than three syllables",
+        "A passive verb phrase"
+      ],
+      "correct": 0,
+      "explanation": "Example: 'Users who log in frequently get alerts'—does 'frequently' modify 'log in' or 'get alerts'?"
+    },
+    {
+      "id": "l12q7",
+      "question": "Fix the squinting modifier: 'Engineers who test often find edge cases.'",
+      "options": [
+        "Engineers who frequently test find edge cases.",
+        "Engineers who test find edge cases often.",
+        "Either A or B depending on intended meaning.",
+        "No fix is possible."
+      ],
+      "correct": 2,
+      "explanation": "Moving 'frequently'/'often' clearly binds it to one verb."
+    },
+    {
+      "id": "l12q8",
+      "question": "Choose the clearest sentence:",
+      "options": [
+        "Exhausted from the migration, sleep was all DevOps wanted.",
+        "Exhausted from the migration, the DevOps engineers wanted sleep.",
+        "Sleep was wanted, exhausted from the migration.",
+        "Exhausted, the migration made DevOps want sleep."
+      ],
+      "correct": 1,
+      "explanation": "The engineers—not sleep—were exhausted."
+    },
+    {
+      "id": "l12q9",
+      "question": "Which sentence has NO modifier error?",
+      "options": [
+        "To pass the audit, every log must be archived by us.",
+        "To pass the audit, we must archive every log.",
+        "To pass the audit, archiving every log is needed.",
+        "Passing the audit, every log was archived."
+      ],
+      "correct": 1,
+      "explanation": "'We' are the ones passing the audit."
+    },
+    {
+      "id": "l12q10",
+      "question": "Why do misplaced modifiers hurt business writing?",
+      "options": [
+        "They make emails longer",
+        "They create unintended meanings or contractual ambiguity",
+        "They violate capitalization rules",
+        "They slow down spellcheck"
+      ],
+      "correct": 1,
+      "explanation": "Unclear scope or misplaced 'only' can cause costly misunderstandings in SLAs and client emails."
+    }
+  ]
+}
