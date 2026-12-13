@@ -16,13 +16,25 @@ from pymongo.errors import PyMongoError
 
 from config import (
     ALLOWED_ORIGINS,
+    RATE_LIMIT_AI_RPM,
+    RATE_LIMIT_AUTH_RPM,
+    RATE_LIMIT_DEFAULT_RPM,
     RATE_LIMIT_ENABLED,
+    RATE_LIMIT_KEY_PREFIX,
+    RATE_LIMIT_REDIS_COOLDOWN_SECONDS,
+    RATE_LIMIT_REDIS_TIMEOUT_SECONDS,
+    RATE_LIMIT_TRUST_PROXY_HEADERS,
+    REDIS_URL,
     close_db,
     connect_db,
     get_db,
     secret_manager,
 )
-from middleware.security import RateLimitMiddleware, SecurityHeadersMiddleware
+from middleware.security import (
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+    close_rate_limit_stores,
+)
 from routes import (
     analytics,
     auth,
@@ -51,6 +63,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        await close_rate_limit_stores()
         await close_llm_client()
         await close_db()
 
@@ -63,16 +76,34 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# ─── Middleware Stack ──────────────────────────────────────────
+# ─── Middleware Stack (Starlette executes LIFO: last added runs first on ingress) ──
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.add_middleware(
+    RateLimitMiddleware,
+    enabled=RATE_LIMIT_ENABLED,
+    auth_rpm=RATE_LIMIT_AUTH_RPM,
+    ai_rpm=RATE_LIMIT_AI_RPM,
+    default_rpm=RATE_LIMIT_DEFAULT_RPM,
+    redis_url=REDIS_URL,
+    key_prefix=RATE_LIMIT_KEY_PREFIX,
+    redis_timeout=RATE_LIMIT_REDIS_TIMEOUT_SECONDS,
+    redis_cooldown=RATE_LIMIT_REDIS_COOLDOWN_SECONDS,
+    trust_proxy_headers=RATE_LIMIT_TRUST_PROXY_HEADERS,
+)
+# Register SecurityHeadersMiddleware outside RateLimitMiddleware so 429 responses also carry CSP/security headers
 app.add_middleware(SecurityHeadersMiddleware, is_production=secret_manager.is_production)
-app.add_middleware(RateLimitMiddleware, enabled=RATE_LIMIT_ENABLED)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+    expose_headers=[
+        "Retry-After",
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "X-RateLimit-Reset",
+    ],
 )
 
 
