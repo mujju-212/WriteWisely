@@ -13,18 +13,18 @@ function NotificationItem({ notification, onView, isDark = false }) {
 
   const palette = {
     itemBgUnread: isDark ? 'rgba(59,130,246,0.14)' : '#EFF6FF',
-    itemBgUnreadHover: isDark ? 'rgba(59,130,246,0.2)' : '#DBEAFE',
-    itemBgRead: isDark ? '#0F172A' : '#FFFFFF',
-    itemBgReadHover: isDark ? '#1E293B' : '#F9FAFB',
-    border: isDark ? '#334155' : '#F3F4F6',
+    itemBgUnreadHover: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5',
+    itemBgRead: isDark ? '#141417' : '#FFFFFF',
+    itemBgReadHover: isDark ? '#1C1C20' : '#F9FAFB',
+    border: isDark ? 'rgba(255,255,255,0.1)' : '#F3F4F6',
     unreadDot: isDark ? '#60A5FA' : '#3B82F6',
-    iconBg: isDark ? 'rgba(59,130,246,0.2)' : '#DBEAFE',
-    iconColor: isDark ? '#93C5FD' : '#2563EB',
-    title: isDark ? '#E2E8F0' : '#111827',
+    iconBg: isDark ? 'rgba(255,255,255,0.08)' : '#F4F4F5',
+    iconColor: isDark ? '#FAFAFA' : '#18181B',
+    title: isDark ? '#FAFAFA' : '#141417',
     message: isDark ? '#CBD5E1' : '#4B5563',
     time: isDark ? '#94A3B8' : '#9CA3AF',
-    action: isDark ? '#93C5FD' : '#2563EB',
-    actionHover: isDark ? '#BFDBFE' : '#1D4ED8',
+    action: isDark ? '#FAFAFA' : '#18181B',
+    actionHover: isDark ? '#D4D4D8' : '#27272A',
   };
 
   return (
