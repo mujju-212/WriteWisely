@@ -34,19 +34,19 @@
 /* ── Scrollbar ─────────────────────────────────────── */
 html {
   scrollbar-width: thin;
-  scrollbar-color: #C7D2FE #F5F5FF;
+  scrollbar-color: #D4D4D8 #FAFAFA;
 }
 html::-webkit-scrollbar { width: 8px; }
 html::-webkit-scrollbar-track { background: #F5F5FF; }
-html::-webkit-scrollbar-thumb { background: #C7D2FE; border-radius: 4px; }
+html::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 4px; }
 html::-webkit-scrollbar-thumb:hover { background: #A5B4FC; }
 
 html.dark {
-  scrollbar-color: #334155 #0F172A;
+  scrollbar-color: #27272A #09090B;
 }
 
-html.dark::-webkit-scrollbar-track { background: #0F172A; }
-html.dark::-webkit-scrollbar-thumb { background: #334155; }
+html.dark::-webkit-scrollbar-track { background: #09090B; }
+html.dark::-webkit-scrollbar-thumb { background: #27272A; }
 html.dark::-webkit-scrollbar-thumb:hover { background: #475569; }
 
 code {
