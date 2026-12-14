@@ -398,7 +398,7 @@ const STYLES = `
 
 .heatmap-fill {
   height: 100%;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: var(--ww-ink);
   border-radius: 3px;
 }
 
