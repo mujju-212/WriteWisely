@@ -187,7 +187,7 @@ export default function PracticeEditor({ taskId, onBack, onNavigate }) {
         @keyframes popBadge { 0%{opacity:0;transform:scale(0.5)}60%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)} }
         .pe-mode-btn { border:2px solid #E2E8F0; background:#fff; padding:10px 20px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; transition:all 0.18s; display:flex;align-items:center;gap:8px; font-family:inherit; color:#64748B; }
         .pe-mode-btn.active-live { border-color:#EF4444; background:#FEF2F2; color:#DC2626; }
-        .pe-mode-btn.active-after { border-color:#3B82F6; background:#EFF6FF; color:#2563EB; }
+        .pe-mode-btn.active-after { border-color:var(--ww-ink); background:var(--ww-surface-subtle); color:var(--ww-ink); }
         .pe-textarea { width:100%; box-sizing:border-box; border:none; outline:none; resize:none; font-size:1rem; line-height:1.75; font-family:'Inter',system-ui,sans-serif; background:transparent; color:#1E293B; padding:1.25rem; position:relative; z-index:1; caret-color:#1E293B; }
         .pe-textarea.transparent-text { color:transparent; }
         .pe-mirror { position:absolute; inset:0; padding:1.25rem; font-size:1rem; line-height:1.75; font-family:'Inter',system-ui,sans-serif; color:#1E293B; white-space:pre-wrap; word-wrap:break-word; overflow:hidden; z-index:3; pointer-events:none; }
@@ -205,7 +205,7 @@ export default function PracticeEditor({ taskId, onBack, onNavigate }) {
         </button>
         <div style={{ flex: 1 }}>
           <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#1E293B' }}>
-            <i className={getTypeIconClass(task.type)} style={{ marginRight: 8, color: '#2563EB' }}></i>
+            <i className={getTypeIconClass(task.type)} style={{ marginRight: 8, color: 'var(--ww-ink)' }}></i>
             Practice: {task.title}
           </h1>
         </div>
@@ -347,7 +347,7 @@ function LiveEditor({ text, onTextChange, onScroll, liveErrors, errorCount, live
               className="pe-submit-btn"
               onClick={onSubmit}
               disabled={!canSubmit}
-              style={{ background: canSubmit ? '#2563EB' : '#94A3B8', color: '#fff', padding: '8px 20px', fontSize: '0.85rem' }}
+              style={{ background: canSubmit ? 'var(--ww-ink)' : 'var(--ww-surface-subtle)', color: canSubmit ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', padding: '8px 20px', fontSize: '0.85rem' }}
             >
               {submitting ? <><i className="fa-solid fa-hourglass-half"></i>Analyzing...</> : 'Submit for Full Analysis →'}
             </button>
@@ -482,7 +482,7 @@ function AfterEditor({ text, onTextChange, wordCount, onSubmit, submitting, canS
           className="pe-submit-btn"
           onClick={onSubmit}
           disabled={!canSubmit}
-          style={{ background: canSubmit ? '#2563EB' : '#94A3B8', color: '#fff' }}
+          style={{ background: canSubmit ? 'var(--ww-ink)' : 'var(--ww-surface-subtle)', color: canSubmit ? 'var(--ww-ground)' : 'var(--ww-ink-muted)' }}
         >
           {submitting ? (
             <><i className="fa-solid fa-hourglass-half"></i>Analyzing your writing...</>
@@ -509,7 +509,7 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
   return (
     <div id="pw-results" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeInUp 0.5s ease' }}>
       {/* ── Header ── */}
-      <div style={{ background: 'linear-gradient(135deg,#1E293B,#334155)', borderRadius: 16, padding: '1.5rem', color: '#fff' }}>
+      <div style={{ background: 'var(--ww-surface)', border: '1px solid var(--ww-border)', borderRadius: 16, padding: '1.5rem', color: '#fff' }}>
         <p style={{ margin: '0 0 4px', fontSize: '0.75rem', fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           <i className="fa-solid fa-chart-column" style={{ marginRight: 6 }}></i>
           Practice Results
@@ -552,7 +552,7 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
         {/* Gamification panel */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {/* Credits */}
-          <div style={{ background: 'linear-gradient(135deg,#FEF9C3,#FFFBEB)', border: '1px solid #FDE68A', borderRadius: 14, padding: '1.25rem', textAlign: 'center' }}>
+          <div style={{ background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 14, padding: '1.25rem', textAlign: 'center' }}>
             <p style={{ margin: '0 0 4px', fontSize: '0.72rem', fontWeight: 700, color: '#92400E', textTransform: 'uppercase' }}>Credits Earned</p>
             <p style={{ margin: 0, fontSize: '2.5rem', fontWeight: 900, color: '#D97706', animation: 'countUp 0.5s ease forwards' }}>+{credits}</p>
             {Object.entries(breakdown).filter(([k, v]) => k !== 'base' && k !== 'total' && v > 0).map(([key, val]) => (
@@ -575,10 +575,10 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
           {/* New badges */}
           {badges.length > 0 && (
             <div style={{ background: '#F5F3FF', border: '1px solid #DDD6FE', borderRadius: 14, padding: '1rem' }}>
-              <p style={{ margin: '0 0 8px', fontWeight: 700, color: '#7C3AED', fontSize: '0.8rem' }}><i className="fa-solid fa-award" style={{ marginRight: 6 }}></i>New Badges!</p>
+              <p style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--ww-ink)', fontSize: '0.8rem' }}><i className="fa-solid fa-award" style={{ marginRight: 6 }}></i>New Badges!</p>
               {badges.map((b, i) => (
                 <div key={i} className="badge-pop" style={{ animationDelay: `${i * 0.15}s`, background: '#fff', borderRadius: 10, padding: '8px 10px', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: '1.2rem' }}><i className="fa-solid fa-award" style={{ color: '#7C3AED' }}></i></span>
+                  <span style={{ fontSize: '1.2rem' }}><i className="fa-solid fa-award" style={{ color: 'var(--ww-ink)' }}></i></span>
                   <span style={{ fontWeight: 700, color: '#5B21B6', fontSize: '0.82rem' }}>{b.badge_name || b.badge_id}</span>
                 </div>
               ))}
@@ -631,7 +631,7 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
                 </div>
                 {err.explanation && (
                   <p style={{ margin: 0, fontSize: '0.82rem', color: '#374151', lineHeight: 1.6, background: '#fff', borderRadius: 8, padding: '8px 10px' }}>
-                    <i className="fa-solid fa-book-open" style={{ marginRight: 6, color: '#2563EB' }}></i>
+                    <i className="fa-solid fa-book-open" style={{ marginRight: 6, color: 'var(--ww-ink)' }}></i>
                     {err.explanation}
                   </p>
                 )}
@@ -665,7 +665,7 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
 
       {/* ── Action buttons ── */}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0 1.5rem' }}>
-        <button onClick={onRetry} style={{ background: '#2563EB', color: '#fff', border: 'none', borderRadius: 12, padding: '12px 24px', fontWeight: 700, cursor: 'pointer', fontSize: '0.9rem', fontFamily: 'inherit' }}>
+        <button onClick={onRetry} style={{ background: 'var(--ww-ink)', color: 'var(--ww-ground)', border: 'none', borderRadius: 12, padding: '12px 24px', fontWeight: 700, cursor: 'pointer', fontSize: '0.9rem', fontFamily: 'inherit' }}>
           <i className="fa-solid fa-rotate-right" style={{ marginRight: 6 }}></i>
           Retry Same Task
         </button>
