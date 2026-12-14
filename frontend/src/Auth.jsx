@@ -15,7 +15,7 @@ import {
   Circle,
   XCircle,
   AlertCircle,
-  ShieldCheck,
+  ShieldCheck, Sun, Moon,
   KeyRound,
   UserPlus,
   LogIn,
@@ -74,7 +74,7 @@ function AuthLayout({ children }) {
               className="ww-topbar-theme-btn"
               title="Toggle light or dark workspace"
             >
-              <i className={theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} />
+              {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
           </div>
@@ -83,7 +83,7 @@ function AuthLayout({ children }) {
         <div className="ww-auth-showcase-inner" style={{ maxWidth: 460 }}>
           <h1 style={{ fontSize: '2.35rem', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.12, color: 'var(--ww-ink)', marginBottom: 16 }}>
             Workplace writing,<br />
-            <span style={{ background: 'linear-gradient(90deg, #4F46E5 0%, #0891B2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span style={{ color: 'var(--ww-ink-muted)' }}>
               measured with precision.
             </span>
           </h1>
@@ -109,27 +109,34 @@ function AuthLayout({ children }) {
           </div>
         </div>
 
-        <div className="ww-auth-showcase-inner ww-auth-preview">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.7rem', color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-              Live Rubric Telemetry · PL2
-            </span>
-            <span style={{ fontFamily: 'var(--ww-font-mono)', fontSize: '0.74rem', fontWeight: 700, color: 'var(--ww-ok)', background: 'var(--ww-ok-soft)', border: '1px solid var(--ww-ok-border)', padding: '2px 9px', borderRadius: 999 }}>
-              8.8 / 10 · +1.6 uplift
-            </span>
-          </div>
+        <div
+          className="ww-auth-showcase-inner"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            border: '1px solid var(--ww-border)',
+            borderRadius: 10,
+            background: 'var(--ww-surface)',
+            overflow: 'hidden',
+          }}
+        >
           {[
-            { label: 'Purpose & Impact', pct: 95 },
-            { label: 'Accuracy & Fidelity', pct: 92 },
-            { label: 'Next Action & ETA', pct: 88 },
-          ].map((row) => (
-            <div key={row.label} style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--ww-ink-secondary)', marginBottom: 4 }}>
-                <span>{row.label}</span>
-                <span style={{ fontFamily: 'var(--ww-font-mono)', color: 'var(--ww-accent-bright)', fontWeight: 600 }}>{row.pct}%</span>
+            { value: '7', label: 'Workplace briefs' },
+            { value: '30', label: 'Grammar levels' },
+            { value: '5-Axis', label: 'Evidence rubric' },
+          ].map((item, idx) => (
+            <div
+              key={item.label}
+              style={{
+                padding: '14px 16px',
+                borderLeft: idx > 0 ? '1px solid var(--ww-border)' : 'none',
+              }}
+            >
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ww-ink)', letterSpacing: '-0.02em', fontFamily: 'var(--ww-font-mono)' }}>
+                {item.value}
               </div>
-              <div style={{ height: 4, borderRadius: 999, background: 'var(--ww-border)', overflow: 'hidden' }}>
-                <div style={{ width: `${row.pct}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg, #6366F1, #06B6D4)' }} />
+              <div style={{ fontSize: '0.73rem', color: 'var(--ww-ink-muted)', marginTop: 2 }}>
+                {item.label}
               </div>
             </div>
           ))}
@@ -144,7 +151,7 @@ function AuthLayout({ children }) {
   )
 }
 
-const WW_PRIMARY = '#6366F1'
+const WW_PRIMARY = 'var(--ww-ink)'
 const WW_PRIMARY_LIGHT = '#EEF0FF'
 
 function StepIndicator({ currentStep }) {
@@ -313,7 +320,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
       </div>
 
       <div className="mb-8">
-        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#111827', marginBottom: 6 }}>Welcome back</h2>
+        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--ww-ink)', marginBottom: 6 }}>Welcome back</h2>
         <p style={{ fontSize: '0.9rem', color: '#6B7280' }}>Sign in to continue your learning journey</p>
       </div>
 
@@ -331,7 +338,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
             style={{
               width: '100%', padding: '12px 16px', borderRadius: 12, fontSize: '0.9rem',
               border: `1.5px solid ${errors.email ? '#FCA5A5' : '#D1D5DB'}`,
-              background: errors.email ? '#FFF5F5' : '#fff', color: '#111827', outline: 'none',
+              background: errors.email ? 'var(--ww-danger-soft)' : 'var(--ww-surface)', color: 'var(--ww-ink)', outline: 'none',
               transition: 'border-color 0.2s, box-shadow 0.2s',
             }}
             onFocus={(e) => { e.target.style.borderColor = WW_PRIMARY; e.target.style.boxShadow = `0 0 0 3px ${WW_PRIMARY_LIGHT}`; }}
@@ -359,7 +366,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
               style={{
                 width: '100%', padding: '12px 48px 12px 16px', borderRadius: 12, fontSize: '0.9rem',
                 border: `1.5px solid ${errors.password ? '#FCA5A5' : '#D1D5DB'}`,
-                background: errors.password ? '#FFF5F5' : '#fff', color: '#111827', outline: 'none',
+                background: errors.password ? 'var(--ww-danger-soft)' : 'var(--ww-surface)', color: 'var(--ww-ink)', outline: 'none',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
               }}
               onFocus={(e) => { e.target.style.borderColor = WW_PRIMARY; e.target.style.boxShadow = `0 0 0 3px ${WW_PRIMARY_LIGHT}`; }}
@@ -381,7 +388,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
         )}
 
         <button type="submit" disabled={isLoading}
-          style={{ width: '100%', padding: '13px', background: WW_PRIMARY, color: '#fff', border: 'none', borderRadius: 12, fontSize: '0.95rem', fontWeight: 700, cursor: isLoading ? 'not-allowed' : 'pointer', opacity: isLoading ? 0.75 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'all 0.2s', fontFamily: 'inherit' }}
+          style={{ width: '100%', padding: '13px', background: 'var(--ww-ink)', color: 'var(--ww-ground)', border: 'none', borderRadius: 12, fontSize: '0.95rem', fontWeight: 700, cursor: isLoading ? 'not-allowed' : 'pointer', opacity: isLoading ? 0.75 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'all 0.2s', fontFamily: 'inherit' }}
           onMouseEnter={(e) => { if (!isLoading) e.target.style.background = '#4B4FCC'; }}
           onMouseLeave={(e) => { e.target.style.background = WW_PRIMARY; }}
         >
@@ -433,7 +440,7 @@ export function ForgotEmailPage({ setCurrentPage, authData, setAuthData }) {
     <AuthLayout>
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-slate-500 hover:text-slate-700 transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage('login')}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
@@ -441,21 +448,21 @@ export function ForgotEmailPage({ setCurrentPage, authData, setAuthData }) {
       </button>
 
       <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
-        <Mail className="w-7 h-7 text-blue-600" />
+        <Mail className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
-      <h2 className="text-2xl font-bold text-slate-800 text-center mb-2">Forgot your password?</h2>
-      <p className="text-center text-slate-500 text-sm mb-8">
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] text-center mb-2">Forgot your password?</h2>
+      <p className="text-center text-[var(--ww-ink-muted)] text-sm mb-8">
         No worries! Enter your email address and we'll send you a reset code.
       </p>
 
-      <label className="text-sm font-medium text-slate-700 mb-1.5 block">Email address</label>
+      <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Email address</label>
       <input
         type="email"
         placeholder="Enter your registered email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
       />
 
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
@@ -464,7 +471,7 @@ export function ForgotEmailPage({ setCurrentPage, authData, setAuthData }) {
         type="button"
         disabled={isLoading}
         onClick={handleSend}
-        className="w-full mt-6 py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+        className="w-full mt-6 py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <>
@@ -554,7 +561,7 @@ function OtpPageBase({
 
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-slate-500 hover:text-slate-700 transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage(backTarget)}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
@@ -562,13 +569,13 @@ function OtpPageBase({
       </button>
 
       <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
-        <Mail className="w-7 h-7 text-blue-600" />
+        <Mail className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
-      <h2 className="text-2xl font-bold text-slate-800 text-center mb-2">{title}</h2>
-      <p className="text-center text-slate-500 text-sm mb-2">{subtitle}</p>
-      <p className="text-center text-sm text-slate-500 mb-6">
-        <span className="font-semibold text-slate-800">{email}</span>
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] text-center mb-2">{title}</h2>
+      <p className="text-center text-[var(--ww-ink-muted)] text-sm mb-2">{subtitle}</p>
+      <p className="text-center text-sm text-[var(--ww-ink-muted)] mb-6">
+        <span className="font-semibold text-[var(--ww-ink)]">{email}</span>
       </p>
 
       <OtpInput value={otp} setValue={setOtp} disabled={isLoading} />
@@ -576,15 +583,15 @@ function OtpPageBase({
       <div className="text-center text-sm mb-6">
         {!canResend && (
           <p className="text-slate-400">
-            Resend code in <span className="text-slate-600 font-medium">{countdown}s</span>
+            Resend code in <span className="text-[var(--ww-ink-muted)] font-medium">{countdown}s</span>
           </p>
         )}
         {canResend && resendCount < 3 && (
-          <p className="text-slate-500">
+          <p className="text-[var(--ww-ink-muted)]">
             Didn't receive it?{' '}
             <button
               type="button"
-              className="text-blue-600 font-semibold hover:text-blue-700 transition-all duration-200"
+              className="text-[var(--ww-ink)] font-semibold hover:text-blue-700 transition-all duration-200"
               onClick={resend}
             >
               Resend Code
@@ -606,7 +613,7 @@ function OtpPageBase({
         type="button"
         disabled={isLoading || otp.join('').length < 6}
         onClick={submit}
-        className="w-full py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+        className="w-full py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <>
@@ -702,7 +709,7 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
     <AuthLayout>
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-slate-500 hover:text-slate-700 transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage('forgot-otp')}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
@@ -710,26 +717,26 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
       </button>
 
       <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
-        <ShieldCheck className="w-7 h-7 text-blue-600" />
+        <ShieldCheck className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
-      <h2 className="text-2xl font-bold text-slate-800 text-center mb-2">Create new password</h2>
-      <p className="text-center text-slate-500 text-sm mb-8">
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] text-center mb-2">Create new password</h2>
+      <p className="text-center text-[var(--ww-ink-muted)] text-sm mb-8">
         Your new password must be different from your previous password
       </p>
 
-      <label className="text-sm font-medium text-slate-700 mb-1.5 block">New Password</label>
+      <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">New Password</label>
       <div className="relative">
         <input
           type={showPass ? 'text' : 'password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter new password"
-          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
         />
         <button
           type="button"
-          className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-all duration-200"
+          className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
           onClick={() => setShowPass((p) => !p)}
         >
           {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -742,18 +749,18 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
         <Rule active={rules.capital} text="At least one capital letter" />
       </div>
 
-      <label className="text-sm font-medium text-slate-700 mb-1.5 block">Confirm Password</label>
+      <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Confirm Password</label>
       <div className="relative">
         <input
           type={showConfirm ? 'text' : 'password'}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm new password"
-          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
         />
         <button
           type="button"
-          className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-all duration-200"
+          className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
           onClick={() => setShowConfirm((p) => !p)}
         >
           {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -767,7 +774,7 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
         type="button"
         disabled={isLoading || !rules.length || !rules.number || !rules.capital || password !== confirm}
         onClick={reset}
-        className="w-full mt-6 py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+        className="w-full mt-6 py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <>
@@ -791,14 +798,14 @@ export function ForgotSuccessPage({ setCurrentPage }) {
       <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
         <CheckCircle className="w-10 h-10 text-green-600" />
       </div>
-      <h2 className="text-2xl font-bold text-slate-800 text-center mb-3">Password Reset Successfully!</h2>
-      <p className="text-center text-slate-500 text-sm mb-8">
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] text-center mb-3">Password Reset Successfully!</h2>
+      <p className="text-center text-[var(--ww-ink-muted)] text-sm mb-8">
         Your password has been updated. You can now sign in with your new password.
       </p>
       <button
         type="button"
         onClick={() => setCurrentPage('login')}
-        className="w-full py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
+        className="w-full py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
       >
         Go to Login
         <LogIn className="w-4 h-4" />
@@ -810,7 +817,7 @@ export function ForgotSuccessPage({ setCurrentPage }) {
 function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', placeholder, error, right }) {
   return (
     <div>
-      {label ? <label className="text-sm font-medium text-slate-700 mb-1.5 block">{label}</label> : null}
+      {label ? <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">{label}</label> : null}
       <div className="relative">
         <Icon className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
         <input
@@ -818,7 +825,7 @@ function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', pla
           value={value}
           onChange={(e) => onValue(e.target.value)}
           placeholder={placeholder}
-          className={`w-full pl-10 ${right ? 'pr-12' : 'pr-4'} py-3 rounded-xl border bg-white text-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+          className={`w-full pl-10 ${right ? 'pr-12' : 'pr-4'} py-3 rounded-xl border bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
             error ? 'border-red-400 bg-red-50' : 'border-slate-200'
           }`}
         />
@@ -928,8 +935,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
   return (
     <AuthLayout>
       <StepIndicator currentStep={1} />
-      <h2 className="text-2xl font-bold text-slate-800 mb-1">Create your account</h2>
-      <p className="text-sm text-slate-500 mb-6">Start your grammar learning journey</p>
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] mb-1">Create your account</h2>
+      <p className="text-sm text-[var(--ww-ink-muted)] mb-6">Start your grammar learning journey</p>
 
       <div className="flex flex-col gap-4">
         <SignupTextInput
@@ -951,7 +958,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         />
 
         <div>
-          <label className="text-sm font-medium text-slate-700 mb-1.5 block">
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">
             Phone Number <span className="text-slate-400 text-xs">(optional)</span>
           </label>
           <SignupTextInput
@@ -975,7 +982,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           right={
             <button
               type="button"
-              className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-all duration-200"
+              className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
               onClick={() => setShowPass((p) => !p)}
             >
               {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1009,7 +1016,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           right={
             <button
               type="button"
-              className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition-all duration-200"
+              className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
               onClick={() => setShowConfirm((p) => !p)}
             >
               {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1018,13 +1025,13 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         />
 
         <div>
-          <label className="text-sm font-medium text-slate-700 mb-1.5 block">Role / Occupation</label>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Role / Occupation</label>
           <div className="relative">
             <select
               value={formData.role}
               onChange={(e) => onChange('role', e.target.value)}
               className={`w-full px-4 py-3 rounded-xl border bg-white text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 ${
-                formData.role ? 'text-slate-800 border-slate-200' : 'text-slate-400 border-slate-200'
+                formData.role ? 'text-[var(--ww-ink)] border-slate-200' : 'text-slate-400 border-slate-200'
               } ${errors.role ? 'border-red-400 bg-red-50' : ''}`}
             >
               <option value="" disabled>
@@ -1044,7 +1051,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         {errors.submit && <p className="text-red-500 text-xs">{errors.submit}</p>}
 
         
-            <div className="space-y-2.5 pt-2 pb-1 text-xs text-slate-600">
+            <div className="space-y-2.5 pt-2 pb-1 text-xs text-[var(--ww-ink-muted)]">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1070,7 +1077,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           type="button"
           disabled={isLoading}
           onClick={submit}
-          className="w-full py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="w-full py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -1085,11 +1092,11 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           )}
         </button>
 
-        <p className="text-center text-sm text-slate-500">
+        <p className="text-center text-sm text-[var(--ww-ink-muted)]">
           Already have an account?{' '}
           <button
             type="button"
-            className="text-blue-600 font-semibold hover:text-blue-700 transition-all duration-200"
+            className="text-[var(--ww-ink)] font-semibold hover:text-blue-700 transition-all duration-200"
             onClick={() => setCurrentPage('login')}
           >
             Sign in here
@@ -1259,7 +1266,7 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#111827', margin: 0 }}>Writing Assessment</h2>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--ww-ink)', margin: 0 }}>Writing Assessment</h2>
           <p style={{ fontSize: '0.82rem', color: '#6B7280', margin: '2px 0 0' }}>Help us personalise your learning path</p>
         </div>
         <button type="button"
@@ -1287,7 +1294,7 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
         </div>
 
         <p style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: WW_PRIMARY, textTransform: 'uppercase', marginBottom: 8 }}>{categoryLabel(current.category)}</p>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#111827', lineHeight: 1.5, marginBottom: 20 }}>{current.question}</h3>
+        <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--ww-ink)', lineHeight: 1.5, marginBottom: 20 }}>{current.question}</h3>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {current.options.map((option, index) => {
@@ -1374,7 +1381,7 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
         <Sparkles className="w-7 h-7" style={{ color: WW_PRIMARY }} />
       </div>
 
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#111827', textAlign: 'center', marginBottom: 6 }}>Your Learning Profile is Ready!</h2>
+      <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--ww-ink)', textAlign: 'center', marginBottom: 6 }}>Your Learning Profile is Ready!</h2>
       <p style={{ textAlign: 'center', fontSize: '0.875rem', color: '#6B7280', marginBottom: 24 }}>
         We've personalised your learning path based on your answers
       </p>
@@ -1391,8 +1398,8 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
             ))}
           </div>
 
-          <p className="text-center mb-4 text-base text-slate-500">
-            You scored <span className="text-2xl font-bold text-blue-600">{score}</span> out of 10
+          <p className="text-center mb-4 text-base text-[var(--ww-ink-muted)]">
+            You scored <span className="text-2xl font-bold text-[var(--ww-ink)]">{score}</span> out of 10
           </p>
 
           <div className="h-px bg-slate-200" />
@@ -1426,12 +1433,12 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
           </div>
 
           <div className="bg-blue-50 rounded-xl p-4 mt-4 flex items-start gap-3">
-            <Lightbulb className="w-4.5 h-4.5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-600 leading-relaxed">{levelMessages[authData.level || 1]}</p>
+            <Lightbulb className="w-4.5 h-4.5 text-[var(--ww-ink)] flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-[var(--ww-ink)] leading-relaxed">{levelMessages[authData.level || 1]}</p>
           </div>
 
           <div className="mt-6 mb-6">
-            <p className="text-sm font-semibold text-slate-800 mb-3">What happens next:</p>
+            <p className="text-sm font-semibold text-[var(--ww-ink)] mb-3">What happens next:</p>
             <div className="flex flex-col gap-2">
               {[
                 `We'll start you at Level ${authData.levelLabel}`,
@@ -1442,7 +1449,7 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
                   <div className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                     {idx + 1}
                   </div>
-                  <p className="text-sm text-slate-500">{text}</p>
+                  <p className="text-sm text-[var(--ww-ink-muted)]">{text}</p>
                 </div>
               ))}
             </div>
@@ -1451,7 +1458,7 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
           <button
             type="button"
             onClick={complete}
-            className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl flex items-center justify-center gap-2 transition-all duration-200"
+            className="w-full py-4 db-btn-primary font-bold text-base rounded-xl flex items-center justify-center gap-2 transition-all duration-200"
           >
             <Rocket className="w-5 h-5" />
             Start Learning Now
