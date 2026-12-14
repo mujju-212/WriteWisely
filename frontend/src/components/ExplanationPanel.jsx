@@ -74,7 +74,7 @@ export default ExplanationPanel;
 // ─── CSS Styles ───────────────────────────────────────────
 const STYLES = `
 .explanation-panel {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--ww-surface);
   border-radius: 12px;
   padding: 20px;
   margin: 15px 0;

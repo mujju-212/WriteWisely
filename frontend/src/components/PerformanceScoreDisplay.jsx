@@ -118,7 +118,7 @@ const STYLES = `
   gap: 20px;
   margin-bottom: 30px;
   padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--ww-surface);
   border-radius: 12px;
   color: white;
 }
