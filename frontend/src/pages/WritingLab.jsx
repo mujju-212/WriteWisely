@@ -314,10 +314,10 @@ export default function WritingLab() {
                   </span>
                   <span className="wl-card-cta">
                     {task.last_score != null
-                      ? `${task.last_score}/10 · Review →`
+                      ? `${task.last_score}/10 · Review`
                       : task.times_done > 0
                       ? 'Inspect brief →'
-                      : 'Launch brief →'}
+                      : 'Launch brief'}
                   </span>
                 </div>
               </div>
