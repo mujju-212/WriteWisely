@@ -52,7 +52,7 @@ function SectionCard({ title, subtitle, iconClass, children, style = {} }) {
       {title && (
         <div style={{ marginBottom: '1.25rem' }}>
           <h2 className="db-section-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            {iconClass && <i className={iconClass} style={{ color: 'var(--primary)', fontSize: '0.9rem' }} />}
+            {iconClass && <i className={iconClass} style={{ color: 'var(--ww-ink)', fontSize: '0.9rem' }} />}
             {title}
           </h2>
           {subtitle && (
@@ -78,7 +78,7 @@ function EmptyState({ iconClass = 'fa-solid fa-chart-column', message, sub }) {
   return (
     <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)' }}>
       <div style={{ marginBottom: 8 }}>
-        <i className={iconClass} style={{ fontSize: '1.7rem', color: 'var(--primary)' }} />
+        <i className={iconClass} style={{ fontSize: '1.7rem', color: 'var(--ww-ink)' }} />
       </div>
       <div style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.9rem' }}>{message}</div>
       {sub && <div style={{ fontSize: '0.77rem', marginTop: 4 }}>{sub}</div>}
@@ -149,10 +149,10 @@ function ActivityHeatmap({ heatmapData = {} }) {
 
   function cellColor(mins) {
     if (mins === 0) return 'var(--ww-surface-subtle)';
-    if (mins <= 20) return '#C7D2FE';
-    if (mins <= 50) return '#818CF8';
-    if (mins <= 90) return '#5B5FDE';
-    return '#3730A3';
+    if (mins <= 20) return '#D4D4D8';
+    if (mins <= 50) return '#A1A1AA';
+    if (mins <= 90) return '#71717A';
+    return '#18181B';
   }
 
   const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -181,7 +181,7 @@ function ActivityHeatmap({ heatmapData = {} }) {
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10, fontSize: '0.7rem', color: 'var(--text-muted)', alignItems: 'center' }}>
         <span>Less</span>
-        {['#EEF2FF', '#C7D2FE', '#818CF8', '#5B5FDE', '#3730A3'].map(c => (
+        {['#F4F4F5', '#D4D4D8', '#A1A1AA', '#71717A', '#18181B'].map(c => (
           <div key={c} style={{ width: 12, height: 12, borderRadius: 2, background: c }} />
         ))}
         <span>More</span>
@@ -283,12 +283,12 @@ function Certificate({ cards }) {
       <div ref={ref} style={{
         borderRadius: 18,
         overflow: 'hidden',
-        background: '#FFFFFF',
+        background: 'var(--ww-surface-subtle)',
         border: '1px solid #DCE3F1',
         boxShadow: '0 20px 45px rgba(37,99,235,0.14)',
       }}>
         <div style={{
-          background: 'linear-gradient(120deg, #1D4ED8 0%, #4338CA 100%)',
+          background: 'var(--ww-surface)', border: '1px solid var(--ww-border)',
           color: '#fff',
           padding: '1rem 1.25rem',
           display: 'flex',
@@ -307,10 +307,10 @@ function Certificate({ cards }) {
         </div>
 
         <div style={{ padding: '1.35rem 1.25rem 1.15rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.15rem', color: '#0F172A', fontWeight: 700, marginBottom: 4 }}>
+          <div style={{ fontSize: '1.15rem', color: 'var(--ww-ink)', fontWeight: 700, marginBottom: 4 }}>
             Certificate of Progress
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#64748B', marginBottom: 14 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--ww-ink-muted)', marginBottom: 14 }}>
             Awarded for consistent growth in writing quality and practice discipline.
           </div>
 
@@ -322,14 +322,14 @@ function Certificate({ cards }) {
             ['Credits', fmt(cards.credits)],
             ['Badges', `${cards.badgesEarned || 0} earned`],
           ].map(([k, v]) => (
-            <div key={k} style={{ background: 'var(--ww-surface-subtle)', borderRadius: 10, padding: '8px 10px', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.56rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{k}</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>{v}</div>
+            <div key={k} style={{ background: 'var(--ww-surface-subtle)', borderRadius: 10, padding: '8px 10px', border: '1px solid var(--ww-border)' }}>
+              <div style={{ fontSize: '0.56rem', color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{k}</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--ww-ink)' }}>{v}</div>
             </div>
           ))}
 
-            <div style={{ background: '#EFF6FF', borderRadius: 10, padding: '8px 10px', border: '1px solid #BFDBFE' }}>
-              <div style={{ fontSize: '0.56rem', color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Issued On</div>
+            <div style={{ background: 'var(--ww-surface-subtle)', borderRadius: 10, padding: '8px 10px', border: '1px solid #BFDBFE' }}>
+              <div style={{ fontSize: '0.56rem', color: 'var(--ww-ink)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Issued On</div>
               <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#1E3A8A' }}>
                 {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
               </div>
@@ -337,10 +337,10 @@ function Certificate({ cards }) {
           </div>
 
           <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ flex: 1, borderTop: '1px solid #CBD5E1', paddingTop: 6, fontSize: '0.67rem', color: '#64748B', textAlign: 'left' }}>
+            <div style={{ flex: 1, borderTop: '1px solid #CBD5E1', paddingTop: 6, fontSize: '0.67rem', color: 'var(--ww-ink-muted)', textAlign: 'left' }}>
               Platform Signature
             </div>
-            <div style={{ flex: 1, borderTop: '1px solid #CBD5E1', paddingTop: 6, fontSize: '0.67rem', color: '#64748B', textAlign: 'right' }}>
+            <div style={{ flex: 1, borderTop: '1px solid #CBD5E1', paddingTop: 6, fontSize: '0.67rem', color: 'var(--ww-ink-muted)', textAlign: 'right' }}>
               Verified Learner Record
             </div>
           </div>
@@ -439,64 +439,64 @@ export default function Analytics() {
                 label: 'Average Accuracy',
                 value: `${cards.accuracy || 0}%`,
                 sub: cards.period_label || 'Selected period',
-                iconBg: isDark ? 'rgba(59,130,246,0.22)' : '#DBEAFE',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-square-pen',
                 label: 'Practice Average',
                 value: `${cards.avg_practice_score || 0}/10`,
                 sub: `${cards.practice_done || 0} practice tasks`,
-                iconBg: isDark ? 'rgba(16,185,129,0.22)' : '#DCFCE7',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-list-check',
                 label: 'Practice Done',
                 value: `${cards.practice_done || 0}`,
                 sub: cards.period_label || 'Selected period',
-                iconBg: isDark ? 'rgba(139,92,246,0.24)' : '#EDE9FE',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-file-lines',
                 label: 'Words Written',
                 value: fmt(cards.total_words),
                 sub: cards.period_label || 'Selected period',
-                iconBg: isDark ? 'rgba(245,158,11,0.22)' : '#FEF3C7',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-triangle-exclamation',
                 label: 'Errors Logged',
                 value: `${cards.total_errors || 0}`,
                 sub: 'Detected issues',
-                iconBg: isDark ? 'rgba(239,68,68,0.22)' : '#FEE2E2',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-circle-check',
                 label: 'Errors Resolved',
                 value: `${cards.errors_resolved || 0}`,
                 sub: 'Improved corrections',
-                iconBg: isDark ? 'rgba(16,185,129,0.22)' : '#DCFCE7',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-regular fa-clock',
                 label: 'Time Logged',
                 value: `${cards.time_minutes || 0}m`,
                 sub: cards.period_label || 'Selected period',
-                iconBg: isDark ? 'rgba(148,163,184,0.24)' : '#E2E8F0',
+                iconBg: 'var(--ww-surface-subtle)',
               },
               {
                 iconClass: 'fa-solid fa-coins',
                 label: 'Credits Earned',
                 value: fmt(cards.credits),
                 sub: cards.period_label || 'Selected period',
-                iconBg: isDark ? 'rgba(250,204,21,0.24)' : '#FDE68A',
+                iconBg: 'var(--ww-surface-subtle)',
               },
             ].map((c, i) => (
               <div key={i} className="ww-card" style={{ padding: '1.1rem 1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 10, background: c.iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', color: 'var(--text-dark)' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.88rem', color: 'var(--ww-ink-muted)' }}>
                     <i className={c.iconClass} />
                   </div>
-                  <span className="ww-pill-green" style={{ fontSize: '0.65rem' }}>{period.toUpperCase()}</span>
+                  
                 </div>
                 <p style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-dark)', margin: 0 }}>{c.value}</p>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '1px 0 8px' }}>{c.label}</p>
@@ -519,10 +519,10 @@ export default function Analytics() {
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--text-muted)', fontFamily: 'var(--font)' }} unit="%" />
                   <Tooltip content={<ChartTooltip unit="%" />} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '0.78rem', fontFamily: 'var(--font)' }} />
-                  <ReferenceLine y={80} stroke="#C7D2FE" strokeDasharray="6 3"
-                    label={{ value: '80% Target', position: 'insideTopLeft', fontSize: 10, fill: 'var(--primary)' }} />
-                  <Line type="monotone" dataKey="accuracy" stroke="var(--primary)" strokeWidth={2.5}
-                    dot={{ r: 4, fill: 'var(--primary)', strokeWidth: 0 }} name="Accuracy %" activeDot={{ r: 6 }} />
+                  <ReferenceLine y={80} stroke="var(--ww-border-strong)" strokeDasharray="6 3"
+                    label={{ value: '80% Target', position: 'insideTopLeft', fontSize: 10, fill: 'var(--ww-ink)' }} />
+                  <Line type="monotone" dataKey="accuracy" stroke="var(--ww-ink)" strokeWidth={2.5}
+                    dot={{ r: 4, fill: 'var(--ww-ink)', strokeWidth: 0 }} name="Accuracy %" activeDot={{ r: 6 }} />
                   <Line type="monotone" dataKey="practice_avg" stroke="#10B981" strokeWidth={2.5}
                     dot={{ r: 4, fill: '#10B981', strokeWidth: 0 }} name="Practice Avg %" activeDot={{ r: 6 }} />
                 </LineChart>
@@ -594,7 +594,7 @@ export default function Analytics() {
             <div style={{ marginBottom: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700, marginBottom: 6 }}>
                 <span style={{ color: 'var(--text-dark)' }}>Overall Completion</span>
-                <span style={{ color: 'var(--primary)' }}>{learn.stats?.completion_rate || 0}%</span>
+                <span style={{ color: 'var(--ww-ink)' }}>{learn.stats?.completion_rate || 0}%</span>
               </div>
               <ProgressBar value={learn.completed_levels || 0} max={30} height={10} />
             </div>
@@ -627,8 +627,8 @@ export default function Analytics() {
                 ['Assignments',    learn.stats?.assignments_done  || 0,  'fa-solid fa-file-pen'],
               ].map(([label, val, iconClass]) => (
                 <div key={label} style={{ background: 'var(--primary-light)', borderRadius: 12, padding: '12px 14px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '1rem', color: 'var(--primary)' }}><i className={iconClass} /></div>
-                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)' }}>{val}</div>
+                  <div style={{ fontSize: '1rem', color: 'var(--ww-ink)' }}><i className={iconClass} /></div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--ww-ink)' }}>{val}</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{label}</div>
                 </div>
               ))}
@@ -696,7 +696,7 @@ export default function Analytics() {
             {/* Stats row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '0.75rem', marginTop: '1.25rem' }}>
               {[
-                ['Total Done',  pract.stats?.total_done  || 0, '#DBEAFE', 'var(--primary)'],
+                ['Total Done',  pract.stats?.total_done  || 0, 'var(--ww-surface-subtle)', 'var(--primary)'],
                 ['Best Score',  `${pract.stats?.best_score  || 0}/10`, '#DCFCE7', '#16A34A'],
                 ['Avg Score',   `${pract.stats?.avg_score   || 0}/10`, '#FEF9C3', '#CA8A04'],
                 ['Worst Score', `${pract.stats?.worst_score || 0}/10`, '#FEE2E2', '#EF4444'],
@@ -732,7 +732,7 @@ export default function Analytics() {
             {/* Distribution */}
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1.25rem' }}>
               {[
-                ['Learning', `${timeAct.distribution?.learning || 0}%`, '#DBEAFE'],
+                ['Learning', `${timeAct.distribution?.learning || 0}%`, 'var(--ww-surface-subtle)'],
                 ['Practice', `${timeAct.distribution?.practice || 0}%`, '#DCFCE7'],
                 ['Total',    `${timeAct.distribution?.total_minutes || 0} min`, '#F1F5F9'],
               ].map(([label, val, bg]) => (
