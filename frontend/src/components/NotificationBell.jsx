@@ -92,16 +92,16 @@ function NotificationBell({ isOpen, onToggle, onNavigate }) {
   const [showAll, setShowAll] = useState(false);
 
   const palette = {
-    panelBg: isDark ? '#0F172A' : '#FFFFFF',
-    panelBorder: isDark ? '#334155' : '#E5E7EB',
+    panelBg: isDark ? '#141417' : '#FFFFFF',
+    panelBorder: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
     panelShadow: isDark ? '0 18px 44px rgba(2, 6, 23, 0.55)' : '0 18px 44px rgba(15, 23, 42, 0.16)',
-    headerBg: isDark ? '#0F172A' : '#FFFFFF',
-    textStrong: isDark ? '#E2E8F0' : '#111827',
+    headerBg: isDark ? '#141417' : '#FFFFFF',
+    textStrong: isDark ? '#FAFAFA' : '#141417',
     textMuted: isDark ? '#94A3B8' : '#6B7280',
-    action: isDark ? '#93C5FD' : '#2563EB',
-    actionHover: isDark ? '#BFDBFE' : '#1D4ED8',
-    divider: isDark ? '#334155' : '#E5E7EB',
-    emptyIcon: isDark ? '#60A5FA' : '#93C5FD',
+    action: isDark ? '#FAFAFA' : '#18181B',
+    actionHover: isDark ? '#D4D4D8' : '#27272A',
+    divider: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+    emptyIcon: isDark ? '#60A5FA' : '#FAFAFA',
     badgeBg: '#EF4444',
     badgeText: '#FFFFFF',
   };

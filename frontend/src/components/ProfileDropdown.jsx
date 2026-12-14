@@ -1,13 +1,6 @@
 import React from 'react';
 
-const AVATAR_COLORS = [
-  '#3B82F6',
-  '#8B5CF6',
-  '#10B981',
-  '#F59E0B',
-  '#EC4899',
-  '#14B8A6',
-];
+const AVATAR_COLORS = ['#27272A'];
 
 function getInitials(name = '') {
   const clean = name.trim();
@@ -38,16 +31,16 @@ function ProfileDropdown({
   const isDark = theme === 'dark';
 
   const palette = {
-    panelBg: isDark ? '#0F172A' : '#FFFFFF',
-    panelBorder: isDark ? '#334155' : '#E5E7EB',
+    panelBg: isDark ? '#141417' : '#FFFFFF',
+    panelBorder: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
     panelShadow: isDark ? '0 18px 44px rgba(2, 6, 23, 0.55)' : '0 18px 44px rgba(15, 23, 42, 0.16)',
-    textStrong: isDark ? '#E2E8F0' : '#111827',
+    textStrong: isDark ? '#FAFAFA' : '#141417',
     textMuted: isDark ? '#94A3B8' : '#6B7280',
-    hoverBg: isDark ? '#1E293B' : '#F3F4F6',
-    statBg: isDark ? '#111827' : '#F8FAFC',
-    accent: isDark ? '#A5B4FC' : '#4F46E5',
+    hoverBg: isDark ? '#1C1C20' : '#F3F4F6',
+    statBg: isDark ? '#141417' : '#F8FAFC',
+    accent: isDark ? '#FAFAFA' : '#18181B',
     switchOn: '#3B82F6',
-    switchOff: isDark ? '#334155' : '#D1D5DB',
+    switchOff: isDark ? 'rgba(255,255,255,0.1)' : '#D1D5DB',
     danger: '#EF4444',
   };
 
@@ -220,7 +213,7 @@ function ProfileDropdown({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.7rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: palette.textStrong, fontSize: '0.87rem', fontWeight: 600 }}>
                 <span style={{ width: 18, textAlign: 'center' }}>
-                  <i className={theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun'} style={{ color: theme === 'dark' ? '#A5B4FC' : '#F59E0B' }} />
+                  <i className={theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun'} style={{ color: theme === 'dark' ? '#FAFAFA' : '#F59E0B' }} />
                 </span>
                 <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
               </div>
