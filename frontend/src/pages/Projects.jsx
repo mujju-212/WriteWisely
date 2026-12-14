@@ -10,9 +10,9 @@ import { buildHighlightSegments, errorUnderlineStyle } from '../utils/errorHighl
 const DOC_TYPES = [
   { value: 'journal',  label: 'Journal',  iconClass: 'fa-solid fa-book-open', color: '#06B6D4', bg: '#ECFEFF' },
   { value: 'research', label: 'Research', iconClass: 'fa-solid fa-flask', color: '#8B5CF6', bg: '#F5F3FF' },
-  { value: 'letter',   label: 'Letter',   iconClass: 'fa-solid fa-file-lines', color: '#3B82F6', bg: '#EFF6FF' },
-  { value: 'email',    label: 'Email',    iconClass: 'fa-solid fa-envelope', color: '#1D4ED8', bg: '#EFF6FF' },
-  { value: 'other',    label: 'Other',    iconClass: 'fa-solid fa-file-pen', color: '#64748B', bg: '#F8FAFC' },
+  { value: 'letter',   label: 'Letter',   iconClass: 'fa-solid fa-file-lines', color: '#3B82F6', bg: 'var(--ww-surface-subtle)' },
+  { value: 'email',    label: 'Email',    iconClass: 'fa-solid fa-envelope', color: 'var(--ww-accent-hover)', bg: 'var(--ww-surface-subtle)' },
+  { value: 'other',    label: 'Other',    iconClass: 'fa-solid fa-file-pen', color: 'var(--ww-ink-muted)', bg: '#F8FAFC' },
 ];
 
 const TYPE_MAP = Object.fromEntries(DOC_TYPES.map(t => [t.value, t]));
@@ -326,46 +326,40 @@ function ProjectList({
         .pj-card{background:#fff;border-radius:16px;border:1px solid #E2E8F0;transition:box-shadow 0.2s,transform 0.2s;cursor:pointer;position:relative;overflow:hidden;}
         .pj-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.10);transform:translateY(-2px);}
         .pj-filter-btn{border:1.5px solid #E2E8F0;background:#fff;border-radius:999px;padding:6px 16px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;color:#64748B;font-family:inherit;}
-        .pj-filter-btn.active{background:#2563EB;border-color:#2563EB;color:#fff;}
+        .pj-filter-btn.active{background:var(--ww-ink);border-color:var(--ww-ink);color:#fff;}
         .pj-filter-btn:hover:not(.active){border-color:#94A3B8;color:#1E293B;}
         .pj-modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
         .pj-modal{background:#fff;border-radius:20px;padding:2rem;min-width:440px;max-width:480px;animation:modalIn 0.25s ease;}
         .pj-input{width:100%;box-sizing:border-box;padding:10px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:0.9rem;outline:none;font-family:inherit;color:#1E293B;transition:border-color 0.15s;}
-        .pj-input:focus{border-color:#2563EB;}
-        .pj-btn-primary{background:#2563EB;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.875rem;transition:background 0.15s;display:flex;align-items:center;gap:6px;}
-        .pj-btn-primary:hover:not(:disabled){background:#1D4ED8;}
+        .pj-input:focus{border-color:var(--ww-ink);}
+        .pj-btn-primary{background:var(--ww-ink);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.875rem;transition:background 0.15s;display:flex;align-items:center;gap:6px;}
+        .pj-btn-primary:hover:not(:disabled){background:var(--ww-accent-hover);}
         .pj-btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
         .pj-btn-secondary{background:#F1F5F9;color:#1E293B;border:1px solid #E2E8F0;border-radius:10px;padding:10px 20px;font-weight:600;cursor:pointer;font-family:inherit;font-size:0.875rem;transition:all 0.15s;}
         .pj-btn-secondary:hover{background:#E2E8F0;}
         .pj-type-option{border:2px solid #E2E8F0;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:0.85rem;font-weight:600;transition:all 0.15s;background:#fff;}
-        .pj-type-option.selected{border-color:#2563EB;background:#EFF6FF;color:#2563EB;}
+        .pj-type-option.selected{border-color:var(--ww-ink);background:var(--ww-surface-subtle);color:var(--ww-ink);}
       `}</style>
 
       {/* Header */}
-      <div className="pj-header-card" style={{ background: 'linear-gradient(135deg,#F8FAFC,#EFF6FF)', borderRadius: 18, padding: '1.5rem 2rem', border: '1px solid #DBEAFE' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, color: '#1E293B', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <i className="fa-solid fa-folder-tree" style={{ color: '#2563EB' }}></i>
-              Project Workspace
-            </h1>
-            <p style={{ margin: '4px 0 0', color: '#64748B', fontSize: '0.9rem' }}>Create, edit, and manage your writing projects</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--ww-border)' }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--ww-ink)' }}>
+            Projects
+          </h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--ww-ink-muted)', fontSize: '0.86rem' }}>
+            Create, edit, and organize your long-form writing drafts.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.9rem', padding: '7px 14px', borderRadius: 8, background: 'var(--ww-surface)', border: '1px solid var(--ww-border)', fontSize: '0.78rem', color: 'var(--ww-ink-muted)' }}>
+            <span>Projects <strong style={{ color: 'var(--ww-ink)', fontWeight: 600 }}>{projects.length}</strong></span>
+            <span style={{ opacity: 0.35 }}>|</span>
+            <span>Words <strong style={{ color: 'var(--ww-ink)', fontWeight: 600 }}>{projects.reduce((s, p) => s + (p.word_count || 0), 0).toLocaleString()}</strong></span>
           </div>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div className="pj-stat-card" style={{ background: '#fff', borderRadius: 12, padding: '0.75rem 1.25rem', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase' }}>Total Projects</p>
-              <p style={{ margin: 0, fontWeight: 800, color: '#1E293B', fontSize: '1.1rem' }}>{projects.length}</p>
-            </div>
-            <div className="pj-stat-card" style={{ background: '#fff', borderRadius: 12, padding: '0.75rem 1.25rem', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase' }}>Total Words</p>
-              <p style={{ margin: 0, fontWeight: 800, color: '#1E293B', fontSize: '1.1rem' }}>
-                {projects.reduce((s, p) => s + (p.word_count || 0), 0).toLocaleString()}
-              </p>
-            </div>
-            <button className="pj-btn-primary" onClick={onNewModal} style={{ padding: '12px 24px', fontSize: '0.9rem' }}>
-              + New Project
-            </button>
-          </div>
+          <button className="pj-btn-primary" onClick={onNewModal} style={{ padding: '7px 14px', fontSize: '0.8rem' }}>
+            + New project
+          </button>
         </div>
       </div>
 
@@ -383,15 +377,15 @@ function ProjectList({
 
       {/* Cards grid */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1rem' }}>
           {[1,2,3].map(i => (
             <div key={i} style={{ height: 180, borderRadius: 16, background: 'linear-gradient(90deg,#F1F5F9 25%,#E2E8F0 50%,#F1F5F9 75%)', animation: 'shimmer 1.4s infinite' }} />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '4rem 2rem', background: '#fff', borderRadius: 16, border: '2px dashed #E2E8F0' }}>
-          <p style={{ fontSize: '2.3rem', marginBottom: '0.75rem', color: '#64748B' }}><i className="fa-regular fa-folder-open"></i></p>
-          <p style={{ fontWeight: 700, color: '#1E293B', fontSize: '1.1rem', marginBottom: '0.5rem' }}>
+        <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--ww-surface)', borderRadius: 16, border: '2px dashed #E2E8F0' }}>
+          <p style={{ fontSize: '2.3rem', marginBottom: '0.75rem', color: 'var(--ww-ink-muted)' }}><i className="fa-regular fa-folder-open"></i></p>
+          <p style={{ fontWeight: 700, color: 'var(--ww-ink)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>
             {filter === 'all' ? 'No projects yet' : `No ${filter} projects`}
           </p>
           <p style={{ color: '#94A3B8', marginBottom: '1.5rem' }}>Create your first project to get started</p>
@@ -400,23 +394,23 @@ function ProjectList({
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1rem' }}>
           {filtered.map(proj => {
             const t = TYPE_MAP[proj.doc_type] || TYPE_MAP.other;
             const isConfirm = confirmDelete === proj.id;
             return (
-              <div key={proj.id} className="pj-card" style={{ borderLeft: `4px solid ${t.color}`, padding: '1.25rem' }}
+              <div key={proj.id} className="pj-card" style={{ border: '1px solid var(--ww-border)', padding: '1.15rem' }}
                 onClick={() => !isConfirm && onOpenProject(proj)}
               >
                 {/* Type icon */}
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 10, background: t.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
-                      <i className={t.iconClass} style={{ color: t.color }}></i>
+                    <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
+                      <i className={t.iconClass} style={{ color: 'var(--ww-ink-muted)' }}></i>
                     </div>
                     <div>
-                      <p style={{ margin: 0, fontSize: '0.68rem', fontWeight: 700, color: t.color, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.label}</p>
-                      <p style={{ margin: 0, fontWeight: 700, color: '#1E293B', fontSize: '0.95rem', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ margin: 0, fontSize: '0.68rem', fontWeight: 700, color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.label}</p>
+                      <p style={{ margin: 0, fontWeight: 700, color: 'var(--ww-ink)', fontSize: '0.95rem', lineHeight: 1.35 }}>
                         {proj.title}
                       </p>
                     </div>
@@ -437,11 +431,11 @@ function ProjectList({
                 <div style={{ display: 'flex', gap: '1rem', marginBottom: 12 }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '0.68rem', color: '#94A3B8', fontWeight: 600 }}>WORDS</p>
-                    <p style={{ margin: 0, fontWeight: 800, color: '#1E293B', fontSize: '1rem' }}>{(proj.word_count || 0).toLocaleString()}</p>
+                    <p style={{ margin: 0, fontWeight: 800, color: 'var(--ww-ink)', fontSize: '1rem' }}>{(proj.word_count || 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p style={{ margin: 0, fontSize: '0.68rem', color: '#94A3B8', fontWeight: 600 }}>LAST EDITED</p>
-                    <p style={{ margin: 0, fontWeight: 600, color: '#64748B', fontSize: '0.82rem' }}>{formatDate(proj.updated_at)}</p>
+                    <p style={{ margin: 0, fontWeight: 600, color: 'var(--ww-ink-muted)', fontSize: '0.82rem' }}>{formatDate(proj.updated_at)}</p>
                   </div>
                 </div>
 
@@ -457,17 +451,17 @@ function ProjectList({
                         Yes, Delete
                       </button>
                       <button onClick={(e) => { e.stopPropagation(); onCancelDelete(); }}
-                        style={{ background: '#F1F5F9', color: '#1E293B', border: 'none', borderRadius: 8, padding: '6px 14px', fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem', fontFamily: 'inherit' }}>
+                        style={{ background: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', border: 'none', borderRadius: 8, padding: '6px 14px', fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem', fontFamily: 'inherit' }}>
                         Cancel
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <button style={{ width: '100%', padding: '9px', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', color: '#475569', fontFamily: 'inherit', transition: 'all 0.15s' }}
+                  <button style={{ width: '100%', padding: '9px', background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 10, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', color: 'var(--ww-ink-secondary)', fontFamily: 'inherit', transition: 'all 0.15s' }}
                     onMouseEnter={e => { e.currentTarget.style.background = t.bg; e.currentTarget.style.borderColor = t.color; e.currentTarget.style.color = t.color; }}
                     onMouseLeave={e => { e.currentTarget.style.background = '#F8FAFC'; e.currentTarget.style.borderColor = '#E2E8F0'; e.currentTarget.style.color = '#475569'; }}
                   >
-                    Open & Edit →
+                    Open project
                   </button>
                 )}
               </div>
@@ -481,15 +475,15 @@ function ProjectList({
         <div className="pj-modal-overlay" onClick={onCloseModal}>
           <div className="pj-modal" onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ margin: 0, fontWeight: 800, color: '#1E293B', fontSize: '1.3rem', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <i className="fa-solid fa-folder-plus" style={{ color: '#2563EB' }}></i>
+              <h2 style={{ margin: 0, fontWeight: 800, color: 'var(--ww-ink)', fontSize: '1.3rem', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <i className="fa-solid fa-folder-plus" style={{ color: 'var(--ww-ink)' }}></i>
                 New Project
               </h2>
               <button onClick={onCloseModal} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', color: '#94A3B8' }}>
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#475569', marginBottom: '0.4rem', textTransform: 'uppercase' }}>
+            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ww-ink-secondary)', marginBottom: '0.4rem', textTransform: 'uppercase' }}>
               Project Title
             </label>
             <input
@@ -501,7 +495,7 @@ function ProjectList({
               autoFocus
               style={{ marginBottom: '1.25rem' }}
             />
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#475569', marginBottom: '0.6rem', textTransform: 'uppercase' }}>
+            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ww-ink-secondary)', marginBottom: '0.6rem', textTransform: 'uppercase' }}>
               Document Type
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '0.5rem', marginBottom: '1.5rem' }}>
@@ -648,21 +642,21 @@ function ProjectEditor({
       `}</style>
 
       {/* Top toolbar */}
-      <div style={{ background: '#fff', borderBottom: '1px solid #E2E8F0', padding: '0.875rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', flexShrink: 0 }}>
-        <button onClick={onBack} style={{ background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10, padding: '7px 14px', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', fontFamily: 'inherit', color: '#475569', display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ background: 'var(--ww-surface)', borderBottom: '1px solid var(--ww-border)', padding: '0.875rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', flexShrink: 0 }}>
+        <button onClick={onBack} style={{ background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 10, padding: '7px 14px', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', fontFamily: 'inherit', color: 'var(--ww-ink-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
           <i className="fa-solid fa-arrow-left"></i> Back
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: t.bg, border: `1px solid ${t.color}30`, borderRadius: 8, padding: '5px 10px' }}>
-          <span><i className={t.iconClass} style={{ color: t.color }}></i></span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: t.color }}>{t.label}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 8, padding: '5px 10px' }}>
+          <span><i className={t.iconClass} style={{ color: 'var(--ww-ink-muted)' }}></i></span>
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ww-ink-muted)' }}>{t.label}</span>
         </div>
 
         <input
           value={title}
           onChange={e => onTitleChange(e.target.value)}
           placeholder="Project title..."
-          style={{ flex: 1, border: 'none', outline: 'none', fontSize: '1rem', fontWeight: 700, color: '#1E293B', background: 'transparent', fontFamily: 'inherit', cursor: 'text', minWidth: 0 }}
+          style={{ flex: 1, border: 'none', outline: 'none', fontSize: '1rem', fontWeight: 700, color: 'var(--ww-ink)', background: 'transparent', fontFamily: 'inherit', cursor: 'text', minWidth: 0 }}
         />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginLeft: 'auto', flexShrink: 0 }}>
@@ -674,7 +668,7 @@ function ProjectEditor({
             {saveLabel}
           </span>
           <button onClick={onSave} disabled={saveStatus === 'saved'}
-            style={{ background: '#2563EB', color: '#fff', border: 'none', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: saveStatus === 'saved' ? 'not-allowed' : 'pointer', opacity: saveStatus === 'saved' ? 0.5 : 1, fontSize: '0.83rem', fontFamily: 'inherit' }}>
+            style={{ background: 'var(--ww-ink)', color: 'var(--ww-ground)', border: 'none', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: saveStatus === 'saved' ? 'not-allowed' : 'pointer', opacity: saveStatus === 'saved' ? 0.5 : 1, fontSize: '0.83rem', fontFamily: 'inherit' }}>
             <i className="fa-solid fa-floppy-disk" style={{ marginRight: 6 }}></i>Save
           </button>
           <button onClick={onDelete} style={{ background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontSize: '0.83rem', fontFamily: 'inherit' }}>
@@ -692,13 +686,13 @@ function ProjectEditor({
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={onConfirmDelete} style={{ background: '#EF4444', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.85rem' }}>Yes, Delete</button>
-            <button onClick={onCancelDelete} style={{ background: '#F1F5F9', color: '#1E293B', border: 'none', borderRadius: 8, padding: '8px 16px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.85rem' }}>Cancel</button>
+            <button onClick={onCancelDelete} style={{ background: 'var(--ww-surface-subtle)', color: 'var(--ww-ink)', border: 'none', borderRadius: 8, padding: '8px 16px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.85rem' }}>Cancel</button>
           </div>
         </div>
       )}
 
       {/* Editor area + suggestions */}
-      <div style={{ flex: 1, background: '#fff', marginTop: '0.75rem', borderTop: '1px solid #F1F5F9', overflow: 'hidden' }}>
+      <div style={{ flex: 1, background: 'var(--ww-surface)', marginTop: '0.75rem', borderTop: '1px solid #F1F5F9', overflow: 'hidden' }}>
         {loading ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#94A3B8', flexDirection: 'column', gap: '0.75rem' }}>
             <span style={{ fontSize: '2rem' }}><i className="fa-regular fa-file-lines"></i></span>
@@ -706,7 +700,7 @@ function ProjectEditor({
           </div>
         ) : (
           <div style={{ height: '100%', display: 'grid', gridTemplateColumns: '1fr 320px' }}>
-            <div style={{ borderRight: '1px solid #E2E8F0', minHeight: 0 }}>
+            <div style={{ borderRight: '1px solid var(--ww-border)', minHeight: 0 }}>
               <div className="pj-editor-wrap">
                 <div ref={mirrorRef} className="pj-mirror" aria-hidden="true">
                   {renderProjectHighlightedText(content, liveErrors, activeTooltip, setActiveTooltip, textareaRef)}
@@ -725,17 +719,17 @@ function ProjectEditor({
                 />
               </div>
             </div>
-            <div style={{ background: '#F8FAFC', padding: '1rem', overflowY: 'auto' }}>
-              <p style={{ margin: '0 0 0.6rem', fontSize: '0.8rem', fontWeight: 800, color: '#1E293B', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ background: 'var(--ww-surface-subtle)', padding: '1rem', overflowY: 'auto' }}>
+              <p style={{ margin: '0 0 0.6rem', fontSize: '0.8rem', fontWeight: 800, color: 'var(--ww-ink)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <i className="fa-regular fa-lightbulb" style={{ color: '#D97706' }}></i>
                 Live Suggestions
               </p>
-              <p style={{ margin: '0 0 0.9rem', fontSize: '0.72rem', color: '#64748B', lineHeight: 1.5 }}>
+              <p style={{ margin: '0 0 0.9rem', fontSize: '0.72rem', color: 'var(--ww-ink-muted)', lineHeight: 1.5 }}>
                 Suggestions update while you type. Click Apply to fix quickly.
               </p>
 
               {checking && (
-                <div className="pj-suggest-card" style={{ fontSize: '0.78rem', color: '#64748B', marginBottom: '0.6rem' }}>
+                <div className="pj-suggest-card" style={{ fontSize: '0.78rem', color: 'var(--ww-ink-muted)', marginBottom: '0.6rem' }}>
                   <i className="fa-solid fa-hourglass-half" style={{ marginRight: 6 }}></i>
                   Checking your text...
                 </div>
@@ -749,7 +743,7 @@ function ProjectEditor({
               )}
 
               {!checking && !checkError && liveErrors.length === 0 && (
-                <div className="pj-suggest-card" style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                <div className="pj-suggest-card" style={{ fontSize: '0.78rem', color: 'var(--ww-ink-muted)' }}>
                   No suggestions yet. Keep writing to get grammar and spelling feedback.
                 </div>
               )}
@@ -765,11 +759,11 @@ function ProjectEditor({
                       <i className={isSpelling ? 'fa-solid fa-circle' : 'fa-solid fa-circle-dot'} style={{ marginRight: 6 }}></i>
                       {isSpelling ? 'Spelling' : 'Grammar'}
                     </p>
-                    <p style={{ margin: '4px 0 2px', fontSize: '0.78rem', color: '#1E293B', fontWeight: 700 }}>
+                    <p style={{ margin: '4px 0 2px', fontSize: '0.78rem', color: 'var(--ww-ink)', fontWeight: 700 }}>
                       {err.original || err.word || 'Issue detected'}
                       {err.correction ? <span style={{ color: '#16A34A' }}> → {err.correction}</span> : null}
                     </p>
-                    <p style={{ margin: '0 0 8px', fontSize: '0.73rem', color: '#64748B', lineHeight: 1.45 }}>
+                    <p style={{ margin: '0 0 8px', fontSize: '0.73rem', color: 'var(--ww-ink-muted)', lineHeight: 1.45 }}>
                       {err.explanation || err.hint || 'Check this part of your sentence.'}
                     </p>
                     {err.correction ? (
@@ -789,8 +783,8 @@ function ProjectEditor({
       </div>
 
       {/* Status bar */}
-      <div style={{ background: '#F8FAFC', borderTop: '1px solid #E2E8F0', padding: '0.5rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', flexShrink: 0 }}>
-        <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>
+      <div style={{ background: 'var(--ww-surface-subtle)', borderTop: '1px solid var(--ww-border)', padding: '0.5rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1.5rem', flexShrink: 0 }}>
+        <span style={{ fontSize: '0.75rem', color: 'var(--ww-ink-muted)', fontWeight: 600 }}>
           <i className="fa-solid fa-file-pen" style={{ marginRight: 6 }}></i>
           {wordCount.toLocaleString()} words
         </span>
