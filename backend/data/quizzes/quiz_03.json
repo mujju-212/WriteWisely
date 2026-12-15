@@ -6,22 +6,37 @@
     {
       "id": "l3q1",
       "question": "'The team of players ___ ready.'",
-      "options": ["are", "is", "were", "have"],
-      "correct": 1,
+      "options": [
+        "are",
+        "have",
+        "were",
+        "is"
+      ],
+      "correct": 3,
       "explanation": "'team' is singular collective noun → is"
     },
     {
       "id": "l3q2",
       "question": "Choose the correct word: '___ going to the party tonight.'",
-      "options": ["Their", "There", "They're", "Theyre"],
-      "correct": 2,
+      "options": [
+        "They're",
+        "There",
+        "Their",
+        "Theyre"
+      ],
+      "correct": 0,
       "explanation": "They're = they are going → makes sense"
     },
     {
       "id": "l3q3",
       "question": "'The box of apples ___ on the table.'",
-      "options": ["are", "were", "is", "have"],
-      "correct": 2,
+      "options": [
+        "are",
+        "is",
+        "were",
+        "have"
+      ],
+      "correct": 1,
       "explanation": "Subject = 'box' (singular) → is. 'of apples' just describes the box"
     },
     {
@@ -29,39 +44,59 @@
       "question": "Which sentence is correct?",
       "options": [
         "I went to the store and I buy milk.",
-        "I went to the store and I bought milk.",
         "I go to the store and I bought milk.",
+        "I went to the store and I bought milk.",
         "I go to the store and I will buy milk."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'went' = past tense, so 'bought' must also be past (consistency)"
     },
     {
       "id": "l3q5",
       "question": "'This is ___ house, isn't it?'",
-      "options": ["you're", "your", "yor", "yore"],
-      "correct": 1,
+      "options": [
+        "you're",
+        "yore",
+        "yor",
+        "your"
+      ],
+      "correct": 3,
       "explanation": "'your' = belonging to you. 'you're house' = 'you are house' (wrong!)"
     },
     {
       "id": "l3q6",
       "question": "'Neither of the answers ___ correct.'",
-      "options": ["are", "were", "is", "have been"],
-      "correct": 2,
+      "options": [
+        "is",
+        "were",
+        "are",
+        "have been"
+      ],
+      "correct": 0,
       "explanation": "'Neither' is always singular → is"
     },
     {
       "id": "l3q7",
       "question": "'She put the keys ___ on the table.'",
-      "options": ["their", "they're", "there", "thare"],
-      "correct": 2,
+      "options": [
+        "their",
+        "there",
+        "they're",
+        "thare"
+      ],
+      "correct": 1,
       "explanation": "'there' = place/location"
     },
     {
       "id": "l3q8",
       "question": "'It was ___ cold ___ go outside.'",
-      "options": ["too, to", "to, too", "two, to", "too, too"],
-      "correct": 0,
+      "options": [
+        "two, to",
+        "to, too",
+        "too, to",
+        "too, too"
+      ],
+      "correct": 2,
       "explanation": "'too cold' = excessively cold. 'to go' = infinitive verb form"
     },
     {
@@ -69,18 +104,23 @@
       "question": "Which is correct?",
       "options": [
         "Everyone have their own idea.",
-        "Everyone has their own idea.",
+        "Everyone are having their idea.",
         "Everyone have his own idea.",
-        "Everyone are having their idea."
+        "Everyone has their own idea."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Everyone' = singular → has (not have)"
     },
     {
       "id": "l3q10",
       "question": "'The students forgot ___ homework.'",
-      "options": ["they're", "there", "their", "thier"],
-      "correct": 2,
+      "options": [
+        "their",
+        "there",
+        "they're",
+        "thier"
+      ],
+      "correct": 0,
       "explanation": "'their' = belonging to the students"
     }
   ]

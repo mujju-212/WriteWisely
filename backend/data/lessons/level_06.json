@@ -150,7 +150,8 @@
         ],
         "example": "I will meet Dr. Rao in Bengaluru on Monday after Diwali."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

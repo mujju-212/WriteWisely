@@ -38,6 +38,48 @@
         }
       ],
       "memory_trick": "Read the lead-in phrase before EACH item individually—if item #3 sounds awkward, fix its form."
+    },
+    {
+      "id": "s3",
+      "heading": "Parallelism in Architecture Design Docs & PRs",
+      "body": "Senior reviewers skim design docs, RFCs, and PR checklists vertically. When bullet items shift between imperatives ('Add rate limiting'), gerunds ('Updating schema'), and noun phrases ('Documentation'), readers stall and re-read. Consistent grammatical structure makes trade-offs, acceptance criteria, and deployment steps effortless to verify under release pressure.",
+      "comparison": {
+        "wrong": "Release checklist: back up the Postgres primary, running the Alembic migration, and smoke tests for checkout.",
+        "right": "Release checklist: back up the Postgres primary, run the Alembic migration, and execute smoke tests for checkout."
+      },
+      "key_point": "Pick one grammatical template per bullet list—all base verbs for checklists, all past-tense verbs for resume achievements, or all noun phrases for slide headers."
+    },
+    {
+      "id": "s4",
+      "heading": "Engineering Before-and-After Patterns",
+      "rule": "Keep every clause in comparisons ('rather than', 'as well as') and three-item lists grammatically symmetrical.",
+      "sub_rules": [
+        {
+          "title": "API Design Doc Trade-offs",
+          "explanation": "Compare engineering options using matching adjective or noun structures so architects can weigh pros and cons cleanly.",
+          "examples": [
+            "Wrong: gRPC gives us lower latency, strict typing, and it reduces payload sizes.",
+            "Right: gRPC provides lower latency, strict typing, and smaller payload sizes."
+          ]
+        },
+        {
+          "title": "Sprint Retro & OKR Bullets",
+          "explanation": "In quarterly reviews at Indian SaaS or IT services teams, parallel action verbs communicate ownership and impact crisply.",
+          "examples": [
+            "Wrong: Automated regression suites, reduction in flaky builds by 40%, and mentored two interns.",
+            "Right: Automated regression suites, reduced flaky builds by 40%, and mentored two interns."
+          ]
+        },
+        {
+          "title": "PR Comparison Statements ('Rather Than')",
+          "explanation": "Both sides of 'rather than' or 'instead of' must share the same verb form.",
+          "examples": [
+            "Wrong: We chose to cache tokens in Redis rather than querying Postgres on every request.",
+            "Right: We chose caching tokens in Redis rather than querying Postgres on every request."
+          ]
+        }
+      ],
+      "memory_trick": "Read the opening words of every bullet vertically in a column. If they don't match in tense and part of speech, align them."
     }
   ],
   "assignment": {
@@ -80,7 +122,8 @@
         ],
         "example": "Our team designed, built, and tested the module to deliver speed, clarity, and reliability."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

@@ -90,7 +90,8 @@
         ],
         "example": "We have been running this pilot since October and have already onboarded 50 students."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

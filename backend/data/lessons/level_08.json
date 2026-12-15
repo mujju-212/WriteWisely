@@ -151,7 +151,8 @@
         ],
         "example": "We need an hour to verify the information before sending a project update to the client ahead of the deadline."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

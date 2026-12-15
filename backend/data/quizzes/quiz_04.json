@@ -9,35 +9,45 @@
       "options": [
         "Running through the park.",
         "Because it was raining.",
-        "The happy little puppy.",
-        "She runs through the park daily."
+        "She runs through the park daily.",
+        "The happy little puppy."
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": "D has subject (She) + verb (runs) + complete thought ✅"
     },
     {
       "id": "l4q2",
       "question": "What type of sentence is this? 'I wanted to stay, but I had to leave.'",
-      "options": ["Simple", "Complex", "Compound", "Compound-complex"],
-      "correct": 2,
+      "options": [
+        "Simple",
+        "Complex",
+        "Compound-complex",
+        "Compound"
+      ],
+      "correct": 3,
       "explanation": "Two simple sentences joined by 'but' (FANBOYS) = Compound"
     },
     {
       "id": "l4q3",
       "question": "Identify the run-on:",
       "options": [
-        "She was tired. She went to bed.",
-        "She was tired, so she went to bed.",
         "She was tired she went to bed.",
+        "She was tired, so she went to bed.",
+        "She was tired. She went to bed.",
         "Although she was tired, she went to bed."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "C is a fused sentence (no punctuation between two complete sentences)"
     },
     {
       "id": "l4q4",
       "question": "'Although it was raining ___' This is a:",
-      "options": ["Complete sentence", "Fragment", "Run-on", "Compound sentence"],
+      "options": [
+        "Complete sentence",
+        "Fragment",
+        "Run-on",
+        "Compound sentence"
+      ],
       "correct": 1,
       "explanation": "'Although it was raining' is a dependent clause - needs a main clause to complete it."
     },
@@ -46,11 +56,11 @@
       "question": "Which correctly fixes this comma splice? 'She was sad, she cried all day.'",
       "options": [
         "She was sad she cried all day.",
-        "She was sad, and she cried all day.",
         "She was sad, but she cried all day.",
+        "She was sad, and she cried all day.",
         "She was sad, yet she cried all day."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Add FANBOYS after comma. 'and' makes logical sense here."
     },
     {
@@ -59,10 +69,10 @@
       "options": [
         "I ran and she walked.",
         "Dogs bark and cats meow.",
-        "Because he studied, he passed.",
-        "I tried but I failed."
+        "I tried but I failed.",
+        "Because he studied, he passed."
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "C has a subordinating conjunction 'because' making it complex."
     },
     {
@@ -92,7 +102,12 @@
     {
       "id": "l4q9",
       "question": "Which transition word shows CONTRAST?",
-      "options": ["Furthermore", "Therefore", "However", "Finally"],
+      "options": [
+        "Furthermore",
+        "Therefore",
+        "However",
+        "Finally"
+      ],
       "correct": 2,
       "explanation": "However = shows contrast/opposite idea"
     },
@@ -101,11 +116,11 @@
       "question": "Fix the fragment: 'The old book with a torn cover on the dusty shelf.'",
       "options": [
         "Keep as is - it's correct.",
-        "The old book with a torn cover was on the dusty shelf.",
+        "Because the old book with a torn cover.",
         "On the dusty shelf the old book.",
-        "Because the old book with a torn cover."
+        "The old book with a torn cover was on the dusty shelf."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Added verb 'was' to make it a complete sentence with subject + verb + complete thought."
     }
   ]

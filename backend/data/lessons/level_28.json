@@ -87,7 +87,8 @@
         ],
         "example": "Before, grading 50 essays took six hours. Now it takes thirty seconds. Instructors focus on coaching—not spreadsheets."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

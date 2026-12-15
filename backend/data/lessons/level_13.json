@@ -40,6 +40,48 @@
         }
       ],
       "memory_trick": "Zombie Test: If you can add 'by zombies' after the verb ('was approved [by zombies]'), it's passive voice!"
+    },
+    {
+      "id": "s3",
+      "heading": "Eliminating Passive Hedging in Incident Updates",
+      "body": "During a P1 outage or sprint escalation, phrases like 'it is being investigated' and 'measures are being taken' frustrate leadership because they hide who owns the next step and when the update arrives. Switching to active voice signals calm engineering ownership, trims unnecessary filler, and answers the three questions stakeholders ask first: who, what, and by when.",
+      "comparison": {
+        "wrong": "A rollback is currently being considered by the backend team and a root-cause report will be circulated once the logs are analyzed.",
+        "right": "The backend team will decide on a rollback by 15:30 IST and will circulate the root-cause report by 18:00 IST after analyzing the logs."
+      },
+      "key_point": "In outage updates and escalation emails, pair every active verb with a named owner and an explicit IST timestamp."
+    },
+    {
+      "id": "s4",
+      "heading": "Active vs. Passive in Real Engineering Artifacts",
+      "rule": "Use active voice in Slack updates, PR summaries, and Jira comments; reserve passive voice for security baselines, automated pipelines, and blameless postmortems.",
+      "sub_rules": [
+        {
+          "title": "Bug Report Ownership (Active)",
+          "explanation": "Make it obvious which squad reproduces the bug, which service emits it, and who ships the patch.",
+          "examples": [
+            "Wrong: The GST invoice rounding bug was reproduced on Node 20 and a fix has been merged by Ananya.",
+            "Right: Ananya reproduced the GST invoice rounding bug on Node 20 and merged the fix in PR #412."
+          ]
+        },
+        {
+          "title": "Design Doc Security Notes (Intentional Passive)",
+          "explanation": "When documenting system guarantees rather than human tasks, passive voice keeps the reader focused on the data asset.",
+          "examples": [
+            "Aadhaar-linked KYC payloads are tokenized at ingestion and are rotated every 90 days.",
+            "Audit logs are written to an immutable S3 bucket in ap-south-1."
+          ]
+        },
+        {
+          "title": "Blameless Postmortem Phrasing",
+          "explanation": "Soften personal blame without hiding the system gap—name the missing guardrail instead of accusing an engineer.",
+          "examples": [
+            "Blunt: Karthik broke checkout by deploying without feature flags.",
+            "Blameless: The checkout regression reached production because the canary check was bypassed during the hotfix."
+          ]
+        }
+      ],
+      "memory_trick": "If a sentence hides the owner of a promised future action, flip it to active voice immediately."
     }
   ],
   "assignment": {
@@ -82,7 +124,8 @@
         ],
         "example": "Our team will deploy the patch at 6 PM. All user tokens are encrypted at rest."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

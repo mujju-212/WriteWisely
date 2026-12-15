@@ -90,7 +90,8 @@
         ],
         "example": "The draft is ready; however, one risk remains: the client said, \"We need legal sign-off first.\""
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

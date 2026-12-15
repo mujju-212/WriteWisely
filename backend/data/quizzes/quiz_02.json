@@ -7,12 +7,12 @@
       "id": "l2q1",
       "question": "Which sentence uses commas correctly?",
       "options": [
-        "I bought milk eggs and bread.",
-        "I bought milk, eggs and bread.",
         "I bought milk, eggs, and bread.",
+        "I bought milk, eggs and bread.",
+        "I bought milk eggs and bread.",
         "I bought, milk, eggs, and bread."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "Lists need commas between each item. Oxford comma before 'and' is correct."
     },
     {
@@ -42,20 +42,25 @@
     {
       "id": "l2q4",
       "question": "'However ___ I think you are correct.' Which punctuation fills the blank?",
-      "options": ["no punctuation", ":", ",", ";"],
-      "correct": 2,
+      "options": [
+        "no punctuation",
+        ":",
+        ";",
+        ","
+      ],
+      "correct": 3,
       "explanation": "Introductory word 'However' needs a comma after it."
     },
     {
       "id": "l2q5",
       "question": "Which shows correct possession?",
       "options": [
-        "The dog's are barking.",
-        "The dogs's food is ready.",
         "The dogs' food is ready.",
+        "The dogs's food is ready.",
+        "The dog's are barking.",
         "The dog' food is ready."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "Multiple dogs → dogs' (plural ending in s, just add apostrophe)"
     },
     {
@@ -73,22 +78,37 @@
     {
       "id": "l2q7",
       "question": "'The children___ toys were everywhere.' Fill the blank with correct punctuation:",
-      "options": ["children's", "childrens'", "children'", "childrens's"],
-      "correct": 0,
+      "options": [
+        "children'",
+        "childrens'",
+        "children's",
+        "childrens's"
+      ],
+      "correct": 2,
       "explanation": "'children' is already plural (not regular) so add 's → children's"
     },
     {
       "id": "l2q8",
       "question": "Which contraction is correct?",
-      "options": ["wont", "wo'nt", "won't", "wil'not"],
-      "correct": 2,
+      "options": [
+        "wont",
+        "wo'nt",
+        "wil'not",
+        "won't"
+      ],
+      "correct": 3,
       "explanation": "will + not = won't. The 'ill' and 'o' are removed, apostrophe replaces them."
     },
     {
       "id": "l2q9",
       "question": "'I tried hard ___ I couldn't finish.' Best word + punctuation for the blank:",
-      "options": ["but I", ", but", "but,", ", but,"],
-      "correct": 1,
+      "options": [
+        ", but",
+        "but I",
+        "but,",
+        ", but,"
+      ],
+      "correct": 0,
       "explanation": "Two complete sentences + FANBOYS (but) needs comma BEFORE 'but'"
     },
     {
@@ -96,11 +116,11 @@
       "question": "Which sentence is correctly punctuated?",
       "options": [
         "Dr Smith asked. Where are you going?",
-        "Dr. Smith asked where are you going?",
         "Dr. Smith asked where you were going.",
+        "Dr. Smith asked where are you going?",
         "Dr. Smith asked, where you were going."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Indirect question → no question mark. 'asked where you were going' is reported speech, not a direct question."
     }
   ]

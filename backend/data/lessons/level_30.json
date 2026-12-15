@@ -88,7 +88,8 @@
         ],
         "example": "Decision: Ship Phase 2 on Monday—delivering zero-CDN builds, Redis rate limiting, and all 30 lessons. However, one check remains: if staging passes load tests tonight, we will tag the release by Friday."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

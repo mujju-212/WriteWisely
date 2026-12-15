@@ -482,7 +482,8 @@
         ],
         "minimum_words": 150
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

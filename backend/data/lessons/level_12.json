@@ -48,6 +48,48 @@
         }
       ],
       "memory_trick": "After any comma following an opening phrase, ask: 'Can the very next word actually perform that verb?'"
+    },
+    {
+      "id": "s3",
+      "heading": "Modifiers in Bug Reports & PR Descriptions",
+      "body": "In engineering queues in Bengaluru or Pune, a single misplaced modifier can send a teammate debugging the wrong microservice or quoting the wrong SLA to an enterprise client. Always anchor timing phrases, environment qualifiers, and limiting words like 'only' or 'mostly' directly next to the exact component, user role, or build they modify.",
+      "comparison": {
+        "wrong": "Deploying the hotfix to staging, the payment webhook began returning 502 errors for UPI transactions.",
+        "right": "After our SRE team deployed the hotfix to staging, the payment webhook began returning 502 errors for UPI transactions."
+      },
+      "key_point": "In incident notes and pull requests, name the actor (engineer, cron job, or service) right after the opening comma—never let an error code or database table look like it performed a human action."
+    },
+    {
+      "id": "s4",
+      "heading": "High-Stakes Workplace Fixes: Before & After",
+      "rule": "Audit every sentence containing 'only', 'just', 'after', 'while', or 'using' before posting in Jira, Slack, or client emails.",
+      "sub_rules": [
+        {
+          "title": "PR Description Scope ('Only')",
+          "explanation": "Misplaced 'only' makes reviewers wonder whether you restricted the files changed, the testing performed, or the rollout region.",
+          "examples": [
+            "Wrong: This PR only updates the retry backoff logic for the Mumbai region.",
+            "Right: This PR updates the retry backoff logic for the Mumbai region only—other regions are unaffected."
+          ]
+        },
+        {
+          "title": "Production Incident Update (Dangling Phrase)",
+          "explanation": "During a P1 outage, stakeholders scan quickly. Attach the investigation action to your team, not to the outage symptom.",
+          "examples": [
+            "Wrong: Checking the Kubernetes pod logs, the Redis connection pool was exhausted around 14:20 IST.",
+            "Right: While checking the Kubernetes pod logs, on-call engineers saw that the Redis connection pool hit exhaustion at 14:20 IST."
+          ]
+        },
+        {
+          "title": "Client Email Follow-Up (Squinting Modifier)",
+          "explanation": "A modifier placed between two verbs blurs which verb it controls—split or reposition it so there is one unambiguous reading.",
+          "examples": [
+            "Wrong: Engineers who refactor quickly break fewer integration tests.",
+            "Right: Engineers who quickly refactor their modules break fewer integration tests."
+          ]
+        }
+      ],
+      "memory_trick": "Read only the word right after your comma. If it cannot physically do the opening verb, rewrite the subject immediately."
     }
   ],
   "assignment": {
@@ -90,7 +132,8 @@
         ],
         "example": "After reviewing the audit, our team fixed only the critical security issues."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

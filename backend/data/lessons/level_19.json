@@ -99,7 +99,8 @@
         ],
         "example": "Could you please share the deck before 3 PM? I will be out of the office tomorrow."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

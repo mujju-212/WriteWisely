@@ -80,7 +80,8 @@
         ],
         "example": "Decision: Adopt local Tailwind bundling. Impact: Reduced page load by 420 ms. Owner: Frontend team. Deadline: Friday 5 PM."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

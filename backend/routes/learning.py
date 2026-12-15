@@ -24,7 +24,7 @@ QUIZZES_DIR = BASE_DIR / "data" / "quizzes"
 
 
 async def _ensure_level_unlocked(db, user: dict, level_id: int) -> dict | None:
-    """Enforce backend level lock: allow levels <= max(2, current_level + 1) or already started."""
+    """Enforce strict sequential level lock: allow levels <= current_level or already started."""
     user_id = user["id"]
     current_level = user.get("profile", {}).get("current_level", 1)
     existing = await db.learning_progress.find_one(
@@ -32,7 +32,7 @@ async def _ensure_level_unlocked(db, user: dict, level_id: int) -> dict | None:
     )
     if existing:
         return existing
-    if level_id > max(2, current_level + 1):
+    if level_id > current_level:
         raise HTTPException(
             status_code=403,
             detail=f"Level {level_id} is locked. Complete earlier levels first.",
@@ -83,8 +83,6 @@ async def get_all_levels(user=Depends(get_current_user)):
                 level_data["quiz_total"] = last_q.get("total", 10)
             level_data["credits_earned"] = progress.get("credits_earned", 0)
         elif i <= user_level:
-            level_data["status"] = "available"
-        elif i == user_level + 1:
             level_data["status"] = "available"
         else:
             level_data["status"] = "locked"
@@ -188,6 +186,16 @@ async def mark_lesson_read(level_id: int, user=Depends(get_current_user)):
     )
 
     await add_credits(user_id, credits, f"Lesson Read Level {level_id}")
+
+    try:
+        await analytics_service.update_daily_stats_after_activity(
+            user_id=user_id,
+            activity_type="lesson",
+            data={"credits": credits},
+            db=db,
+        )
+    except Exception as _ae:
+        print(f"⚠️ Analytics lesson update failed: {_ae}")
 
     return {
         "message": "Lesson marked as read",

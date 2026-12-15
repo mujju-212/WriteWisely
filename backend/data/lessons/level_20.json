@@ -94,7 +94,8 @@
         ],
         "example": "We have been tracking errors since Monday to ensure we ship fewer bugs; however, let's discuss the edge cases today."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

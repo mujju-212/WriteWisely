@@ -94,7 +94,8 @@
         ],
         "example": "If Redis fails, the app falls back to memory. If we ship today, the client will sign Friday."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

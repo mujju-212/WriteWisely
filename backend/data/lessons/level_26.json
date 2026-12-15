@@ -38,6 +38,46 @@
         }
       ],
       "memory_trick": "Never write 'proves' unless it's a mathematical proof or controlled causal experiment."
+    },
+    {
+      "id": "s3",
+      "heading": "Calibrated Evidence in RFCs & Postmortems",
+      "body": "Engineering reviews fail when writers present a single staging test as a production guarantee. Strong technical and analytical prose separates observed facts (metrics, trace IDs, sample sizes) from hypotheses and recommendations. State the exact test boundary so reviewers know how much confidence your conclusion truly warrants.",
+      "comparison": {
+        "wrong": "Our load test proves our new FastAPI worker pool will never time out during Diwali flash sales.",
+        "right": "Staging load tests at 2,500 req/s (n = 3 runs) indicate that the new FastAPI worker pool keeps p99 latency under 280 ms; however, production Diwali peaks remain untested."
+      },
+      "key_point": "Always report the scope, environment, and sample size beside any quantitative claim in a design doc or case study."
+    },
+    {
+      "id": "s4",
+      "heading": "Separating Observation, Inference & Recommendation",
+      "rule": "Use a three-layer structure in incident reports and data memos: what the telemetry showed, what it likely means, and what you propose next.",
+      "sub_rules": [
+        {
+          "title": "Bug Triage Evidence (Observation)",
+          "explanation": "Report verifiable logs and reproduction rates instead of casual exaggerations like 'totally broken' or 'happens all the time'.",
+          "examples": [
+            "Wrong: The Android app totally crashes whenever users upload large PDFs.",
+            "Right: Crashlytics recorded 148 out-of-memory crashes on Android 12 devices when PDFs exceeded 15 MB (1.8% of upload sessions)."
+          ]
+        },
+        {
+          "title": "Root-Cause Hypothesis (Calibrated Inference)",
+          "explanation": "When causality is still under investigation, pair 'appears to' or 'correlates with' with the next verification step.",
+          "examples": [
+            "Memory spikes appear to correlate with synchronous base64 encoding; profiling the worker thread will confirm this hypothesis by tomorrow."
+          ]
+        },
+        {
+          "title": "Executive Recommendation (Balanced Action)",
+          "explanation": "Acknowledge trade-offs explicitly with 'however' or 'while' so leadership trusts your judgment.",
+          "examples": [
+            "While migrating to streaming uploads requires two sprints, it eliminates the memory ceiling and lowers median upload time by an estimated 35%."
+          ]
+        }
+      ],
+      "memory_trick": "Ask of every metric claim: 'Under what conditions, on what dataset, and what could invalidate this conclusion?'"
     }
   ],
   "assignment": {
@@ -80,7 +120,8 @@
         ],
         "example": "According to the pilot report, data indicates a 30% error reduction; however, sample size remains small."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

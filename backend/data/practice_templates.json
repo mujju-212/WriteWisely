@@ -1,6 +1,6 @@
 {
   "meta": {
-    "total_templates": 21,
+    "total_templates": 23,
     "levels": [
       "beginner",
       "intermediate",
@@ -122,6 +122,17 @@
       "tone_formality": 20,
       "completeness": 10,
       "style_coherence": 5
+    },
+    "placement_lab_v1": {
+      "version": "pl_v1.0",
+      "scale_min": 0,
+      "scale_max": 10,
+      "purpose": 20,
+      "accuracy": 20,
+      "clarity": 20,
+      "tone": 20,
+      "next_action": 20,
+      "note": "5-dimension equal-weight rubric aligned with WritingLab RUBRIC_LABELS and placement_evaluator.py"
     }
   },
   "templates": [
@@ -422,6 +433,96 @@
         "tone": 20,
         "next_action": 15
       }
+    },
+    {
+      "task_id": "PL7_A",
+      "title": "Unaided Baseline #2 — Payment Gateway Webhook Timeout",
+      "level": 18,
+      "type": "email",
+      "difficulty": 2,
+      "time_limit_minutes": 15,
+      "word_count_target": {
+        "min": 110,
+        "max": 190
+      },
+      "track": "placement_lab",
+      "task_mode": "unaided",
+      "pair_id": "escalation_02",
+      "pair_role": "baseline_a",
+      "rubric_version": "pl_v1.0",
+      "scenario": "You are a backend intern on the Checkout squad. At 11:20 AM IST, Razorpay webhook callbacks started timing out after 5 seconds on the Mumbai (ap-south-1) production cluster, leaving 38 paid UPI orders stuck in 'Pending Confirmation'. Your lead, Deepa, is in a client demo until 12:30 PM. Ananya (Payments SRE) is checking the Redis queue consumer and promised a root-cause update by 12:00 PM IST. No fix ETA exists yet, and customers have NOT been double-charged.",
+      "instructions": "Write a concise Slack/email escalation to Deepa (110–190 words) stating the exact impact, what is confirmed vs. unknown, who owns the investigation, and when your next update will arrive. Do NOT invent a fix ETA.",
+      "key_elements_required": [
+        "Exact affected scope (38 paid UPI orders stuck in Pending Confirmation since 11:20 AM IST)",
+        "Confirmation that customers were not double-charged",
+        "Named owner (Ananya, Payments SRE) and 12:00 PM IST check-in time",
+        "Explicit note that fix ETA is unknown",
+        "Concrete next update time before/at 12:15 PM IST"
+      ],
+      "category": "Workplace Escalation",
+      "min_level": 1,
+      "word_limit": {
+        "min": 110,
+        "max": 190
+      },
+      "prompt": "You are a backend intern on the Checkout squad. At 11:20 AM IST, Razorpay webhook callbacks started timing out after 5 seconds on the Mumbai (ap-south-1) production cluster, leaving 38 paid UPI orders stuck in 'Pending Confirmation'. Your lead, Deepa, is in a client demo until 12:30 PM. Ananya (Payments SRE) is checking the Redis queue consumer and promised a root-cause update by 12:00 PM IST. No fix ETA exists yet, and customers have NOT been double-charged. Write a concise Slack/email escalation to Deepa (110–190 words) stating the exact impact, what is confirmed vs. unknown, who owns the investigation, and when your next update will arrive. Do NOT invent a fix ETA.",
+      "required_facts": [
+        "38 paid UPI orders stuck in Pending Confirmation since 11:20 AM IST on Mumbai cluster",
+        "Customers have NOT been double-charged",
+        "Ananya (Payments SRE) is investigating and will update by 12:00 PM IST",
+        "No fix ETA is available yet",
+        "Next update time specified before/at 12:15 PM IST"
+      ],
+      "forbidden_inventions": [
+        "Do not invent a fix ETA or promise automatic resolution",
+        "Do not claim customers were refunded or double-charged"
+      ],
+      "min_words": 110,
+      "max_words": 190
+    },
+    {
+      "task_id": "PL7_B",
+      "title": "Unaided Transfer #2 — Auth Token Expiry Spike",
+      "level": 20,
+      "type": "email",
+      "difficulty": 2,
+      "time_limit_minutes": 15,
+      "word_count_target": {
+        "min": 110,
+        "max": 190
+      },
+      "track": "placement_lab",
+      "task_mode": "unaided",
+      "pair_id": "escalation_02",
+      "pair_role": "transfer_b",
+      "rubric_version": "pl_v1.0",
+      "scenario": "You are an associate engineer on the Identity platform team. After the 2:00 PM IST mobile release (v4.8.1), Android 13 users started getting logged out every 15 minutes due to premature JWT refresh failures (~120 active sessions affected; iOS and Web are unaffected). Your engineering manager, Karthik, has a weekly leadership sync at 3:30 PM IST. Sneha (Auth Backend) is inspecting the token-signing key rotation logs and will share findings by 3:00 PM IST. No rollback decision has been made yet.",
+      "instructions": "Write a concise status escalation to Karthik (110–190 words) ahead of his 3:30 PM sync. Separate verified facts from unknowns, name the owner and deadline, and specify when you will send a go/no-go rollback update. Do NOT invent a fix ETA.",
+      "key_elements_required": [
+        "Exact scope (~120 Android 13 sessions on v4.8.1; iOS and Web unaffected)",
+        "Named owner (Sneha, Auth Backend) and 3:00 PM IST findings deadline",
+        "Explicit note that rollback decision is pending",
+        "Next update time ahead of 3:30 PM IST leadership sync"
+      ],
+      "category": "Workplace Escalation",
+      "min_level": 1,
+      "word_limit": {
+        "min": 110,
+        "max": 190
+      },
+      "prompt": "You are an associate engineer on the Identity platform team. After the 2:00 PM IST mobile release (v4.8.1), Android 13 users started getting logged out every 15 minutes due to premature JWT refresh failures (~120 active sessions affected; iOS and Web are unaffected). Your engineering manager, Karthik, has a weekly leadership sync at 3:30 PM IST. Sneha (Auth Backend) is inspecting the token-signing key rotation logs and will share findings by 3:00 PM IST. No rollback decision has been made yet. Write a concise status escalation to Karthik (110–190 words) ahead of his 3:30 PM sync. Separate verified facts from unknowns, name the owner and deadline, and specify when you will send a go/no-go rollback update. Do NOT invent a fix ETA.",
+      "required_facts": [
+        "~120 active Android 13 sessions on v4.8.1 affected by 15-minute JWT logouts; iOS and Web unaffected",
+        "Sneha (Auth Backend) is auditing key rotation logs and will report by 3:00 PM IST",
+        "No rollback decision or fix ETA has been confirmed yet",
+        "Go/no-go update promised ahead of Karthik's 3:30 PM IST leadership sync"
+      ],
+      "forbidden_inventions": [
+        "Do not invent a fix ETA or claim a rollback has started",
+        "Do not claim iOS or Web users are affected"
+      ],
+      "min_words": 110,
+      "max_words": 190
     },
     {
       "task_id": "B1",

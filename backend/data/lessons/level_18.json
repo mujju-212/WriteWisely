@@ -123,7 +123,8 @@
         ],
         "example": "We will discuss how to comply with the audit once we arrive at the client office."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

@@ -215,10 +215,22 @@ def strip_corrections_for_hints_only(errors: List[Dict[str, Any]]) -> List[Dict[
             if err_type == "spelling"
             else f"Review '{word}' in this sentence — is the tense, agreement, or phrasing clear to the reader?"
         )
+        raw_hint = str(err.get("hint") or err.get("explanation") or "").strip()
+        lower_hint = raw_hint.lower()
+        leaks_answer = (
+            not raw_hint
+            or "did you mean" in lower_hint
+            or "should be" in lower_hint
+            or "replace with" in lower_hint
+            or "change to" in lower_hint
+            or "->" in raw_hint
+            or "→" in raw_hint
+        )
+        safe_hint = default_question if leaks_answer else raw_hint
         hints.append({
             "type": err_type,
             "word": word,
-            "hint": err.get("hint") or err.get("explanation") or default_question,
+            "hint": safe_hint,
             "position": err.get("position", {"start": 0, "end": 0}),
             "severity": err.get("severity", "minor"),
             "color": err.get("color", "red" if err_type == "spelling" else "yellow"),

@@ -98,7 +98,8 @@
         ],
         "example": "We decided to adopt Redis. One risk is memory limits. Please approve by Friday."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

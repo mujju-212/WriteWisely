@@ -8,37 +8,47 @@
       "question": "Which is appropriate for a formal email to your employer?",
       "options": [
         "Hey boss! Can't come tomorrow. Sick 😷",
-        "Hi, I won't be able to make it tomorrow.",
         "Dear Mr. Brown, I am writing to inform you that I am unable to attend work tomorrow due to illness.",
+        "Hi, I won't be able to make it tomorrow.",
         "Mr. Brown, I'm sick so I can't come."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "C uses formal greeting, no contractions, polite formal language."
     },
     {
       "id": "l5q2",
       "question": "Which sign-off is correct for a formal letter to someone you don't know?",
-      "options": ["Love, James", "Cheers, James", "Yours faithfully, James", "See ya, James"],
+      "options": [
+        "Love, James",
+        "Cheers, James",
+        "Yours faithfully, James",
+        "See ya, James"
+      ],
       "correct": 2,
       "explanation": "'Yours faithfully' is used when you don't know the person's name."
     },
     {
       "id": "l5q3",
       "question": "Which is the formal version of 'find out'?",
-      "options": ["figure out", "determine", "dig up", "check out"],
-      "correct": 1,
+      "options": [
+        "figure out",
+        "check out",
+        "dig up",
+        "determine"
+      ],
+      "correct": 3,
       "explanation": "'determine' is the formal equivalent."
     },
     {
       "id": "l5q4",
       "question": "Which opening is correct for a formal email?",
       "options": [
-        "I hope you're well! I wanna ask...",
         "I am writing to inquire about...",
+        "I hope you're well! I wanna ask...",
         "Hey, just wanted to check...",
         "So basically, I need help with..."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "B uses formal language and states purpose clearly. No contractions."
     },
     {
@@ -70,18 +80,23 @@
       "question": "Which sentence is written in appropriate formal style?",
       "options": [
         "I can't make it to the meeting.",
-        "I will not be able to attend the meeting.",
+        "Won't be at the meeting, sorry!",
         "Meeting's not gonna happen for me.",
-        "Won't be at the meeting, sorry!"
+        "I will not be able to attend the meeting."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "B has no contractions, uses full words, professional tone."
     },
     {
       "id": "l5q8",
       "question": "In a formal letter, where does YOUR address go?",
-      "options": ["Bottom left", "Bottom right", "Top left", "Top right"],
-      "correct": 3,
+      "options": [
+        "Top right",
+        "Bottom right",
+        "Top left",
+        "Bottom left"
+      ],
+      "correct": 0,
       "explanation": "Your address goes top right. Recipient's address goes left (below date)."
     },
     {
@@ -89,11 +104,11 @@
       "question": "Which situation requires INFORMAL writing?",
       "options": [
         "A job application letter",
-        "A complaint letter to a company",
         "A text message to your best friend",
+        "A complaint letter to a company",
         "An academic essay"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Informal writing is appropriate for personal communication with friends/family."
     },
     {
@@ -101,11 +116,11 @@
       "question": "Fix this formal email opening: 'Hey Dr. Smith! I'm a student and I wanna ask about the assignment. Can you help ASAP? Thanks!'",
       "options": [
         "Dear Dr. Smith, I'm writing to ask about the assignment.",
-        "Dear Dr. Smith, I am writing to inquire about the assignment details. I would appreciate your guidance at your earliest convenience.",
         "Hi Dr. Smith, Could you please tell me about the assignment?",
+        "Dear Dr. Smith, I am writing to inquire about the assignment details. I would appreciate your guidance at your earliest convenience.",
         "Dear Dr. Smith, I need help with the assignment immediately."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "B has: formal greeting, no contractions, formal vocabulary 'inquire', polite closing phrase, no slang/abbreviations."
     }
   ]

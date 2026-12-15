@@ -115,7 +115,8 @@
         ],
         "example": "I advise adding automated checks to ensure we ship fewer bugs than last quarter."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

@@ -87,7 +87,8 @@
         ],
         "example": "Our team completed the Phase 2 hardening sprint. We removed all external CDNs and reduced load time by 40%. Automated suites verified all 30 lessons; next, we will deploy to production."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

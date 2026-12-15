@@ -14,14 +14,46 @@
       "basic_rule": {
         "description": "Singular subjects use is/was/has/does/verb+s. Plural subjects use are/were/have/do/verb.",
         "examples": [
-          { "subject": "The dog", "verb": "runs", "sentence": "The dog runs fast." },
-          { "subject": "The dogs", "verb": "run", "sentence": "The dogs run fast." },
-          { "subject": "She", "verb": "speaks", "sentence": "She speaks English." },
-          { "subject": "They", "verb": "speak", "sentence": "They speak English." },
-          { "subject": "The book", "verb": "is", "sentence": "The book is old." },
-          { "subject": "The books", "verb": "are", "sentence": "The books are old." },
-          { "subject": "He", "verb": "has", "sentence": "He has a car." },
-          { "subject": "They", "verb": "have", "sentence": "They have a car." }
+          {
+            "subject": "The dog",
+            "verb": "runs",
+            "sentence": "The dog runs fast."
+          },
+          {
+            "subject": "The dogs",
+            "verb": "run",
+            "sentence": "The dogs run fast."
+          },
+          {
+            "subject": "She",
+            "verb": "speaks",
+            "sentence": "She speaks English."
+          },
+          {
+            "subject": "They",
+            "verb": "speak",
+            "sentence": "They speak English."
+          },
+          {
+            "subject": "The book",
+            "verb": "is",
+            "sentence": "The book is old."
+          },
+          {
+            "subject": "The books",
+            "verb": "are",
+            "sentence": "The books are old."
+          },
+          {
+            "subject": "He",
+            "verb": "has",
+            "sentence": "He has a car."
+          },
+          {
+            "subject": "They",
+            "verb": "have",
+            "sentence": "They have a car."
+          }
         ]
       },
       "tricky_situations": [
@@ -29,16 +61,37 @@
           "title": "Words between subject and verb",
           "note": "Don't be fooled by words in the middle!",
           "examples": [
-            { "wrong": "The box of chocolates are delicious.", "right": "The box of chocolates is delicious.", "explanation": "Subject = 'box' (singular) → is" },
-            { "wrong": "The students in the class was quiet.", "right": "The students in the class were quiet.", "explanation": "Subject = 'students' (plural) → were" },
-            { "wrong": "A team of doctors have arrived.", "right": "A team of doctors has arrived.", "explanation": "Subject = 'team' (singular) → has" }
+            {
+              "wrong": "The box of chocolates are delicious.",
+              "right": "The box of chocolates is delicious.",
+              "explanation": "Subject = 'box' (singular) → is"
+            },
+            {
+              "wrong": "The students in the class was quiet.",
+              "right": "The students in the class were quiet.",
+              "explanation": "Subject = 'students' (plural) → were"
+            },
+            {
+              "wrong": "A team of doctors have arrived.",
+              "right": "A team of doctors has arrived.",
+              "explanation": "Subject = 'team' (singular) → has"
+            }
           ],
           "memory_trick": "Cover the middle words. 'The box [] is delicious.' → Correct!"
         },
         {
           "title": "Collective Nouns (group words)",
           "note": "In American English → usually singular verb",
-          "collective_nouns": ["team", "group", "family", "class", "committee", "government", "company", "audience"],
+          "collective_nouns": [
+            "team",
+            "group",
+            "family",
+            "class",
+            "committee",
+            "government",
+            "company",
+            "audience"
+          ],
           "use_with": "is/has/does",
           "examples": [
             "The team is ready to play.",
@@ -101,36 +154,111 @@
         {
           "name": "Past Tense",
           "description": "Things already done",
-          "signal_words": ["yesterday", "last week", "ago", "in 2020", "before", "when I was young"],
+          "signal_words": [
+            "yesterday",
+            "last week",
+            "ago",
+            "in 2020",
+            "before",
+            "when I was young"
+          ],
           "regular_rule": "Add -ed: walk → walked, talk → talked, play → played",
           "irregular_verbs": [
-            { "base": "go", "past": "went" },
-            { "base": "see", "past": "saw" },
-            { "base": "eat", "past": "ate" },
-            { "base": "write", "past": "wrote" },
-            { "base": "take", "past": "took" },
-            { "base": "give", "past": "gave" },
-            { "base": "come", "past": "came" },
-            { "base": "run", "past": "ran" },
-            { "base": "buy", "past": "bought" },
-            { "base": "think", "past": "thought" },
-            { "base": "speak", "past": "spoke" },
-            { "base": "know", "past": "knew" },
-            { "base": "find", "past": "found" },
-            { "base": "say", "past": "said" },
-            { "base": "tell", "past": "told" },
-            { "base": "feel", "past": "felt" },
-            { "base": "make", "past": "made" },
-            { "base": "have", "past": "had" },
-            { "base": "do", "past": "did" },
-            { "base": "be", "past": "was/were" }
+            {
+              "base": "go",
+              "past": "went"
+            },
+            {
+              "base": "see",
+              "past": "saw"
+            },
+            {
+              "base": "eat",
+              "past": "ate"
+            },
+            {
+              "base": "write",
+              "past": "wrote"
+            },
+            {
+              "base": "take",
+              "past": "took"
+            },
+            {
+              "base": "give",
+              "past": "gave"
+            },
+            {
+              "base": "come",
+              "past": "came"
+            },
+            {
+              "base": "run",
+              "past": "ran"
+            },
+            {
+              "base": "buy",
+              "past": "bought"
+            },
+            {
+              "base": "think",
+              "past": "thought"
+            },
+            {
+              "base": "speak",
+              "past": "spoke"
+            },
+            {
+              "base": "know",
+              "past": "knew"
+            },
+            {
+              "base": "find",
+              "past": "found"
+            },
+            {
+              "base": "say",
+              "past": "said"
+            },
+            {
+              "base": "tell",
+              "past": "told"
+            },
+            {
+              "base": "feel",
+              "past": "felt"
+            },
+            {
+              "base": "make",
+              "past": "made"
+            },
+            {
+              "base": "have",
+              "past": "had"
+            },
+            {
+              "base": "do",
+              "past": "did"
+            },
+            {
+              "base": "be",
+              "past": "was/were"
+            }
           ],
           "example": "Yesterday, I went to school and ate lunch with my friend."
         },
         {
           "name": "Present Tense",
           "description": "Things happening now",
-          "signal_words": ["now", "today", "always", "usually", "every day", "often", "never"],
+          "signal_words": [
+            "now",
+            "today",
+            "always",
+            "usually",
+            "every day",
+            "often",
+            "never"
+          ],
           "rules": [
             "I/You/We/They → base verb (walk, eat, go)",
             "He/She/It → verb + s (walks, eats, goes)"
@@ -145,7 +273,14 @@
         {
           "name": "Future Tense",
           "description": "Things not yet done",
-          "signal_words": ["tomorrow", "next week", "soon", "later", "in the future", "will"],
+          "signal_words": [
+            "tomorrow",
+            "next week",
+            "soon",
+            "later",
+            "in the future",
+            "will"
+          ],
           "forms": [
             {
               "pattern": "will + base verb",
@@ -323,7 +458,8 @@
           "All three in ONE sentence"
         ]
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

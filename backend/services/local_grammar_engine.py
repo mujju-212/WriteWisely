@@ -87,7 +87,7 @@ TECH_ACRONYM_WHITELIST = frozenset({
     "api", "apis", "etl", "http", "https", "sftp", "uat", "eta", "sla", "sql",
     "otp", "json", "csv", "jwt", "sso", "rbac", "ci", "cd", "sdk", "cli",
     "ui", "ux", "kpi", "kpis", "saas", "b2b", "webhook", "webhooks", "cron",
-    "onboarding", "microservices", "throughput", "latency", "refactor",
+    "onboarding", "microservices", "fastapi", "upi", "aadhaar", "mongodb", "github", "gitlab", "microservice", "nextjs", "reactjs", "razorpay", "ondc", "gst", "ist", "django", "springboot", "postgres", "postgresql", "uvicorn", "vite", "spacy", "pydantic", "tailwind", "alembic", "celery", "throughput", "latency", "refactor",
     "repo", "prod", "devops", "oauth", "grpc", "graphql", "redis", "kafka",
     "docker", "kubernetes", "k8s", "aws", "gcp", "azure", "iam", "vpc",
     "qa", "rca", "pr", "prs", "mvp", "poc", "slas", "p0", "p1", "p2",

@@ -151,7 +151,8 @@
         ],
         "example": "It's clear the client's portal exceeded its rate limit, so we won't deploy until employees' tests pass."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

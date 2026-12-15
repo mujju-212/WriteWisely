@@ -80,7 +80,8 @@
         ],
         "example": "To keep Friday's release on track, I recommend moving the analytics export to Sprint 14—would you prefer that trade-off?"
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

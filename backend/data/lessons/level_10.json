@@ -107,7 +107,8 @@
         ],
         "example": "We accept the new schedule, as it will not affect the launch or cause a negative effect."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

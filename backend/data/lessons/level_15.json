@@ -87,7 +87,8 @@
         ],
         "example": "First, we migrated all frontend icons to local bundles. For example, FontAwesome now loads from our own assets folder. As a result, page load dropped by 400 ms. Next, we will enable strict CSP headers."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

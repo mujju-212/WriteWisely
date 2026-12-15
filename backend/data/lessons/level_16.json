@@ -146,7 +146,8 @@
         ],
         "example": "Latency spiked; therefore, we added caching. Meanwhile, QA verified the fallback path."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

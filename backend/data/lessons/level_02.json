@@ -34,18 +34,50 @@
         {
           "title": "Abbreviations",
           "items": [
-            { "abbr": "Dr.", "meaning": "Doctor" },
-            { "abbr": "Mr.", "meaning": "Mister" },
-            { "abbr": "Mrs.", "meaning": "Missus (married woman)" },
-            { "abbr": "Ms.", "meaning": "Miss (any woman)" },
-            { "abbr": "Prof.", "meaning": "Professor" },
-            { "abbr": "etc.", "meaning": "et cetera (and so on)" },
-            { "abbr": "e.g.", "meaning": "for example" },
-            { "abbr": "i.e.", "meaning": "that is" },
-            { "abbr": "vs.", "meaning": "versus" },
-            { "abbr": "approx.", "meaning": "approximately" }
+            {
+              "abbr": "Dr.",
+              "meaning": "Doctor"
+            },
+            {
+              "abbr": "Mr.",
+              "meaning": "Mister"
+            },
+            {
+              "abbr": "Mrs.",
+              "meaning": "Missus (married woman)"
+            },
+            {
+              "abbr": "Ms.",
+              "meaning": "Miss (any woman)"
+            },
+            {
+              "abbr": "Prof.",
+              "meaning": "Professor"
+            },
+            {
+              "abbr": "etc.",
+              "meaning": "et cetera (and so on)"
+            },
+            {
+              "abbr": "e.g.",
+              "meaning": "for example"
+            },
+            {
+              "abbr": "i.e.",
+              "meaning": "that is"
+            },
+            {
+              "abbr": "vs.",
+              "meaning": "versus"
+            },
+            {
+              "abbr": "approx.",
+              "meaning": "approximately"
+            }
           ],
-          "examples": ["Dr. Smith and Prof. Jones met at approx. 3 p.m."]
+          "examples": [
+            "Dr. Smith and Prof. Jones met at approx. 3 p.m."
+          ]
         },
         {
           "title": "Initials",
@@ -119,7 +151,24 @@
             "On the other hand, there are benefits.",
             "To be honest, I don't know the answer."
           ],
-          "intro_words": ["However", "Therefore", "Moreover", "Furthermore", "Nevertheless", "Meanwhile", "Consequently", "Finally", "First", "Second", "In addition", "On the other hand", "In conclusion", "As a result", "For example", "In fact"]
+          "intro_words": [
+            "However",
+            "Therefore",
+            "Moreover",
+            "Furthermore",
+            "Nevertheless",
+            "Meanwhile",
+            "Consequently",
+            "Finally",
+            "First",
+            "Second",
+            "In addition",
+            "On the other hand",
+            "In conclusion",
+            "As a result",
+            "For example",
+            "In fact"
+          ]
         },
         {
           "title": "Setting off Extra Information",
@@ -144,7 +193,10 @@
         {
           "description": "Comma splice (joining two sentences with ONLY a comma - no FANBOYS)",
           "wrong": "I was tired, I went to sleep.",
-          "right_options": ["I was tired, so I went to sleep.", "I was tired. I went to sleep."]
+          "right_options": [
+            "I was tired, so I went to sleep.",
+            "I was tired. I went to sleep."
+          ]
         },
         {
           "description": "Missing comma with FANBOYS",
@@ -176,9 +228,18 @@
       "indirect_questions": {
         "description": "An indirect question is when you REPORT or INCLUDE a question inside a statement. Do NOT use ?",
         "examples": [
-          { "wrong": "She asked me where was I going?", "right": "She asked me where I was going." },
-          { "wrong": "I wonder what is his name?", "right": "I wonder what his name is." },
-          { "wrong": "He asked whether I could help him?", "right": "He asked whether I could help him." }
+          {
+            "wrong": "She asked me where was I going?",
+            "right": "She asked me where I was going."
+          },
+          {
+            "wrong": "I wonder what is his name?",
+            "right": "I wonder what his name is."
+          },
+          {
+            "wrong": "He asked whether I could help him?",
+            "right": "He asked whether I could help him."
+          }
         ],
         "memory_trick": "If the sentence starts with 'I wonder...', 'He asked...', 'She questioned...' → It is INDIRECT → NO question mark!"
       }
@@ -252,34 +313,146 @@
       "job2_contractions": {
         "title": "Contractions (missing letters)",
         "list": [
-          { "contraction": "I'm", "full_form": "I am", "removed": "a" },
-          { "contraction": "I've", "full_form": "I have", "removed": "ha" },
-          { "contraction": "I'll", "full_form": "I will", "removed": "wi" },
-          { "contraction": "you're", "full_form": "you are", "removed": "a" },
-          { "contraction": "he's", "full_form": "he is", "removed": "i" },
-          { "contraction": "she's", "full_form": "she is", "removed": "i" },
-          { "contraction": "it's", "full_form": "it is", "removed": "i" },
-          { "contraction": "we're", "full_form": "we are", "removed": "a" },
-          { "contraction": "they're", "full_form": "they are", "removed": "a" },
-          { "contraction": "don't", "full_form": "do not", "removed": "o" },
-          { "contraction": "doesn't", "full_form": "does not", "removed": "o" },
-          { "contraction": "didn't", "full_form": "did not", "removed": "o" },
-          { "contraction": "won't", "full_form": "will not", "removed": "ill + o" },
-          { "contraction": "can't", "full_form": "cannot", "removed": "no" },
-          { "contraction": "couldn't", "full_form": "could not", "removed": "o" },
-          { "contraction": "wouldn't", "full_form": "would not", "removed": "o" },
-          { "contraction": "shouldn't", "full_form": "should not", "removed": "o" },
-          { "contraction": "isn't", "full_form": "is not", "removed": "o" },
-          { "contraction": "aren't", "full_form": "are not", "removed": "o" },
-          { "contraction": "wasn't", "full_form": "was not", "removed": "o" },
-          { "contraction": "weren't", "full_form": "were not", "removed": "o" },
-          { "contraction": "hasn't", "full_form": "has not", "removed": "o" },
-          { "contraction": "haven't", "full_form": "have not", "removed": "o" },
-          { "contraction": "let's", "full_form": "let us", "removed": "u" },
-          { "contraction": "that's", "full_form": "that is", "removed": "i" },
-          { "contraction": "there's", "full_form": "there is", "removed": "i" },
-          { "contraction": "what's", "full_form": "what is", "removed": "i" },
-          { "contraction": "who's", "full_form": "who is", "removed": "i" }
+          {
+            "contraction": "I'm",
+            "full_form": "I am",
+            "removed": "a"
+          },
+          {
+            "contraction": "I've",
+            "full_form": "I have",
+            "removed": "ha"
+          },
+          {
+            "contraction": "I'll",
+            "full_form": "I will",
+            "removed": "wi"
+          },
+          {
+            "contraction": "you're",
+            "full_form": "you are",
+            "removed": "a"
+          },
+          {
+            "contraction": "he's",
+            "full_form": "he is",
+            "removed": "i"
+          },
+          {
+            "contraction": "she's",
+            "full_form": "she is",
+            "removed": "i"
+          },
+          {
+            "contraction": "it's",
+            "full_form": "it is",
+            "removed": "i"
+          },
+          {
+            "contraction": "we're",
+            "full_form": "we are",
+            "removed": "a"
+          },
+          {
+            "contraction": "they're",
+            "full_form": "they are",
+            "removed": "a"
+          },
+          {
+            "contraction": "don't",
+            "full_form": "do not",
+            "removed": "o"
+          },
+          {
+            "contraction": "doesn't",
+            "full_form": "does not",
+            "removed": "o"
+          },
+          {
+            "contraction": "didn't",
+            "full_form": "did not",
+            "removed": "o"
+          },
+          {
+            "contraction": "won't",
+            "full_form": "will not",
+            "removed": "ill + o"
+          },
+          {
+            "contraction": "can't",
+            "full_form": "cannot",
+            "removed": "no"
+          },
+          {
+            "contraction": "couldn't",
+            "full_form": "could not",
+            "removed": "o"
+          },
+          {
+            "contraction": "wouldn't",
+            "full_form": "would not",
+            "removed": "o"
+          },
+          {
+            "contraction": "shouldn't",
+            "full_form": "should not",
+            "removed": "o"
+          },
+          {
+            "contraction": "isn't",
+            "full_form": "is not",
+            "removed": "o"
+          },
+          {
+            "contraction": "aren't",
+            "full_form": "are not",
+            "removed": "o"
+          },
+          {
+            "contraction": "wasn't",
+            "full_form": "was not",
+            "removed": "o"
+          },
+          {
+            "contraction": "weren't",
+            "full_form": "were not",
+            "removed": "o"
+          },
+          {
+            "contraction": "hasn't",
+            "full_form": "has not",
+            "removed": "o"
+          },
+          {
+            "contraction": "haven't",
+            "full_form": "have not",
+            "removed": "o"
+          },
+          {
+            "contraction": "let's",
+            "full_form": "let us",
+            "removed": "u"
+          },
+          {
+            "contraction": "that's",
+            "full_form": "that is",
+            "removed": "i"
+          },
+          {
+            "contraction": "there's",
+            "full_form": "there is",
+            "removed": "i"
+          },
+          {
+            "contraction": "what's",
+            "full_form": "what is",
+            "removed": "i"
+          },
+          {
+            "contraction": "who's",
+            "full_form": "who is",
+            "removed": "i"
+          }
         ]
       },
       "biggest_mistake": {
@@ -289,10 +462,19 @@
           "its = belonging to it (possession - NO apostrophe!)"
         ],
         "examples": [
-          { "sentence": "It's raining outside.", "explanation": "It is raining" },
-          { "sentence": "The dog wagged its tail.", "explanation": "tail belonging to it" }
+          {
+            "sentence": "It's raining outside.",
+            "explanation": "It is raining"
+          },
+          {
+            "sentence": "The dog wagged its tail.",
+            "explanation": "tail belonging to it"
+          }
         ],
-        "wrong_examples": ["The dog wagged it's tail.", "Its going to be a good day."],
+        "wrong_examples": [
+          "The dog wagged it's tail.",
+          "Its going to be a good day."
+        ],
         "memory_trick": "Replace with 'it is' in your sentence. If it makes sense → use it's. If it doesn't → use its."
       }
     }
@@ -335,7 +517,8 @@
           "One sentence with an apostrophe for possession"
         ]
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,

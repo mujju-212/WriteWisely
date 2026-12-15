@@ -98,7 +98,8 @@
         ],
         "example": "I didn't finish the report yesterday, so I am currently reviewing it and will send it tomorrow."
       }
-    ]
+    ],
+    "total_points": 20
   },
   "credits": {
     "lesson_complete": 10,
