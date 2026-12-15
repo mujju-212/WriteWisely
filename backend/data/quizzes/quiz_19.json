@@ -8,23 +8,23 @@
       "question": "What is the clearest replacement for 'Please do the needful'?",
       "options": [
         "Kindly do the needful ASAP.",
-        "Please approve the budget and sign the SOW by Thursday.",
+        "Action is requested on the same.",
         "Please do what is necessary.",
-        "Action is requested on the same."
+        "Please approve the budget and sign the SOW by Thursday."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "State the exact action and deadline instead of vague filler."
     },
     {
       "id": "l19q2",
       "question": "Why should you replace 'Kindly revert' with 'Please reply' for global teams?",
       "options": [
-        "It is too casual.",
         "In global/tech English, 'revert' means to undo or roll back to a previous state.",
+        "It is too casual.",
         "It is misspelled.",
         "It uses passive voice."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "In software and global English, 'revert' means undo (e.g., git revert), not reply."
     },
     {
@@ -44,11 +44,11 @@
       "question": "What is the global equivalent of 'prepone the meeting'?",
       "options": [
         "postpone earlier",
-        "move the meeting earlier",
         "before-pone the meeting",
+        "move the meeting earlier",
         "advance back the meeting"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Move earlier' or 'bring forward' is universally understood."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Replace 'I am out of station this week':",
       "options": [
         "I am off station this week.",
-        "I am out of the office / traveling this week.",
+        "I am unstationed this week.",
         "I am outside station this week.",
-        "I am unstationed this week."
+        "I am out of the office / traveling this week."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Out of the office' or 'traveling' is clear worldwide."
     },
     {
@@ -68,23 +68,23 @@
       "question": "Replace 'Please find attached herewith the same':",
       "options": [
         "Attached herewith please see the same.",
-        "I've attached the Q3 financial summary.",
+        "Herewith is attached the same.",
         "Find the same attached below.",
-        "Herewith is attached the same."
+        "I've attached the Q3 financial summary."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Name the actual attachment directly in active voice."
     },
     {
       "id": "l19q7",
       "question": "Which question sounds natural to a global client?",
       "options": [
-        "What is your good name?",
         "May I have your name?",
+        "What is your good name?",
         "Tell me your good name.",
         "Kindly share your good name."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'May I have your name?' is polite and standard."
     },
     {
@@ -92,23 +92,23 @@
       "question": "Why can overusing 'Kindly' sound stiff or commanding?",
       "options": [
         "It is not a real word.",
-        "In US/UK English, 'Kindly...' often reads as cold or slightly passive-aggressive compared to 'Could you please...'",
         "It is too informal.",
+        "In US/UK English, 'Kindly...' often reads as cold or slightly passive-aggressive compared to 'Could you please...'",
         "It breaks subject-verb agreement."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Use 'Please' or 'Could you' for warm, collaborative requests."
     },
     {
       "id": "l19q9",
       "question": "Replace 'I have a small doubt':",
       "options": [
-        "I am having a doubt.",
         "I have a quick question.",
+        "I am having a doubt.",
         "I am doubting this.",
         "I carry a small doubt."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "In global English, 'doubt' implies distrust; use 'question' for clarification."
     },
     {

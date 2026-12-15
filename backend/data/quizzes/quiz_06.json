@@ -8,11 +8,11 @@
       "question": "Which sentence uses capitalization correctly?",
       "options": [
         "I will meet the Manager on monday.",
-        "I will meet the manager on Monday.",
         "i will meet the manager on Monday.",
+        "I will meet the manager on Monday.",
         "I will meet the Manager on Monday."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Days of the week ('Monday') and 'I' are capitalized; general job titles ('manager') stay lowercase."
     },
     {
@@ -20,11 +20,11 @@
       "question": "Which sentence capitalizes the job title correctly?",
       "options": [
         "Please send the file to director Sharma.",
-        "Please send the file to Director Sharma.",
+        "Please send the file to Our Director.",
         "Please send the file to Sharma, our Director of sales.",
-        "Please send the file to Our Director."
+        "Please send the file to Director Sharma."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Capitalize a formal title when it appears directly before a person's name."
     },
     {
@@ -33,10 +33,10 @@
       "options": [
         "Tuesday",
         "October",
-        "Summer",
-        "Diwali"
+        "Diwali",
+        "Summer"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "Seasons (summer, winter, spring, autumn) are lowercase in standard English."
     },
     {
@@ -55,24 +55,24 @@
       "id": "l6q5",
       "question": "Which email opening is properly capitalized?",
       "options": [
-        "hi team, i have attached the deck.",
-        "Hi Team, I Have Attached The Deck.",
         "Hi team, I have attached the deck.",
+        "Hi Team, I Have Attached The Deck.",
+        "hi team, i have attached the deck.",
         "Hi team, i have attached the Deck."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "Capitalize only the first word of the greeting, the pronoun 'I', and proper nouns."
     },
     {
       "id": "l6q6",
       "question": "Identify the sentence with an unnecessary capital letter:",
       "options": [
-        "We moved our headquarters to Hyderabad.",
-        "She speaks English and Kannada fluently.",
         "The Client asked for a revised quote.",
+        "She speaks English and Kannada fluently.",
+        "We moved our headquarters to Hyderabad.",
         "Our audit starts on Wednesday."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "'Client' is a common noun and should be lowercase mid-sentence."
     },
     {
@@ -80,11 +80,11 @@
       "question": "How should a title after a name be written?",
       "options": [
         "Arjun Mehta, Marketing Manager, led the pitch.",
-        "Arjun Mehta, marketing manager, led the pitch.",
         "Arjun mehta, marketing manager, led the pitch.",
+        "Arjun Mehta, marketing manager, led the pitch.",
         "arjun Mehta, marketing manager, led the pitch."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "In running prose, a job title following a name is generally lowercase."
     },
     {
@@ -92,11 +92,11 @@
       "question": "Which sentence is completely correct?",
       "options": [
         "We hired two Interns from IIT madras.",
-        "We hired two interns from IIT Madras.",
+        "We hired two Interns from IIT Madras.",
         "We hired two interns from iit Madras.",
-        "We hired two Interns from IIT Madras."
+        "We hired two interns from IIT Madras."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'IIT Madras' is a proper noun; 'interns' is a common noun."
     },
     {
@@ -104,11 +104,11 @@
       "question": "Which of these is a proper noun that must be capitalized?",
       "options": [
         "company",
-        "engineer",
         "Bengaluru",
+        "engineer",
         "quarter"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "City names like 'Bengaluru' are proper nouns and always capitalized."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Choose the best subject line in sentence case:",
       "options": [
         "Action Required: Please Review The Q3 Budget By Friday",
-        "Action required: Please review the Q3 budget by Friday",
         "action required: please review the q3 budget by friday",
+        "Action required: Please review the Q3 budget by Friday",
         "Action Required: please Review the Q3 Budget by friday"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Sentence case capitalizes the first word, words after a colon (optional/standard), acronyms ('Q3'), and days ('Friday')."
     }
   ]

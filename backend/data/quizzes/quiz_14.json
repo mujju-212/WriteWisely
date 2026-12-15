@@ -7,12 +7,12 @@
       "id": "l14q1",
       "question": "Fill in the blank: 'Automated tests ___ that regressions are caught early.'",
       "options": [
-        "assure",
         "ensure",
+        "assure",
         "insure",
         "sure"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Ensure' means to make certain an outcome happens."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Choose the right word: 'We received ___ complaints after the UI overhaul.'",
       "options": [
         "less",
-        "fewer",
         "lesser",
+        "fewer",
         "fewest than"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Complaints' are countable -> 'fewer'."
     },
     {
@@ -44,11 +44,11 @@
       "question": "Choose the right word: 'Could you ___ us on the compliance timeline?'",
       "options": [
         "advice",
-        "advise",
+        "advising",
         "advices",
-        "advising"
+        "advise"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Verb form = 'advise'."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Choose the right word: 'FastAPI is much faster ___ our legacy service.'",
       "options": [
         "then",
-        "than",
         "that",
+        "than",
         "when"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Comparisons always use 'than'."
     },
     {
@@ -68,23 +68,23 @@
       "question": "Which word means 'a fundamental rule or belief'?",
       "options": [
         "principal",
-        "principle",
+        "principals",
         "principally",
-        "principals"
+        "principle"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "PrinciPLE = ruLE."
     },
     {
       "id": "l14q7",
       "question": "Fill in the blank: 'Her visual design skills ___ his backend architecture.'",
       "options": [
-        "compliment",
         "complement",
+        "compliment",
         "compliant",
         "complete"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Complement' means to enhance or complete as a pair."
     },
     {
@@ -104,11 +104,11 @@
       "question": "Fill in the blank: 'First validate the schema, ___ run the migration.'",
       "options": [
         "than",
-        "then",
+        "thus than",
         "that",
-        "thus than"
+        "then"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Time/sequence uses 'then'."
     },
     {

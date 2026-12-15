@@ -44,11 +44,11 @@
       "question": "Upgrade 'The results are super good':",
       "options": [
         "The results are really awesome.",
-        "The results show a statistically significant 18% gain.",
+        "The results are goodish.",
         "The results are totally great.",
-        "The results are goodish."
+        "The results show a statistically significant 18% gain."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Quantify the outcome objectively."
     },
     {
@@ -68,11 +68,11 @@
       "question": "What is 'over-hedging'?",
       "options": [
         "Citing two sources",
-        "Stacking weak hedges ('It might possibly perhaps seem to suggest...')",
+        "Writing in active voice",
         "Using numbers in a paragraph",
-        "Writing in active voice"
+        "Stacking weak hedges ('It might possibly perhaps seem to suggest...')"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Use one clean hedge ('suggests'), not three stacked together."
     },
     {
@@ -80,11 +80,11 @@
       "question": "Which verb best reports a verified benchmark measurement?",
       "options": [
         "guesses",
-        "demonstrates",
+        "hopes",
         "feels",
-        "hopes"
+        "demonstrates"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Demonstrates' or 'shows' fits verified test measurements."
     },
     {
@@ -92,23 +92,23 @@
       "question": "Why should analytical reports state limitations explicitly?",
       "options": [
         "To make the report longer",
-        "To build reader trust and define where conclusions apply",
         "To undermine the entire paper",
+        "To build reader trust and define where conclusions apply",
         "Because grammar rules require it"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Transparent scope strengthens credibility."
     },
     {
       "id": "l26q9",
       "question": "Replace 'a lot of users':",
       "options": [
-        "tons of users",
         "68% of surveyed users (n = 340)",
+        "tons of users",
         "many many users",
         "bunch of users"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Concrete figures beat vague quantifiers."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Which transition cleanly introduces a counter-finding?",
       "options": [
         "Furthermore",
-        "However",
         "For example",
+        "However",
         "Similarly"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'However' signals an opposing finding or nuance."
     }
   ]

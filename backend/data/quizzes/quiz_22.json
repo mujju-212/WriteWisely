@@ -8,11 +8,11 @@
       "question": "Replace 'due to the fact that' in one word:",
       "options": [
         "however",
-        "because",
         "therefore",
+        "because",
         "although"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Because' says the exact same thing in 1 word instead of 5."
     },
     {
@@ -20,11 +20,11 @@
       "question": "Which sentence eliminates the 'zombie noun' (nominalization)?",
       "options": [
         "We conducted an evaluation of the vendor.",
-        "We made an evaluation of the vendor.",
         "We evaluated the vendor.",
+        "We made an evaluation of the vendor.",
         "An evaluation was performed by us."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "'Evaluated' turns a bloated noun phrase back into an active verb."
     },
     {
@@ -32,47 +32,47 @@
       "question": "Which phrase contains a redundancy?",
       "options": [
         "annual budget",
-        "future plans",
+        "weekly sync",
         "quarterly target",
-        "weekly sync"
+        "future plans"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "All plans are about the future—just say 'plans'."
     },
     {
       "id": "l22q4",
       "question": "Replace 'at this point in time':",
       "options": [
-        "currently / now",
         "in the present moment of time",
+        "currently / now",
         "heretofore",
         "subsequently"
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "1 word instead of 5."
     },
     {
       "id": "l22q5",
       "question": "Replace 'utilize' in plain business English:",
       "options": [
-        "leverage",
         "use",
+        "leverage",
         "operationalize",
         "effectuate"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Use' is clearer and less pretentious than 'utilize'."
     },
     {
       "id": "l22q6",
       "question": "Trim: 'In order to pass the test, study daily.'",
       "options": [
-        "To pass the test, study daily.",
+        "Passing the test is in order to study daily.",
         "For the purpose of passing the test, study daily.",
         "So as in order to pass the test, study daily.",
-        "Passing the test is in order to study daily."
+        "To pass the test, study daily."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "'In order to' almost always shrinks cleanly to 'to'."
     },
     {
@@ -104,23 +104,23 @@
       "question": "What is a 'nominalization' (zombie noun)?",
       "options": [
         "A proper noun",
-        "A strong verb turned into a heavy noun ('decide' -> 'make a decision')",
         "A plural acronym",
+        "A strong verb turned into a heavy noun ('decide' -> 'make a decision')",
         "A technical variable name"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Unpacking nominalizations immediately revitalizes prose."
     },
     {
       "id": "l22q10",
       "question": "Why does plain English work better for executive readers?",
       "options": [
-        "It reduces reading time and eliminates ambiguity.",
-        "It hides important metrics.",
         "It avoids using verbs.",
+        "It hides important metrics.",
+        "It reduces reading time and eliminates ambiguity.",
         "It requires less fact-checking."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Executives reward clarity and speed."
     }
   ]

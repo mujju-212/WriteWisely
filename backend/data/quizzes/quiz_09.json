@@ -8,11 +8,11 @@
       "question": "Which sentence is grammatically correct?",
       "options": [
         "I am having two years of experience.",
-        "I have two years of experience.",
         "I having two years of experience.",
+        "I have two years of experience.",
         "I am have two years of experience."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Have' (possession/experience) is a stative verb and uses simple present."
     },
     {
@@ -43,12 +43,12 @@
       "id": "l9q4",
       "question": "Fill in the blank: 'Our team ___ a standup every morning at 10 AM.'",
       "options": [
-        "is having",
         "holds",
+        "is having",
         "held",
         "holding"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Recurring habits/schedules use simple present."
     },
     {
@@ -57,10 +57,10 @@
       "options": [
         "runs",
         "ran",
-        "is running",
-        "will ran"
+        "will ran",
+        "is running"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "'Right now' signals an active ongoing action -> present continuous."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Which sentence matches the time signal 'last Friday'?",
       "options": [
         "We finalize the contract last Friday.",
-        "We finalized the contract last Friday.",
+        "We will finalize the contract last Friday.",
         "We are finalizing the contract last Friday.",
-        "We will finalize the contract last Friday."
+        "We finalized the contract last Friday."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Completed past events with a specific past time use simple past."
     },
     {
@@ -91,12 +91,12 @@
       "id": "l9q8",
       "question": "Choose the correct third-person singular present sentence:",
       "options": [
-        "This API return JSON responses.",
         "This API returns JSON responses.",
+        "This API return JSON responses.",
         "This API returning JSON responses.",
         "This API is return JSON responses."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Singular third-person subjects ('This API') add '-s' in simple present."
     },
     {
@@ -116,11 +116,11 @@
       "question": "When IS 'having' acceptable in continuous tense?",
       "options": [
         "When describing ownership ('I am having a laptop')",
-        "When describing an active experience ('We are having a meeting right now')",
         "When describing family ('I am having two sisters')",
+        "When describing an active experience ('We are having a meeting right now')",
         "Never under any circumstance"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Having' works for active events/experiences (having lunch, having a meeting), not static possession."
     }
   ]

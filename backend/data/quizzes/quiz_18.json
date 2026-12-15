@@ -7,12 +7,12 @@
       "id": "l18q1",
       "question": "Which sentence is correct in global English?",
       "options": [
-        "Let's discuss about the pricing tier.",
         "Let's discuss the pricing tier.",
+        "Let's discuss about the pricing tier.",
         "Let's discuss on the pricing tier.",
         "Let's discuss over the pricing tier."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Discuss' already means 'talk about'—no preposition needed."
     },
     {
@@ -20,11 +20,11 @@
       "question": "Choose the correct phrase:",
       "options": [
         "cope up with stress",
-        "cope with stress",
+        "cope over stress",
         "cope on with stress",
-        "cope over stress"
+        "cope with stress"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "The standard idiom is 'cope with' (no 'up')."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Which sentence avoids redundancy?",
       "options": [
         "Please revert back with your confirmation.",
-        "Please repeat again what you said.",
         "Please reply with your confirmation.",
+        "Please repeat again what you said.",
         "Please return back the badge."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "'Revert back', 'repeat again', and 'return back' are all redundant."
     },
     {
@@ -44,11 +44,11 @@
       "question": "Fill in the blank: 'Every vendor must comply ___ our security policy.'",
       "options": [
         "to",
-        "with",
         "on",
+        "with",
         "for"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Comply' always pairs with 'with'."
     },
     {
@@ -67,12 +67,12 @@
       "id": "l18q6",
       "question": "Choose the correct time prepositions: 'The launch is ___ Monday ___ 10 AM ___ October.'",
       "options": [
-        "on / at / in",
-        "in / on / at",
         "at / on / in",
+        "in / on / at",
+        "on / at / in",
         "on / in / at"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "ON days, AT exact times, IN months/years."
     },
     {
@@ -80,11 +80,11 @@
       "question": "Fix: 'We ordered for five new monitors.'",
       "options": [
         "We ordered about five new monitors.",
-        "We ordered five new monitors.",
+        "We ordered on five new monitors.",
         "We ordered to five new monitors.",
-        "We ordered on five new monitors."
+        "We ordered five new monitors."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Order' as a verb takes a direct object without 'for'."
     },
     {
@@ -93,10 +93,10 @@
       "options": [
         "of",
         "to",
-        "for",
-        "with"
+        "with",
+        "for"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "'Responsible for' + noun/gerund."
     },
     {
@@ -104,23 +104,23 @@
       "question": "Choose the right phrase: 'The team will arrive ___ Bengaluru tonight and arrive ___ the venue at 9 AM.'",
       "options": [
         "at / in",
-        "in / at",
         "to / at",
+        "in / at",
         "on / in"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Arrive IN cities/countries; arrive AT specific buildings/venues."
     },
     {
       "id": "l18q10",
       "question": "Fix: 'Please emphasize on the user benefits.'",
       "options": [
-        "Please emphasize about the user benefits.",
         "Please emphasize the user benefits.",
+        "Please emphasize about the user benefits.",
         "Please emphasize over the user benefits.",
         "Please emphasize to the user benefits."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Emphasize' (verb) takes a direct object with no 'on'."
     }
   ]

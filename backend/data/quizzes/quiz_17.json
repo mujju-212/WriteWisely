@@ -8,11 +8,11 @@
       "question": "Which sentence is correct?",
       "options": [
         "I have submitted the invoice yesterday.",
-        "I submitted the invoice yesterday.",
+        "I was submit the invoice yesterday.",
         "I had submit the invoice yesterday.",
-        "I was submit the invoice yesterday."
+        "I submitted the invoice yesterday."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "A finished past time marker ('yesterday') requires Simple Past."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Choose 'since' or 'for': 'The service has been running smoothly ___ six months.'",
       "options": [
         "since",
-        "for",
+        "during",
         "from",
-        "during"
+        "for"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Six months' is a duration -> use 'for'."
     },
     {
@@ -44,23 +44,23 @@
       "question": "Choose 'since' or 'for': 'We have tracked this KPI ___ Q1 2025.'",
       "options": [
         "for",
-        "since",
         "during",
+        "since",
         "until"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Q1 2025' is a starting point -> use 'since'."
     },
     {
       "id": "l17q5",
       "question": "Which sentence uses Past Perfect correctly for the earlier of two past events?",
       "options": [
-        "Before the client called, we had already fixed the outage.",
-        "Before the client called, we have already fixed the outage.",
         "Before the client had called, we fix the outage.",
+        "Before the client called, we have already fixed the outage.",
+        "Before the client called, we had already fixed the outage.",
         "Before the client calls, we had fixed the outage."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "'had already fixed' happened before 'called'."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Fill in the blank: 'Has the legal team approved the NDA ___?'",
       "options": [
         "yesterday",
-        "last week",
         "yet",
+        "last week",
         "ago"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "'Yet' pairs naturally with Present Perfect questions."
     },
     {
@@ -91,12 +91,12 @@
       "id": "l17q8",
       "question": "Fill in the blank: 'We ___ three major releases so far this year.'",
       "options": [
-        "shipped",
         "have shipped",
+        "shipped",
         "are shipping",
         "had ship"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'So far this year' connects past actions up to the present -> Present Perfect."
     },
     {
@@ -104,11 +104,11 @@
       "question": "Identify the error: 'They have launched the product in January 2024.'",
       "options": [
         "Wrong preposition",
-        "Present perfect cannot pair with a finished past date ('in January 2024')",
         "'Launched' is misspelled",
+        "Present perfect cannot pair with a finished past date ('in January 2024')",
         "Missing article"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Use Simple Past: 'They launched the product in January 2024.'"
     },
     {

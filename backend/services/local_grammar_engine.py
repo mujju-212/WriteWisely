@@ -83,6 +83,16 @@ DEFAULT_SPELLING_HINTS = {
     "tomorow": "tomorrow",
 }
 
+TECH_ACRONYM_WHITELIST = frozenset({
+    "api", "apis", "etl", "http", "https", "sftp", "uat", "eta", "sla", "sql",
+    "otp", "json", "csv", "jwt", "sso", "rbac", "ci", "cd", "sdk", "cli",
+    "ui", "ux", "kpi", "kpis", "saas", "b2b", "webhook", "webhooks", "cron",
+    "onboarding", "microservices", "throughput", "latency", "refactor",
+    "repo", "prod", "devops", "oauth", "grpc", "graphql", "redis", "kafka",
+    "docker", "kubernetes", "k8s", "aws", "gcp", "azure", "iam", "vpc",
+    "qa", "rca", "pr", "prs", "mvp", "poc", "slas", "p0", "p1", "p2",
+})
+
 WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 SENTENCE_RE = re.compile(r"[^.!?]+[.!?]?")
 
@@ -282,7 +292,7 @@ class LocalGrammarEngine:
         for match in WORD_RE.finditer(text):
             token = match.group(0)
             lower = token.lower()
-            if len(lower) < 2 or not lower.isalpha():
+            if len(lower) < 2 or not lower.isalpha() or lower in TECH_ACRONYM_WHITELIST:
                 continue
 
             span = (match.start(), match.end())

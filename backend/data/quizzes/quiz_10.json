@@ -20,11 +20,11 @@
       "question": "Fill in the blank: 'The positive ___ of the redesign showed up in week two.'",
       "options": [
         "affect",
-        "effect",
+        "affects",
         "affecting",
-        "affects"
+        "effect"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "You need a noun meaning 'result' -> 'effect'."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Choose the right word: 'If we miss this SLA, we may ___ the contract.'",
       "options": [
         "loose",
-        "lose",
+        "lost",
         "loosen",
-        "lost"
+        "lose"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Lose' means to fail to keep; 'loose' means not tight."
     },
     {
@@ -44,11 +44,11 @@
       "question": "Choose the right word: 'All engineers ___ Priya have completed security training.'",
       "options": [
         "accept",
-        "except",
         "expect",
+        "except",
         "aspect"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Except' means 'excluding'."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Which word refers to notebooks, pens, and envelopes?",
       "options": [
         "stationary",
-        "stationery",
         "stationing",
+        "stationery",
         "stationed"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "StationEry = Envelopes and office supplies."
     },
     {
@@ -80,35 +80,35 @@
       "question": "Which sentence combines Levels 1–10 rules with ZERO errors?",
       "options": [
         "Its quite clear the delay didnt effect an client.",
-        "It's quite clear the delay didn't affect the client.",
+        "It's quiet clear the delay didn't effect the client.",
         "Its quiet clear the delay didn't affect the Client.",
-        "It's quiet clear the delay didn't effect the client."
+        "It's quite clear the delay didn't affect the client."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Correct contraction ('It's'), adverb ('quite'), base verb after 'didn't' ('affect'), and article ('the client')."
     },
     {
       "id": "l10q8",
       "question": "Fill in the blank: 'We are happy to ___ your offer and start on Monday.'",
       "options": [
-        "except",
         "accept",
+        "except",
         "expect",
         "aspect"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Accept' means to agree to receive."
     },
     {
       "id": "l10q9",
       "question": "Identify the sentence with a homophone mistake:",
       "options": [
-        "The team had a quiet celebration.",
+        "We cannot afford to loose another sprint.",
         "That policy had an immediate effect.",
         "Make sure no loose ends remain before release.",
-        "We cannot afford to loose another sprint."
+        "The team had a quiet celebration."
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": "'loose' should be 'lose'."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Fill in the blank: 'The demo went ___ smoothly despite an ___ delay.'",
       "options": [
         "quiet / hour",
-        "quite / hour's",
         "quite / hour",
+        "quite / hour's",
         "quiet / hours"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Quite' = fairly/very; 'an hour's delay' = singular possessive duration."
     }
   ]

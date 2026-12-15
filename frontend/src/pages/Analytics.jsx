@@ -683,9 +683,9 @@ export default function Analytics() {
                       <div key={t.type}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.77rem', fontWeight: 600, marginBottom: 4 }}>
                           <span style={{ color: 'var(--text-dark)', textTransform: 'capitalize' }}>{t.type}</span>
-                          <span style={{ color: '#10B981' }}>{t.avg_score}/10 · {t.count}×</span>
+                          <span style={{ color: '#10B981' }}>{t.avg_score != null ? `${t.avg_score}/10` : 'Pending'} · {t.count}×</span>
                         </div>
-                        <ProgressBar value={t.avg_score} max={10} color="#10B981" height={6} />
+                        <ProgressBar value={t.avg_score ?? 0} max={10} color="#10B981" height={6} />
                       </div>
                     ))}
                   </div>

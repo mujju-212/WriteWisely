@@ -7,24 +7,24 @@
       "id": "l23q1",
       "question": "Which compound modifier is hyphenated correctly?",
       "options": [
-        "a highly-reliable API",
         "a high-reliability API",
+        "a highly-reliable API",
         "a widely-used library",
         "a newly-hired engineer"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Never hyphenate '-ly' adverbs; 'high-reliability' before a noun takes a hyphen."
     },
     {
       "id": "l23q2",
       "question": "Which mark is designed for number and date ranges like '2024–2026'?",
       "options": [
-        "Hyphen (-)",
         "En dash (–)",
+        "Hyphen (-)",
         "Em dash (—)",
         "Underscore (_)"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "The en dash (–) represents 'to/through' in ranges."
     },
     {
@@ -32,35 +32,35 @@
       "question": "Which sentence uses an em dash (—) effectively?",
       "options": [
         "The release—fixed—three bugs—today.",
-        "Only one metric dropped—checkout latency.",
+        "See pages 1—5.",
         "We—deployed the patch.",
-        "See pages 1—5."
+        "Only one metric dropped—checkout latency."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "An em dash cleanly spotlights a punchy reveal or aside."
     },
     {
       "id": "l23q4",
       "question": "Choose the correct sentence:",
       "options": [
-        "We need an up-to-date architecture diagram.",
-        "We need an up to date architecture diagram.",
         "The diagram is up-to-date.",
+        "We need an up to date architecture diagram.",
+        "We need an up-to-date architecture diagram.",
         "Both A and C are wrong."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Hyphenate 'up-to-date' before a noun; leave 'up to date' open after a linking verb."
     },
     {
       "id": "l23q5",
       "question": "Why is 'small-business owner' different from 'small business owner'?",
       "options": [
-        "They mean the exact same thing.",
         "The hyphen clarifies they own a small business, not that the owner is physically small.",
+        "They mean the exact same thing.",
         "Hyphens are optional everywhere.",
         "Only British English uses hyphens."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Compound hyphens prevent humorous misreadings."
     },
     {
@@ -91,12 +91,12 @@
       "id": "l23q8",
       "question": "Fix: 'The workshop runs from 2–4 PM.'",
       "options": [
-        "The workshop runs 2–4 PM (or 'from 2 to 4 PM').",
-        "The workshop runs from 2—4 PM.",
         "The workshop runs from 2-4 PM.",
+        "The workshop runs from 2—4 PM.",
+        "The workshop runs 2–4 PM (or 'from 2 to 4 PM').",
         "No change needed—'from' always pairs with an en dash."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Don't pair 'from' with an en dash; use 'from 2 to 4 PM' or '2–4 PM'."
     },
     {
@@ -105,22 +105,22 @@
       "options": [
         "decision-making process",
         "fast-paced sprint",
-        "fully-automated pipeline",
-        "user-facing dashboard"
+        "user-facing dashboard",
+        "fully-automated pipeline"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "'Fully' is an '-ly' adverb -> 'fully automated pipeline'."
     },
     {
       "id": "l23q10",
       "question": "Choose the cleanest sentence:",
       "options": [
-        "We built a real-time, zero-CDN bundle—cutting load time by 40%.",
+        "We built a real-time-zero-CDN bundle.",
         "We built a real time, zero CDN bundle -- cutting load time by 40%.",
         "We built a really-fast bundle—cutting—load time.",
-        "We built a real-time-zero-CDN bundle."
+        "We built a real-time, zero-CDN bundle—cutting load time by 40%."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "Proper compound hyphens + clean em dash."
     }
   ]

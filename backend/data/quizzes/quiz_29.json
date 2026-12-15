@@ -20,23 +20,23 @@
       "question": "What should Pass 1 (Structural Edit) focus on?",
       "options": [
         "Commas and apostrophes",
-        "BLUF order, clear ask, and logical paragraph unity",
         "Font size",
+        "BLUF order, clear ask, and logical paragraph unity",
         "Hyphens"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Fix the big picture before polishing sentences you might delete."
     },
     {
       "id": "l29q3",
       "question": "Which technique catches skipped words and awkward rhythm fastest?",
       "options": [
-        "Reading your draft aloud (or mouthing the words)",
         "Skimming quickly in silence",
+        "Reading your draft aloud (or mouthing the words)",
         "Checking only the subject line",
         "Increasing font size only"
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Your ear catches missing words and clunky phrasing your eyes auto-correct."
     },
     {
@@ -55,12 +55,12 @@
       "id": "l29q5",
       "question": "Which check belongs in your final 10-second Pre-Send Sweep?",
       "options": [
-        "Recipient name spelling, date/day alignment, numbers, and attachments",
-        "Rewriting the whole argument",
         "Adding more buzzwords",
+        "Rewriting the whole argument",
+        "Recipient name spelling, date/day alignment, numbers, and attachments",
         "Changing active voice to passive"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Those four errors cause the highest embarrassment in workplace emails."
     },
     {
@@ -68,23 +68,23 @@
       "question": "Spot the subtle error: 'Let's meet on Monday, October 12 (which is actually a Tuesday).' What check catches this?",
       "options": [
         "Spellcheck",
-        "Calendar/date-weekday verification",
+        "Homophone check",
         "Parallelism check",
-        "Homophone check"
+        "Calendar/date-weekday verification"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Always verify that the weekday matches the calendar date."
     },
     {
       "id": "l29q7",
       "question": "Which sentence survived a clean 3-pass edit?",
       "options": [
-        "After auditing the app, we cut load time by 42% and removed all external CDNs.",
+        "After auditing the app, it's load time was cut by 42%.",
         "After auditing the app, load time was cut by 42% and removing CDNs.",
         "Auditing the app, we have cut load time yesterday by 42%.",
-        "After auditing the app, it's load time was cut by 42%."
+        "After auditing the app, we cut load time by 42% and removed all external CDNs."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "No dangling modifier, active voice, parallel verbs, crisp numbers."
     },
     {
@@ -103,24 +103,24 @@
       "id": "l29q9",
       "question": "What does Pass 2 (Clarity & Style) target?",
       "options": [
-        "Wordiness, passive voice, weak verbs, and dated Indianisms",
         "Email signature logo",
+        "Wordiness, passive voice, weak verbs, and dated Indianisms",
         "Attachment file size",
         "CC list"
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Pass 2 tightens sentences for punch and clarity."
     },
     {
       "id": "l29q10",
       "question": "What is the best habit before sending a high-stakes client email?",
       "options": [
-        "Hit Send immediately while typing fast",
         "Step away for 2 minutes, then read it from the recipient's point of view",
+        "Hit Send immediately while typing fast",
         "Add three exclamation marks",
         "Make it twice as long"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Fresh eyes catch tone and clarity issues instantly."
     }
   ]

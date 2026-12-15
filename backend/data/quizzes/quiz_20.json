@@ -8,23 +8,23 @@
       "question": "Which sentence has ZERO errors?",
       "options": [
         "We have discussed about the issue yesterday.",
-        "We discussed the issue yesterday; however, one edge case remains.",
         "We discussed the issue yesterday, however, one edge case remains.",
+        "We discussed the issue yesterday; however, one edge case remains.",
         "We have discussed the issue yesterday; however, one edge case remains."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Simple past with 'yesterday', no 'about' after 'discuss', and proper semicolon before 'however'."
     },
     {
       "id": "l20q2",
       "question": "Fix: 'Having deployed the fix, the alert stopped firing.'",
       "options": [
-        "Having deployed the fix, DevOps saw the alert stop firing.",
+        "Deployed the fix, the alert stopped.",
         "The alert stopped firing, having deployed the fix.",
         "Having deployed, the fix stopped the alert.",
-        "Deployed the fix, the alert stopped."
+        "Having deployed the fix, DevOps saw the alert stop firing."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "DevOps—not the alert—deployed the fix."
     },
     {
@@ -43,12 +43,12 @@
       "id": "l20q4",
       "question": "Fix: 'She is managing the account since two years.'",
       "options": [
-        "She has been managing the account for two years.",
         "She has been managing the account since two years.",
+        "She has been managing the account for two years.",
         "She managed the account since two years.",
         "She is managing the account for two years."
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Present perfect continuous + 'for' + duration."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Which sentence uses a colon properly?",
       "options": [
         "Our goals are: speed, clarity, and security.",
-        "We focus on three goals: speed, clarity, and security.",
         "We focus on: speed, clarity, and security.",
+        "We focus on three goals: speed, clarity, and security.",
         "Three goals: speed, clarity, and security."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Complete clause before the colon."
     },
     {
@@ -79,24 +79,24 @@
       "id": "l20q7",
       "question": "Which sentence uses active voice effectively?",
       "options": [
-        "The migration was completed by our team in two hours.",
         "Our team completed the migration in two hours.",
+        "The migration was completed by our team in two hours.",
         "It was decided by us to complete the migration.",
         "Completion of the migration was done by our team."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Direct subject-verb-object structure."
     },
     {
       "id": "l20q8",
       "question": "Choose the correct preposition: 'The cluster easily copes ___ peak traffic and complies ___ SOC 2.'",
       "options": [
-        "up with / to",
         "with / with",
+        "up with / to",
         "with / to",
         "up with / with"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Cope with' and 'comply with'."
     },
     {
@@ -104,23 +104,23 @@
       "question": "Which transition fits? 'The query had no index; ___, response time hit 4 seconds.'",
       "options": [
         "however",
-        "consequently",
+        "nevertheless",
         "meanwhile",
-        "nevertheless"
+        "consequently"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Cause -> direct effect = 'consequently'."
     },
     {
       "id": "l20q10",
       "question": "Which sentence is the strongest topic sentence for a status update?",
       "options": [
-        "I am writing to share some updates on the pilot.",
         "Week 2 pilot completion reached 92%, up 18 points from Week 1.",
+        "I am writing to share some updates on the pilot.",
         "Here is a quick note about our students.",
         "Regarding the pilot, things are going okay."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Leads with the concrete headline metric immediately."
     }
   ]

@@ -57,14 +57,20 @@ async def update_daily_stats_after_activity(
     """Called after every user action to update daily_stats."""
     today = date.today().isoformat()
 
+    dur_min = round(float(data.get("duration_minutes") or 0), 2)
+    errors_fixed = int(data.get("errors_fixed", 0) or 0)
+
     if activity_type == "lesson":
+        dur = dur_min if dur_min > 0 else 4.0
         await db.daily_stats.update_one(
             {"user_id": user_id, "date": today},
             {
                 "$inc": {
                     "learning.lessons_completed": 1,
                     "learning.credits_earned": data.get("credits", 0),
-                    "totals.total_credits": data.get("credits", 0)
+                    "learning.time_spent_minutes": dur,
+                    "totals.total_credits": data.get("credits", 0),
+                    "totals.total_time_minutes": dur,
                 },
                 "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
             },
@@ -72,6 +78,7 @@ async def update_daily_stats_after_activity(
         )
 
     elif activity_type == "quiz":
+        dur = dur_min if dur_min > 0 else 3.0
         await db.daily_stats.update_one(
             {"user_id": user_id, "date": today},
             {
@@ -80,7 +87,9 @@ async def update_daily_stats_after_activity(
                     "learning.quiz_correct": data.get("score", 0),
                     "learning.quiz_total": data.get("total", 0),
                     "learning.credits_earned": data.get("credits", 0),
-                    "totals.total_credits": data.get("credits", 0)
+                    "learning.time_spent_minutes": dur,
+                    "totals.total_credits": data.get("credits", 0),
+                    "totals.total_time_minutes": dur,
                 },
                 "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
             },
@@ -88,6 +97,7 @@ async def update_daily_stats_after_activity(
         )
 
     elif activity_type == "assignment":
+        dur = dur_min if dur_min > 0 else 5.0
         error_counts = data.get("error_counts", {})
         await db.daily_stats.update_one(
             {"user_id": user_id, "date": today},
@@ -95,8 +105,11 @@ async def update_daily_stats_after_activity(
                 "$inc": {
                     "learning.assignments_completed": 1,
                     "learning.credits_earned": data.get("credits", 0),
+                    "learning.time_spent_minutes": dur,
                     "totals.total_credits": data.get("credits", 0),
+                    "totals.total_time_minutes": dur,
                     "errors.total_made": data.get("total_errors", 0),
+                    "errors.total_fixed": errors_fixed,
                     "errors.by_type.spelling": error_counts.get("spelling", 0),
                     "errors.by_type.grammar": error_counts.get("grammar", 0),
                     "errors.by_type.punctuation": error_counts.get("punctuation", 0),
@@ -112,6 +125,7 @@ async def update_daily_stats_after_activity(
         words = data.get("words", 0)
         credits = data.get("credits", 0)
         error_counts = data.get("error_counts", {})
+        dur = dur_min if dur_min > 0 else round(max(2.0, words / 25.0), 1)
 
         await db.daily_stats.update_one(
             {"user_id": user_id, "date": today},
@@ -120,9 +134,12 @@ async def update_daily_stats_after_activity(
                     "practice.tasks_completed": 1,
                     "practice.words_written": words,
                     "practice.credits_earned": credits,
+                    "practice.time_spent_minutes": dur,
                     "totals.total_credits": credits,
                     "totals.total_words": words,
+                    "totals.total_time_minutes": dur,
                     "errors.total_made": data.get("total_errors", 0),
+                    "errors.total_fixed": errors_fixed,
                     "errors.by_type.spelling": error_counts.get("spelling", 0),
                     "errors.by_type.grammar": error_counts.get("grammar", 0),
                     "errors.by_type.punctuation": error_counts.get("punctuation", 0),

@@ -7,24 +7,24 @@
       "id": "l13q1",
       "question": "Which sentence is in active voice?",
       "options": [
-        "The report was finalized by Kiran.",
         "Kiran finalized the report.",
+        "The report was finalized by Kiran.",
         "The report is being finalized.",
         "It was decided to finalize the report."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Subject ('Kiran') directly performs the verb ('finalized')."
     },
     {
       "id": "l13q2",
       "question": "Convert to active voice: 'The API key was rotated by DevOps.'",
       "options": [
-        "DevOps rotated the API key.",
-        "The API key rotated DevOps.",
         "DevOps was rotating by the API key.",
+        "The API key rotated DevOps.",
+        "DevOps rotated the API key.",
         "Rotating the API key was done by DevOps."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Put the doer ('DevOps') in the subject position."
     },
     {
@@ -55,12 +55,12 @@
       "id": "l13q5",
       "question": "How does the 'by zombies' test work?",
       "options": [
-        "If 'by zombies' fits grammatically after the verb, the sentence is passive.",
-        "It tests spelling of irregular verbs.",
         "It checks subject-verb agreement.",
+        "It tests spelling of irregular verbs.",
+        "If 'by zombies' fits grammatically after the verb, the sentence is passive.",
         "It counts adjectives in a paragraph."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "'The PR was merged [by zombies]' -> passive."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Which resume bullet uses strong active voice?",
       "options": [
         "Dashboard latency was reduced by 40% by me.",
-        "Responsible for reducing dashboard latency.",
         "Reduced dashboard latency by 40% through query indexing.",
+        "Responsible for reducing dashboard latency.",
         "A 40% reduction in latency was achieved."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Strong past-tense active verbs ('Reduced') make resumes punchy."
     },
     {
@@ -80,11 +80,11 @@
       "question": "Which rewrite best softens blame diplomatically?",
       "options": [
         "You broke the staging build.",
-        "The staging build failed after the latest config update—let's patch it together.",
+        "Your mistake caused downtime.",
         "It was broken by your commit.",
-        "Your mistake caused downtime."
+        "The staging build failed after the latest config update—let's patch it together."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Focusing on the event rather than blaming the person keeps collaboration constructive."
     },
     {
@@ -104,23 +104,23 @@
       "question": "Why is 'Mistakes were made' criticized in leadership communication?",
       "options": [
         "It is grammatically incorrect.",
-        "It uses passive voice to dodge accountability.",
+        "It uses an irregular verb.",
         "It is too short.",
-        "It uses an irregular verb."
+        "It uses passive voice to dodge accountability."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Omitting the doer makes leadership sound evasive."
     },
     {
       "id": "l13q10",
       "question": "Choose the cleanest active rewrite of 'An email will be sent by me tomorrow':",
       "options": [
-        "Tomorrow an email will be sent.",
         "I will send an email tomorrow.",
+        "Tomorrow an email will be sent.",
         "Sending an email will be done by me tomorrow.",
         "An email is sent by me tomorrow."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Direct, concise, and clear ownership."
     }
   ]

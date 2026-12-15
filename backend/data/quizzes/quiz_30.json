@@ -7,12 +7,12 @@
       "id": "l30q1",
       "question": "Which sentence is 100% error-free across all 30 levels?",
       "options": [
-        "After testing the API, our team cut latency by 45%; however, one edge case remains.",
+        "After testing the API, our team cut latency by 45%; however less edge cases remain.",
         "After testing the API, latency was cut by 45%, however one edge case remains.",
         "After testing the API, our team have cut latency yesterday by 45%.",
-        "After testing the API, our team cut latency by 45%; however less edge cases remain."
+        "After testing the API, our team cut latency by 45%; however, one edge case remains."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "Clean modifier, active voice, proper semicolon + 'however', and accurate agreement."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Choose the best BLUF executive opener:",
       "options": [
         "I hope this email finds you well and I am writing to share some background.",
-        "Request: Approve $15/month for managed Redis by Thursday 4 PM to unlock multi-worker scaling.",
+        "We have been thinking about Redis for a while now.",
         "As per my last email, please do the needful on Redis.",
-        "We have been thinking about Redis for a while now."
+        "Request: Approve $15/month for managed Redis by Thursday 4 PM to unlock multi-worker scaling."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Clear request, cost, deadline, and business value in one crisp line."
     },
     {
@@ -44,23 +44,23 @@
       "question": "Which sentence handles articles, apostrophes, and homophones perfectly?",
       "options": [
         "Its clear the company's new policy will affect an university partner.",
-        "It's clear the company's new policy will affect a university partner.",
         "It's clear the companys' new policy will effect a university partner.",
+        "It's clear the company's new policy will affect a university partner.",
         "Its' clear the company's new policy will affect a university partner."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'It's', singular possessive 'company's', verb 'affect', and 'a university'."
     },
     {
       "id": "l30q5",
       "question": "Identify the parallel, concise, active sentence:",
       "options": [
-        "We designed the schema, built the endpoints, and verified all 30 levels.",
         "The schema was designed, building endpoints, and to verify 30 levels.",
+        "We designed the schema, built the endpoints, and verified all 30 levels.",
         "In order to conduct a verification, we made a design of the schema.",
         "We not only designed the schema but endpoints were also built."
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Three matching past-tense active verbs with zero filler."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Which sentence uses 'for/since' and Present Perfect Continuous correctly?",
       "options": [
         "We are running this pilot since four weeks.",
-        "We have been running this pilot for four weeks.",
         "We have been running this pilot since four weeks.",
+        "We have been running this pilot for four weeks.",
         "We ran this pilot since four weeks."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Present Perfect Continuous + 'for' + duration ('four weeks')."
     },
     {
@@ -91,12 +91,12 @@
       "id": "l30q8",
       "question": "Choose the sentence with proper hyphens and dashes:",
       "options": [
-        "We built a real-time, zero-CDN frontend—covering Levels 1–30.",
-        "We built a real time, zero CDN frontend -- covering Levels 1-30.",
         "We built a highly-scalable frontend—covering—Levels 1–30.",
+        "We built a real time, zero CDN frontend -- covering Levels 1-30.",
+        "We built a real-time, zero-CDN frontend—covering Levels 1–30.",
         "We built a real-time frontend, covering 1—30."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Compound hyphens before noun, em dash for emphasis, en dash for range."
     },
     {
@@ -104,23 +104,23 @@
       "question": "Which analytical claim is properly calibrated?",
       "options": [
         "This 30-student survey proves 100% that all colleges need our app.",
-        "Feedback from 30 pilot students indicates a 34% drop in repeat grammar errors over four weeks.",
+        "Our app is obviously the best synergistic tool ever.",
         "Everyone knows students totally love this app.",
-        "Our app is obviously the best synergistic tool ever."
+        "Feedback from 30 pilot students indicates a 34% drop in repeat grammar errors over four weeks."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Grounded in exact sample size, metric, and calibrated verb ('indicates')."
     },
     {
       "id": "l30q10",
       "question": "What is the hallmark of a Level 30 master communicator?",
       "options": [
-        "Using the longest possible words and passive voice",
         "Delivering clear, accurate, diplomatic, and actionable writing tailored to the reader",
+        "Using the longest possible words and passive voice",
         "Never editing a first draft",
         "Memorizing obscure idioms"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Clarity, accuracy, empathy, and actionability define world-class writing."
     }
   ]

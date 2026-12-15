@@ -8,23 +8,23 @@
       "question": "Which sentence uses 'its' and 'it's' correctly?",
       "options": [
         "Its clear the app lost it's connection.",
-        "It's clear the app lost its connection.",
         "Its' clear the app lost its connection.",
+        "It's clear the app lost its connection.",
         "It's clear the app lost it's connection."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'It's' = 'it is'; 'its' is the possessive pronoun with no apostrophe."
     },
     {
       "id": "l7q2",
       "question": "Which sentence avoids a plural apostrophe error?",
       "options": [
-        "We reviewed three vendor's proposals.",
-        "We reviewed three vendors proposals.",
         "We reviewed three vendors' proposals.",
+        "We reviewed three vendors proposals.",
+        "We reviewed three vendor's proposals.",
         "We reviewed three vendor's proposal's."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "Multiple vendors own the proposals, so the apostrophe goes after the plural -s ('vendors'')."
     },
     {
@@ -32,11 +32,11 @@
       "question": "Choose the correct plural (not possessive) sentence:",
       "options": [
         "Please upload all receipt's before Friday.",
-        "Please upload all receipts' before Friday.",
         "Please upload all receipts before Friday.",
+        "Please upload all receipts' before Friday.",
         "Please upload all receiptes before Friday."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Simple plurals never take an apostrophe."
     },
     {
@@ -44,11 +44,11 @@
       "question": "How do you write possession for a single manager?",
       "options": [
         "the managers' approval",
-        "the manager's approval",
         "the managers approval",
+        "the manager's approval",
         "the manager approval's"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Singular nouns take 's."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Which sentence uses 'whose' / 'who's' correctly?",
       "options": [
         "Whose leading the sprint review today?",
-        "Who's laptop is left in the conference room?",
         "Who's leading the sprint review today?",
+        "Who's laptop is left in the conference room?",
         "Whos leading the sprint review today?"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "'Who's' means 'who is'."
     },
     {
@@ -69,10 +69,10 @@
       "options": [
         "two week's notice",
         "two weeks notice",
-        "two weeks' notice",
-        "two's weeks notice"
+        "two's weeks notice",
+        "two weeks' notice"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "Two weeks is plural, so the possessive apostrophe comes after 'weeks'."
     },
     {
@@ -80,35 +80,35 @@
       "question": "Which irregular plural possessive is correct?",
       "options": [
         "childrens' books",
-        "children's books",
+        "childs' books",
         "childrens books'",
-        "childs' books"
+        "children's books"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Irregular plurals not ending in -s take 's ('children's')."
     },
     {
       "id": "l7q8",
       "question": "Which contraction is spelled correctly?",
       "options": [
-        "could'nt",
-        "wont",
         "shouldn't",
+        "wont",
+        "could'nt",
         "is'nt"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "The apostrophe replaces the omitted 'o' in 'should not' -> 'shouldn't'."
     },
     {
       "id": "l7q9",
       "question": "Which sentence has NO apostrophe errors?",
       "options": [
-        "Our team's Q4 KPI's are on track.",
         "Our team's Q4 KPIs are on track.",
+        "Our team's Q4 KPI's are on track.",
         "Our teams' Q4 KPI's are on track.",
         "Our teams Q4 KPIs are on track."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'team's' is singular possessive; plural acronyms ('KPIs') take no apostrophe."
     },
     {
@@ -116,11 +116,11 @@
       "question": "In a formal legal or executive report, what is the safest choice for contractions like 'can't' or 'won't'?",
       "options": [
         "Always keep them abbreviated",
-        "Spell them out as 'cannot' and 'will not'",
+        "Replace them with passive voice",
         "Remove the apostrophe ('cant')",
-        "Replace them with passive voice"
+        "Spell them out as 'cannot' and 'will not'"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Formal executive and legal documents generally expand contractions for clarity and authority."
     }
   ]

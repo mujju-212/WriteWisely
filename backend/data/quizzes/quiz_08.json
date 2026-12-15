@@ -7,12 +7,12 @@
       "id": "l8q1",
       "question": "Choose the correct phrase:",
       "options": [
-        "a hour",
         "an hour",
+        "a hour",
         "the an hour",
         "a hours"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Hour' starts with a silent 'h' and a vowel sound, so it takes 'an'."
     },
     {
@@ -31,12 +31,12 @@
       "id": "l8q3",
       "question": "Which sentence handles uncountable nouns correctly?",
       "options": [
-        "He gave me an useful advice.",
-        "He gave me a useful advice.",
         "He gave me useful advice.",
+        "He gave me a useful advice.",
+        "He gave me an useful advice.",
         "He gave me useful advices."
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "'Advice' is uncountable—never use 'a/an' or plural '-s' with it."
     },
     {
@@ -44,11 +44,11 @@
       "question": "Fill in the blank: 'She completed ___ MBA before joining the firm.'",
       "options": [
         "a",
-        "an",
+        "no article",
         "the",
-        "no article"
+        "an"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'MBA' is pronounced 'em-bee-ay', starting with a vowel sound."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Which sentence sounds most natural in global workplace English?",
       "options": [
         "I sent mail to client about project.",
-        "I sent an email to the client about the project.",
+        "I sent the an email to client about the project.",
         "I sent email to a clients about project.",
-        "I sent the an email to client about the project."
+        "I sent an email to the client about the project."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Singular countable nouns ('email', 'client', 'project') require articles."
     },
     {
@@ -68,11 +68,11 @@
       "question": "Fill in the blank: 'This is ___ one-time setup fee.'",
       "options": [
         "an",
-        "a",
         "the",
+        "a",
         "no article"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'One' starts with a 'w' consonant sound ('wun'), so it takes 'a'."
     },
     {
@@ -91,24 +91,24 @@
       "id": "l8q8",
       "question": "Choose the correct sentence:",
       "options": [
-        "Please share a feedback on the draft.",
         "Please share feedback on the draft.",
+        "Please share a feedback on the draft.",
         "Please share feedbacks on draft.",
         "Please share an feedback on the draft."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'Feedback' is uncountable, while 'draft' is a specific singular noun needing 'the'."
     },
     {
       "id": "l8q9",
       "question": "Fill in the blank: 'We built ___ user-friendly dashboard for ___ HR team.'",
       "options": [
-        "a / the",
-        "an / a",
         "an / the",
+        "an / a",
+        "a / the",
         "a / an"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "'User' starts with a 'yoo' sound ('a'); 'the HR team' refers to a specific team."
     },
     {

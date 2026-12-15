@@ -7,12 +7,12 @@
       "id": "l11q1",
       "question": "Which sentence punctuates 'however' correctly between two independent clauses?",
       "options": [
-        "We fixed the bug, however, tests still fail.",
         "We fixed the bug; however, tests still fail.",
+        "We fixed the bug, however, tests still fail.",
         "We fixed the bug: however, tests still fail.",
         "We fixed the bug however tests still fail."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Use a semicolon before 'however' and a comma after it when joining two complete sentences."
     },
     {
@@ -32,11 +32,11 @@
       "question": "When should semicolons replace commas inside a list?",
       "options": [
         "In every list of 3+ items",
-        "When list items themselves contain internal commas",
+        "Never—semicolons are not used in lists",
         "Only before the last item",
-        "Never—semicolons are not used in lists"
+        "When list items themselves contain internal commas"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Super-commas (semicolons) clarify complex lists like 'Bengaluru, India; Austin, Texas; and London, UK'."
     },
     {
@@ -79,12 +79,12 @@
       "id": "l11q7",
       "question": "How do you punctuate a direct quote introduced by 'asked'?",
       "options": [
-        "Priya asked \"When is the code freeze?\"",
         "Priya asked, \"When is the code freeze?\"",
+        "Priya asked \"When is the code freeze?\"",
         "Priya asked; \"When is the code freeze?\"",
         "Priya asked: when is the code freeze?"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Use a comma before a short direct quotation introduced by a reporting verb."
     },
     {
@@ -92,11 +92,11 @@
       "question": "Choose the correctly punctuated complex list:",
       "options": [
         "Attendees include Asha, PM, Vikram, Tech Lead, and Sara, QA.",
-        "Attendees include Asha, PM; Vikram, Tech Lead; and Sara, QA.",
         "Attendees include Asha: PM; Vikram: Tech Lead; and Sara: QA.",
+        "Attendees include Asha, PM; Vikram, Tech Lead; and Sara, QA.",
         "Attendees include Asha; PM, Vikram; Tech Lead, and Sara; QA."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Semicolons separate items that already contain commas."
     },
     {
@@ -104,11 +104,11 @@
       "question": "Which sentence has a comma splice that needs a semicolon?",
       "options": [
         "The demo ran smoothly, and the client approved phase two.",
-        "The demo ran smoothly, the client approved phase two.",
+        "The demo ran smoothly; the client approved phase two.",
         "Because the demo ran smoothly, the client approved phase two.",
-        "The demo ran smoothly; the client approved phase two."
+        "The demo ran smoothly, the client approved phase two."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Joining two independent clauses with only a comma is a comma splice."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Which sentence is completely error-free?",
       "options": [
         "We reviewed three metrics; accuracy, latency, and cost.",
-        "We reviewed three metrics: accuracy, latency, and cost.",
+        "We reviewed three metrics, accuracy, latency, and cost.",
         "We reviewed: accuracy, latency, and cost.",
-        "We reviewed three metrics, accuracy, latency, and cost."
+        "We reviewed three metrics: accuracy, latency, and cost."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "A complete clause followed by a colon cleanly introduces the list."
     }
   ]

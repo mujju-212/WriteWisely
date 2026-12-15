@@ -8,11 +8,11 @@
       "question": "What does BLUF stand for?",
       "options": [
         "Build Longer Updates First",
-        "Bottom Line Up Front",
         "Background List Under Findings",
+        "Bottom Line Up Front",
         "Business Language Utility Format"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Lead with the conclusion, decision, or ask before background details."
     },
     {
@@ -20,23 +20,23 @@
       "question": "Which subject line is most executive-friendly?",
       "options": [
         "Quick update",
-        "Following up",
         "Action Needed by Thu 4 PM: Approve Managed Redis ($15/mo)",
+        "Following up",
         "Hello from Engineering"
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "States the action, deadline, and topic right in the subject."
     },
     {
       "id": "l27q3",
       "question": "What makes an action item genuinely accountable?",
       "options": [
-        "Saying 'We will look into it soon'",
         "Naming one specific owner and one exact date/time",
+        "Saying 'We will look into it soon'",
         "CC'ing 15 people",
         "Using passive voice"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "One owner + one deadline eliminates diffusion of responsibility."
     },
     {
@@ -45,10 +45,10 @@
       "options": [
         "Project is canceled",
         "On track with zero issues",
-        "At risk—needs attention or mitigation, though still recoverable",
-        "Completed"
+        "Completed",
+        "At risk—needs attention or mitigation, though still recoverable"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "Green = on track, Amber = at risk/mitigating, Red = blocked/off track."
     },
     {
@@ -56,11 +56,11 @@
       "question": "Where should your main request go in an executive email?",
       "options": [
         "In the final sentence of paragraph 4",
-        "In the first 1–2 sentences",
+        "In the P.S. line",
         "Inside an attachment only",
-        "In the P.S. line"
+        "In the first 1–2 sentences"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Executives often read only the first screen on mobile."
     },
     {
@@ -79,12 +79,12 @@
       "id": "l27q7",
       "question": "How should you present a complex trade-off to a VP?",
       "options": [
-        "Write a 3-page chronological diary.",
         "Present 2–3 crisp options with pros/cons and state your clear recommendation.",
+        "Write a 3-page chronological diary.",
         "Ask 'What should we do?' with zero analysis.",
         "Hide the risks."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Decision-ready options + a clear recommendation save leadership time."
     },
     {
@@ -104,11 +104,11 @@
       "question": "Why should you avoid 'ASAP' in cross-timezone emails?",
       "options": [
         "It is misspelled.",
-        "'ASAP' is vague and stressful—an exact date/time with timezone is clearer.",
+        "Only managers can use it.",
         "It is too formal.",
-        "Only managers can use it."
+        "'ASAP' is vague and stressful—an exact date/time with timezone is clearer."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Exact deadlines ('by Thu 5 PM IST') prevent misalignment."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Which opener follows BLUF?",
       "options": [
         "As you may recall, last quarter we began evaluating...",
-        "Recommendation: Launch the 30-level Learning Hub on Monday; all 50 content files passed QA.",
         "I hope this email finds you well. I am writing to touch base...",
+        "Recommendation: Launch the 30-level Learning Hub on Monday; all 50 content files passed QA.",
         "Before I share my ask, let me give some history..."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Recommendation first, supporting proof right behind it."
     }
   ]

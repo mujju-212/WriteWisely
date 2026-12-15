@@ -7,12 +7,12 @@
       "id": "l21q1",
       "question": "Which phrase is widely read as passive-aggressive in global emails?",
       "options": [
-        "Following up on the draft below",
         "As per my last email",
+        "Following up on the draft below",
         "Could you confirm by 3 PM?",
         "Thanks for the quick turnaround"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "'As per my last email' often signals irritation."
     },
     {
@@ -56,23 +56,23 @@
       "question": "How should you deliver bad news (a 2-day delay) to a client?",
       "options": [
         "Hide it at the bottom of paragraph four.",
-        "State the delay clearly up front, explain the mitigation, and give a firm new date.",
         "Blame another department.",
+        "State the delay clearly up front, explain the mitigation, and give a firm new date.",
         "Wait until after the deadline passes."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Early transparency + mitigation builds trust."
     },
     {
       "id": "l21q6",
       "question": "Which word makes disagreement sound harsh?",
       "options": [
-        "I recommend",
-        "One risk is",
         "Obviously",
+        "One risk is",
+        "I recommend",
         "To stay on track"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "'Obviously' implies the other person missed something simple."
     },
     {
@@ -80,23 +80,23 @@
       "question": "Choose the most diplomatic way to decline a meeting:",
       "options": [
         "I don't have time for this.",
-        "I'm focused on the release today—could we cover this async in Slack, or meet Thursday?",
+        "This meeting is unnecessary.",
         "Cancel it.",
-        "This meeting is unnecessary."
+        "I'm focused on the release today—could we cover this async in Slack, or meet Thursday?"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "States priority and offers a constructive alternative."
     },
     {
       "id": "l21q8",
       "question": "Why is 'Thank you for your patience' stronger than 'Sorry for the delay' in routine updates?",
       "options": [
-        "It avoids admitting fault when none exists while still showing appreciation.",
-        "It is longer.",
         "It uses passive voice.",
+        "It is longer.",
+        "It avoids admitting fault when none exists while still showing appreciation.",
         "It removes the deadline."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "Positive framing keeps tone confident and service-oriented."
     },
     {
@@ -116,11 +116,11 @@
       "question": "What is the 3-step diplomatic pushback pattern?",
       "options": [
         "Blame -> Escalate -> Ignore",
-        "Acknowledge -> State Constraint -> Offer Options",
+        "Delay -> Hide -> Pivot",
         "Apologize -> Agree -> Miss Deadline",
-        "Delay -> Hide -> Pivot"
+        "Acknowledge -> State Constraint -> Offer Options"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Acknowledge the goal, state the constraint, and propose options."
     }
   ]

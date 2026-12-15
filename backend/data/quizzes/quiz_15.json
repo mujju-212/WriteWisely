@@ -8,35 +8,35 @@
       "question": "What is the primary job of a topic sentence?",
       "options": [
         "To list every minor detail",
-        "To state the paragraph's single central point clearly up front",
+        "To summarize unrelated updates",
         "To greet the reader politely",
-        "To summarize unrelated updates"
+        "To state the paragraph's single central point clearly up front"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "A strong topic sentence tells the reader immediately what the paragraph is about."
     },
     {
       "id": "l15q2",
       "question": "Which sentence is the strongest topic sentence?",
       "options": [
-        "I am writing to share some thoughts about testing.",
         "Automated regression tests cut our post-release bugs by 60% this quarter.",
+        "I am writing to share some thoughts about testing.",
         "Testing is very important in software engineering.",
         "Here are a few random updates from QA."
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "It is specific, concrete, and states the takeaway immediately."
     },
     {
       "id": "l15q3",
       "question": "When should you start a new paragraph in a business email?",
       "options": [
-        "Only after 15 lines",
         "Whenever you shift to a new topic, sub-point, or call to action",
+        "Only after 15 lines",
         "After every single word",
         "Never—one paragraph is more formal"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "One idea per paragraph keeps emails scannable."
     },
     {
@@ -44,11 +44,11 @@
       "question": "What does the P-E-A paragraph formula stand for?",
       "options": [
         "Passive, Elaborate, Abstract",
-        "Point, Evidence, Action",
+        "Plan, Email, Archive",
         "Problem, Excuse, Apology",
-        "Plan, Email, Archive"
+        "Point, Evidence, Action"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "Lead with the Point, support with Evidence, close with Action."
     },
     {
@@ -56,23 +56,23 @@
       "question": "Which sentence breaks paragraph unity in a paragraph about database latency?",
       "options": [
         "Query P95 dropped from 420 ms to 85 ms.",
-        "Adding a compound index on user_id eliminated full collection scans.",
         "Also, please remember to submit your Diwali holiday preferences.",
+        "Adding a compound index on user_id eliminated full collection scans.",
         "We will monitor peak load through Friday."
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": "Unrelated HR reminders belong in a separate paragraph or message."
     },
     {
       "id": "l15q6",
       "question": "What is the ideal length for an email paragraph?",
       "options": [
-        "10–12 lines",
         "2–4 lines (around 40–70 words)",
+        "10–12 lines",
         "1 full page",
         "Exactly 1 word"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Short 2–4 line paragraphs read cleanly on both desktop and mobile."
     },
     {
@@ -80,11 +80,11 @@
       "question": "How can you test whether your document's paragraph structure works?",
       "options": [
         "Check if every paragraph has a semicolon",
-        "Skim only the first sentence of each paragraph to see if the full story makes sense",
         "Count total adjectives",
+        "Skim only the first sentence of each paragraph to see if the full story makes sense",
         "Make the font smaller"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Good topic sentences form a readable outline on their own."
     },
     {
@@ -92,11 +92,11 @@
       "question": "Which closing sentence best completes a status paragraph?",
       "options": [
         "Hope this makes sense.",
-        "Next, I will deploy the fix to staging by 4 PM and notify QA.",
+        "Thanks in advance.",
         "That is all for now.",
-        "Thanks in advance."
+        "Next, I will deploy the fix to staging by 4 PM and notify QA."
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "A concrete next step with an owner and time closes the loop."
     },
     {
@@ -116,11 +116,11 @@
       "question": "Which formatting choice helps when a paragraph lists 4 distinct deliverables?",
       "options": [
         "Combine them with commas in one 70-word sentence",
-        "Use a short lead-in sentence followed by a clean bulleted list",
         "Put them all in ALL CAPS",
+        "Use a short lead-in sentence followed by a clean bulleted list",
         "Hide them in a footnote"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Bullets make multi-item deliverables instantly scannable."
     }
   ]

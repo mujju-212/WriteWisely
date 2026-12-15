@@ -15,6 +15,7 @@ from services.llm_service import call_llm
 from services.pattern_service import save_errors
 from services.training_data_collector import log_grammar_pair
 from prompts.templates import get_prompt
+from services.local_grammar_engine import TECH_ACRONYM_WHITELIST
 
 
 # #region debug-point A:debug-helper
@@ -489,7 +490,7 @@ def _fallback_check(text: str) -> dict:
 
         # Strip surrounding punctuation for dictionary lookup only
         clean = raw_word.strip(STRIP_CHARS).lower()
-        if not clean:
+        if not clean or clean in TECH_ACRONYM_WHITELIST:
             continue
 
         if clean in common_corrections:

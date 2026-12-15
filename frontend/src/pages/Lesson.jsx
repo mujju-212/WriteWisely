@@ -11,9 +11,9 @@ const WW_LIGHT = 'var(--ww-surface-subtle)';
 /* ─── Progress Stepper ─── */
 function ProgressStepper({ step, completed }) {
   const steps = [
-    { label: 'Lesson', icon: BookOpen },
-    { label: 'Quiz', icon: Brain },
-    { label: 'Assignment', icon: PenLine },
+    { label: '1. Read Lesson', icon: BookOpen },
+    { label: '2. Pass Quiz ≥70%', icon: Brain },
+    { label: '3. Submit Assignment', icon: PenLine },
   ];
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
@@ -290,8 +290,8 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
               {q.options.map((opt, idx) => {
                 const isSel = selected === idx;
                 const showResult = !!result;
-                const isCorrect = showResult && idx === q.correct;
-                const isWrong = showResult && isSel && idx !== q.correct;
+                const isCorrect = showResult && fb && idx === fb.correct;
+                const isWrong = showResult && fb && isSel && !fb.is_correct;
                 return (
                   <button key={idx} type="button" disabled={!!result}
                     onClick={() => setAnswers((p) => ({ ...p, [q.id]: idx }))}
@@ -322,7 +322,10 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
                 <i className={result.passed ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'} style={{ marginRight: 6 }}></i>
                 {result.passed ? 'Passed!' : 'Not quite!'}
               </p>
-              <p style={{ fontSize: '0.82rem', color: 'var(--ww-text-muted)' }}>Score: {result.score}/{result.total} ({result.percentage}%)</p>
+              <p style={{ fontSize: '0.82rem', color: 'var(--ww-text-muted)' }}>
+                Score: {result.score}/{result.total} ({result.percentage}%)
+                {result.passed ? ' · Proceed to Step 3 (Assignment) to complete this level.' : ''}
+              </p>
             </div>
             {result.credits_earned > 0 && <span style={{ fontSize: '1rem', fontWeight: 800, color: '#D97706' }}><i className="fa-solid fa-coins" style={{ marginRight: 5 }}></i>+{result.credits_earned}</span>}
           </div>
@@ -566,6 +569,14 @@ export default function Lesson({ levelId, onBack }) {
       </div>
 
       <ProgressStepper step={step} completed={completed} />
+      {!completed.includes(2) && (
+        <div style={{ textAlign: 'center', fontSize: '0.78rem', color: 'var(--ww-text-muted)', marginTop: -12, marginBottom: 16 }}>
+          Complete all 3 steps (Read Lesson → Pass Quiz ≥70% → Submit Assignment) to unlock the next level.
+          {completed.includes(1) && !completed.includes(2) && (
+            <strong style={{ color: WW }}> Quiz passed — submit the assignment to level up!</strong>
+          )}
+        </div>
+      )}
 
       {/* Section Tabs */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 18 }}>

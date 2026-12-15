@@ -23,6 +23,23 @@ LESSONS_DIR = BASE_DIR / "data" / "lessons"
 QUIZZES_DIR = BASE_DIR / "data" / "quizzes"
 
 
+async def _ensure_level_unlocked(db, user: dict, level_id: int) -> dict | None:
+    """Enforce backend level lock: allow levels <= max(2, current_level + 1) or already started."""
+    user_id = user["id"]
+    current_level = user.get("profile", {}).get("current_level", 1)
+    existing = await db.learning_progress.find_one(
+        {"user_id": user_id, "level_number": level_id}
+    )
+    if existing:
+        return existing
+    if level_id > max(2, current_level + 1):
+        raise HTTPException(
+            status_code=403,
+            detail=f"Level {level_id} is locked. Complete earlier levels first.",
+        )
+    return None
+
+
 # ─── Get All Levels ───────────────────────────────────────────
 @router.get("/levels")
 async def get_all_levels(user=Depends(get_current_user)):
@@ -93,29 +110,13 @@ async def get_lesson(level_id: int, user=Depends(get_current_user)):
     if not filename.exists():
         raise HTTPException(status_code=404, detail=f"Lesson {level_id} is coming soon")
     
+    db = get_db()
+    progress = await _ensure_level_unlocked(db, user, level_id) or {}
+
     with open(filename, "r", encoding="utf-8") as f:
         lesson = json.load(f)
-    
-    # Mark as in_progress if not already
-    db = get_db()
-    await db.learning_progress.update_one(
-        {"user_id": user["id"], "level_number": level_id},
-        {
-            "$setOnInsert": {
-                "user_id": user["id"],
-                "level_number": level_id,
-                "topic": lesson.get("topic", ""),
-                "status": "in_progress",
-                "started_at": datetime.utcnow(),
-                "quiz_scores": [],
-                "assignment": {},
-                "credits_earned": 0
-            }
-        },
-        upsert=True
-    )
-    
-    # Load quiz questions (from separate quiz file or lesson file)
+
+    # Load quiz questions (strip answer keys & explanations before submission!)
     quiz_questions = []
     quiz_file = QUIZZES_DIR / f"quiz_{level_id:02d}.json"
     if quiz_file.exists():
@@ -125,14 +126,14 @@ async def get_lesson(level_id: int, user=Depends(get_current_user)):
     elif "quiz" in lesson:
         quiz_questions = lesson.get("quiz", {}).get("questions", [])
 
-    # Get current progress to include in response
-    progress = await db.learning_progress.find_one(
-        {"user_id": user["id"], "level_number": level_id}
-    ) or {}
+    sanitized_questions = [
+        {k: v for k, v in q.items() if k not in {"correct", "explanation"}}
+        for q in quiz_questions
+    ]
 
     return {
         "lesson": lesson,
-        "quiz": {"questions": quiz_questions},
+        "quiz": {"questions": sanitized_questions},
         "progress": {
             "lesson_read": progress.get("lesson_read", False),
             "quiz_completed": bool(progress.get("quiz_scores")),
@@ -143,7 +144,7 @@ async def get_lesson(level_id: int, user=Depends(get_current_user)):
             "assignment_total": progress.get("assignment", {}).get("total", 0),
             "assignment_review": progress.get("assignment", {}).get("review", []),
             "credits_earned": progress.get("credits_earned", 0),
-            "status": progress.get("status", "in_progress"),
+            "status": progress.get("status", "available"),
         }
     }
 
@@ -152,6 +153,7 @@ async def get_lesson(level_id: int, user=Depends(get_current_user)):
 @router.post("/lesson/{level_id}/complete")
 async def mark_lesson_read(level_id: int, user=Depends(get_current_user)):
     db = get_db()
+    await _ensure_level_unlocked(db, user, level_id)
     user_id = user["id"]
 
     # Check if already marked read (no double credit)
@@ -198,6 +200,7 @@ async def mark_lesson_read(level_id: int, user=Depends(get_current_user)):
 @router.post("/quiz/{level_id}")
 async def submit_quiz(level_id: int, data: SubmitQuizRequest, user=Depends(get_current_user)):
     db = get_db()
+    await _ensure_level_unlocked(db, user, level_id)
     
     # Load quiz answers
     quiz_file = QUIZZES_DIR / f"quiz_{level_id:02d}.json"
@@ -259,8 +262,16 @@ async def submit_quiz(level_id: int, data: SubmitQuizRequest, user=Depends(get_c
         {"user_id": user["id"], "level_number": level_id},
         {
             "$push": {"quiz_scores": quiz_record},
-            "$inc": {"credits_earned": credits}
-        }
+            "$inc": {"credits_earned": credits},
+            "$setOnInsert": {
+                "user_id": user["id"],
+                "level_number": level_id,
+                "status": "in_progress",
+                "started_at": datetime.utcnow(),
+                "assignment": {},
+            },
+        },
+        upsert=True,
     )
     
     if credits > 0:
@@ -291,6 +302,7 @@ async def submit_quiz(level_id: int, data: SubmitQuizRequest, user=Depends(get_c
 @router.post("/assignment/{level_id}")
 async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=Depends(get_current_user)):
     db = get_db()
+    await _ensure_level_unlocked(db, user, level_id)
     user_id = user["id"]
     user_level = user.get("profile", {}).get("current_level", 1)
     existing_progress = await db.learning_progress.find_one({"user_id": user_id, "level_number": level_id})
@@ -354,8 +366,15 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
                 "status": "completed",
                 "completed_at": datetime.utcnow()
             },
-            "$inc": {"credits_earned": credits}
-        }
+            "$inc": {"credits_earned": credits},
+            "$setOnInsert": {
+                "user_id": user_id,
+                "level_number": level_id,
+                "started_at": datetime.utcnow(),
+                "quiz_scores": [],
+            },
+        },
+        upsert=True,
     )
     
     # Update user level if they completed this one

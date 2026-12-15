@@ -19,24 +19,24 @@
       "id": "l25q2",
       "question": "Fix: 'If we would have checked logs, we would have seen the error.'",
       "options": [
-        "If we had checked logs, we would have seen the error.",
+        "If we would check logs, we would have seen the error.",
         "If we checked logs, we would have seen the error.",
         "If we have checked logs, we would see the error.",
-        "If we would check logs, we would have seen the error."
+        "If we had checked logs, we would have seen the error."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "Third conditional: If + had + past participle, would have + past participle."
     },
     {
       "id": "l25q3",
       "question": "Which Zero Conditional describes a deterministic system rule?",
       "options": [
-        "If a user enters a wrong OTP, the API returns 400.",
+        "If a user had entered a wrong OTP, the API returns 400.",
         "If a user entered a wrong OTP, the API will return 400.",
         "If a user would enter a wrong OTP, the API returns 400.",
-        "If a user had entered a wrong OTP, the API returns 400."
+        "If a user enters a wrong OTP, the API returns 400."
       ],
-      "correct": 0,
+      "correct": 3,
       "explanation": "Zero conditional uses simple present in both clauses."
     },
     {
@@ -44,11 +44,11 @@
       "question": "Choose the formal Second Conditional:",
       "options": [
         "If I was the CTO, I will migrate now.",
-        "If I were the CTO, I would migrate now.",
         "If I would be the CTO, I would migrate now.",
+        "If I were the CTO, I would migrate now.",
         "If I am the CTO, I would migrate now."
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Subjunctive 'were' + 'would + base verb'."
     },
     {
@@ -67,12 +67,12 @@
       "id": "l25q6",
       "question": "What is the error in 'If it will rain tomorrow, the event moves indoors'?",
       "options": [
-        "Missing comma",
         "Using 'will' inside the 'if' clause",
+        "Missing comma",
         "'Moves' should be 'moved'",
         "No error"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Use simple present in the 'if' clause: 'If it rains tomorrow, the event will move indoors.'"
     },
     {
@@ -91,36 +91,36 @@
       "id": "l25q8",
       "question": "Choose the correct SLA clause:",
       "options": [
-        "If uptime drops below 99.9%, the vendor will issue a 10% credit.",
         "If uptime will drop below 99.9%, the vendor issues credit.",
+        "If uptime drops below 99.9%, the vendor will issue a 10% credit.",
         "If uptime dropped below 99.9%, the vendor will issue credit.",
         "If uptime would drop below 99.9%, credit is issued."
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": "Real future contract condition -> First Conditional."
     },
     {
       "id": "l25q9",
       "question": "Which word can replace 'if...not' cleanly?",
       "options": [
-        "unless",
-        "however",
         "despite",
+        "however",
+        "unless",
         "although"
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "'Unless' = 'if not' (e.g., 'Unless we hear back by 5 PM, we will proceed')."
     },
     {
       "id": "l25q10",
       "question": "Fix: 'Unless you don't confirm, we will cancel.'",
       "options": [
-        "Unless you confirm, we will cancel.",
-        "Unless you won't confirm, we will cancel.",
         "Unless you didn't confirm, we will cancel.",
+        "Unless you won't confirm, we will cancel.",
+        "Unless you confirm, we will cancel.",
         "No change needed."
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": "'Unless' is already negative—never pair it with 'don't'."
     }
   ]

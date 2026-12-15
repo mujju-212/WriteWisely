@@ -7,12 +7,12 @@
       "id": "l16q1",
       "question": "Which transition signals a contrast?",
       "options": [
-        "Furthermore",
-        "Consequently",
         "However",
+        "Consequently",
+        "Furthermore",
         "Moreover"
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": "'However' pivots to a contrasting point or caveat."
     },
     {
@@ -20,11 +20,11 @@
       "question": "Which transition signals cause and effect?",
       "options": [
         "Meanwhile",
-        "Therefore",
+        "In addition",
         "Nevertheless",
-        "In addition"
+        "Therefore"
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": "'Therefore' introduces a logical result."
     },
     {
@@ -57,10 +57,10 @@
       "options": [
         "moreover",
         "nevertheless",
-        "consequently",
-        "meanwhile"
+        "meanwhile",
+        "consequently"
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": "The backoff was a direct result of the 503 -> 'consequently'."
     },
     {
@@ -80,11 +80,11 @@
       "question": "Fill in the blank: 'The dataset had noisy labels; ___, our model reached 91% F1.'",
       "options": [
         "therefore",
-        "nevertheless",
         "consequently",
+        "nevertheless",
         "for example"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "'Nevertheless' means 'in spite of that obstacle'."
     },
     {
@@ -92,11 +92,11 @@
       "question": "Why is 'We shipped early; however, we also saved $2,000' illogical?",
       "options": [
         "Missing semicolon",
-        "'However' signals contrast, but both clauses are positive achievements.",
         "'Also' cannot follow 'we'",
+        "'However' signals contrast, but both clauses are positive achievements.",
         "Currency cannot follow 'saved'"
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": "Use 'moreover' or 'furthermore' when stacking two positive outcomes."
     },
     {
@@ -115,12 +115,12 @@
       "id": "l16q10",
       "question": "Where does the comma go when 'However' starts a new sentence?",
       "options": [
-        "No comma needed",
         "Directly after 'However,'",
+        "No comma needed",
         "Before 'However'",
         "At the end of the sentence"
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": "Always put a comma after an introductory transition word ('However, ...')."
     }
   ]
