@@ -16,6 +16,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from .llm_service import LLMService
 from .ai_context_engine import UserContextEngine
 from .explanation_engine import ExplanationEngine
+from config import ALLOW_TRAINING_DATA_COLLECTION
 from .training_data_collector import log_classification_pair
 
 
@@ -102,10 +103,11 @@ class ChatMentorService:
             # Classify message type
             message_type = await self._classify_message(message, user_context)
 
-            try:
-                await log_classification_pair(self.db, message, message_type, user_id=user_id)
-            except Exception:
-                pass
+            if ALLOW_TRAINING_DATA_COLLECTION and user_id:
+                try:
+                    await log_classification_pair(self.db, message, message_type, user_id=user_id)
+                except Exception:
+                    pass
             
             # Route to appropriate handler
             if message_type == 'mistake_explanation':

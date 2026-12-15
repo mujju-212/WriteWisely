@@ -26,7 +26,7 @@ from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from config import get_db
+from config import get_db, PILOT_MAX_REVIEWS_PER_LEARNER
 from middleware.auth_middleware import get_current_user
 from models.schemas import SubmitPracticeRequest
 from services import analytics_service
@@ -85,6 +85,26 @@ def _is_scored_record(rec: dict) -> bool:
     if rec.get("fallback_used") is True and rec.get("review_status") != "instructor_verified":
         return False
     return True
+
+
+def _serialize_instructor_override(rec: dict) -> Optional[dict]:
+    ov = rec.get("instructor_override")
+    if not isinstance(ov, dict):
+        ov = {}
+    comment = (ov.get("comment") or "").strip() or None
+    override_reason = (rec.get("override_reason") or "").strip() or None
+    overridden_by = ov.get("overridden_by") or rec.get("overridden_by")
+    overridden_at = ov.get("overridden_at")
+    overridden_overall_score = ov.get("overall_score")
+    if not any(v is not None for v in (comment, override_reason, overridden_by, overridden_at, overridden_overall_score)):
+        return None
+    return {
+        "comment": comment,
+        "override_reason": override_reason,
+        "overridden_by": overridden_by,
+        "overridden_at": overridden_at.isoformat() if hasattr(overridden_at, "isoformat") else overridden_at,
+        "overridden_overall_score": float(overridden_overall_score) if overridden_overall_score is not None else None,
+    }
 
 
 def _type_icon(task_type: str) -> str:
@@ -217,6 +237,7 @@ async def get_template(task_id: str, user=Depends(get_current_user)):
                 "credits_earned": r.get("credits_earned", 0),
                 "submitted_at": r.get("submitted_at"),
                 "mode": r.get("task_mode") or r.get("mode"),
+                "instructor_override": _serialize_instructor_override(r),
             }
             for r in records[:10]
         ],
@@ -336,6 +357,22 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         parent_submission_id = str(parent_doc["_id"])
         root_submission_id = parent_doc.get("root_submission_id") or parent_submission_id
         attempt_stage = "revision"
+
+    # ── Enforce per-learner pilot LLM review cap (unscored failures do not count) ──
+    if PILOT_MAX_REVIEWS_PER_LEARNER > 0:
+        scored_review_count = await db.practice_records.count_documents({
+            "user_id": user_id,
+            "review_status": {"$in": ["scored", "instructor_verified"]},
+            "overall_score": {"$ne": None},
+        })
+        if scored_review_count >= PILOT_MAX_REVIEWS_PER_LEARNER:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Pilot review quota reached ({PILOT_MAX_REVIEWS_PER_LEARNER} scored reviews). "
+                    "Please contact your instructor to continue or review your existing feedback."
+                ),
+            )
 
     # ── Evaluate submission (NO silent fake 5.0 fallback!) ──
     if is_placement_lab:
@@ -569,6 +606,7 @@ async def get_history(user=Depends(get_current_user)):
             "errors_found": r.get("errors_found", 0),
             "credits_earned": r.get("credits_earned", 0),
             "submitted_at": r.get("submitted_at"),
+            "instructor_override": _serialize_instructor_override(r),
         })
 
     avg_score = round(sum(scored_values) / len(scored_values), 2) if scored_values else None

@@ -90,6 +90,10 @@ ALLOW_TRAINING_DATA_COLLECTION = _env_bool("ALLOW_TRAINING_DATA_COLLECTION", Fal
 # Instructor provisioning secret (invite code verified in constant time)
 INSTRUCTOR_INVITE_CODE = secret_manager.get_secret("INSTRUCTOR_INVITE_CODE", default="")
 
+# Pilot unit-economics quotas (set <= 0 to disable cap)
+PILOT_MAX_SEATS_PER_COHORT = int(_env("PILOT_MAX_SEATS_PER_COHORT", "50"))
+PILOT_MAX_REVIEWS_PER_LEARNER = int(_env("PILOT_MAX_REVIEWS_PER_LEARNER", "12"))
+
 # CORS & Security
 ALLOWED_ORIGINS = _env_list(
     "ALLOWED_ORIGINS",

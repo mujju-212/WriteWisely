@@ -659,8 +659,6 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
   const [showConfirm, setShowConfirm] = useState(false)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
-  const [ageConfirmed18, setAgeConfirmed18] = useState(false)
-  const [pilotConsent, setPilotConsent] = useState(false)
 
   const rules = {
     length: password.length >= 8,
@@ -849,6 +847,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
   const [showConfirm, setShowConfirm] = useState(false)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
+  const [ageConfirmed18, setAgeConfirmed18] = useState(false)
+  const [pilotConsent, setPilotConsent] = useState(false)
 
   const rules = {
     length: formData.password.length >= 8,
@@ -905,8 +905,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         phone: formData.phone.trim(),
         password: formData.password,
         role: formData.role,
-        is_adult_18_plus: ageConfirmed18,
-        privacy_consent_accepted: pilotConsent,
+        age_confirmed_18_plus: ageConfirmed18,
+        pilot_consent: pilotConsent,
       })
 
       setAuthData((prev) => ({
@@ -1075,7 +1075,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
             </div>
             <button
           type="button"
-          disabled={isLoading}
+          disabled={isLoading || !ageConfirmed18 || !pilotConsent}
           onClick={submit}
           className="w-full py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >

@@ -15,6 +15,7 @@ from config import (
     create_jwt_token,
     generate_session_id,
     INSTRUCTOR_INVITE_CODE,
+    PILOT_MAX_SEATS_PER_COHORT,
 )
 from middleware.auth_middleware import get_current_user
 from services.email_service import generate_otp, save_otp, verify_otp as verify_otp_db, send_otp_email
@@ -80,6 +81,18 @@ async def signup(data: SignupRequest):
             raise HTTPException(status_code=403, detail="Invalid instructor invite code.")
 
     cohort_id = (data.cohort_id or "default-pilot").strip()[:64] or "default-pilot"
+
+    if app_role == "learner" and PILOT_MAX_SEATS_PER_COHORT > 0:
+        cohort_learner_count = await db.users.count_documents({
+            "cohort_id": cohort_id,
+            "app_role": "learner",
+        })
+        if cohort_learner_count >= PILOT_MAX_SEATS_PER_COHORT:
+            raise HTTPException(
+                status_code=403,
+                detail=f"This pilot cohort ({cohort_id}) has reached its {PILOT_MAX_SEATS_PER_COHORT}-learner seat limit.",
+            )
+
     now = datetime.utcnow()
 
     user_doc = {
@@ -395,6 +408,10 @@ async def delete_account(data: DeleteAccountRequest, user=Depends(get_current_us
     await db.daily_stats.delete_many({"user_id": user_id})
     await db.weekly_stats.delete_many({"user_id": user_id})
     await db.monthly_stats.delete_many({"user_id": user_id})
+    await db.training_data.delete_many({"metadata.user_id": user_id})
+    await db.chat_conversations.delete_many({"user_id": ObjectId(user_id)})
+    await db.chat_messages.delete_many({"user_id": ObjectId(user_id)})
+    await db.mentor_interactions.delete_many({"user_id": ObjectId(user_id)})
 
     return {"message": "Account and associated writing data deleted successfully."}
 
@@ -411,7 +428,7 @@ def _format_user(user_doc: dict) -> dict:
         "role": user_doc.get("role", "student"),
         "app_role": user_doc.get("app_role", "learner"),
         "cohort_id": user_doc.get("cohort_id", "default-pilot"),
-        "age_confirmed_18_plus": bool(user_doc.get("age_confirmed_18_plus", True)),
+        "age_confirmed_18_plus": bool(user_doc.get("age_confirmed_18_plus", False)),
         "email_verified": user_doc.get("email_verified", False),
         "profile": user_doc.get("profile", {}),
         "settings": user_doc.get("settings", {}),

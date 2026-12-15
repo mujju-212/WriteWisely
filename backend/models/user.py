@@ -16,11 +16,11 @@ class SignupRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     role: str = Field(default="student", pattern="^(student|professional|writer|teacher|other)$")
     age_confirmed_18_plus: bool = Field(
-        default=True,
+        ...,
         description="Required adult-only (18+) confirmation per pilot terms and DPDP policy.",
     )
     pilot_consent: bool = Field(
-        default=True,
+        ...,
         description="Explicit acknowledgement of pilot privacy & no-training-on-drafts notice.",
     )
     consent_version: str = Field(default="pilot-v1", max_length=32)
