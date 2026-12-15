@@ -48,8 +48,8 @@ def run_all():
             "password": "StrongPassword!2026",
             "role": "student",
             "cohort_id": "BLR-FULL-2026",
-            "is_adult_18_plus": True,
-            "privacy_consent_accepted": True,
+            "age_confirmed_18_plus": True,
+            "pilot_consent": True,
         })
         assert r.status_code == 200, f"Signup failed: {r.text}"
         r = client.post("/api/auth/verify-otp", json={

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import csv
 import io
+import math
+import os
 from datetime import datetime
 from typing import Optional
 
@@ -79,6 +81,53 @@ CALIBRATION_SAMPLES = [
 ]
 
 
+LLM_INPUT_COST_USD_PER_1M = float(os.getenv("LLM_INPUT_COST_USD_PER_1M", "0.25"))
+LLM_OUTPUT_COST_USD_PER_1M = float(os.getenv("LLM_OUTPUT_COST_USD_PER_1M", "1.50"))
+USD_TO_INR_RATE = float(os.getenv("USD_TO_INR_RATE", "90.0"))
+
+
+def _blind_alias_map(user_ids: list[str]) -> dict[str, str]:
+    return {uid: f"Learner #{i:02d}" for i, uid in enumerate(sorted(set(user_ids)), start=1)}
+
+
+def _compute_cost_telemetry(records: list[dict]) -> dict:
+    costs_inr: list[float] = []
+    for r in records:
+        usage = r.get("token_usage")
+        if not isinstance(usage, dict):
+            continue
+        in_tok = usage.get("input_tokens")
+        out_tok = usage.get("output_tokens")
+        if in_tok is None and out_tok is None:
+            continue
+        in_cost = (float(in_tok or 0) / 1_000_000.0) * LLM_INPUT_COST_USD_PER_1M
+        out_cost = (float(out_tok or 0) / 1_000_000.0) * LLM_OUTPUT_COST_USD_PER_1M
+        costs_inr.append((in_cost + out_cost) * USD_TO_INR_RATE)
+    if not costs_inr:
+        return {
+            "evaluated_count": 0,
+            "median_cost_inr": 0.0,
+            "p95_cost_inr": 0.0,
+            "total_cost_inr": 0.0,
+        }
+    costs_inr.sort()
+
+    def _pct(p: float) -> float:
+        pos = (len(costs_inr) - 1) * p
+        lo = math.floor(pos)
+        hi = math.ceil(pos)
+        if lo == hi:
+            return costs_inr[lo]
+        return costs_inr[lo] + (costs_inr[hi] - costs_inr[lo]) * (pos - lo)
+
+    return {
+        "evaluated_count": len(costs_inr),
+        "median_cost_inr": round(_pct(0.50), 4),
+        "p95_cost_inr": round(_pct(0.95), 4),
+        "total_cost_inr": round(sum(costs_inr), 4),
+    }
+
+
 def _is_scored(record: dict) -> bool:
     status = record.get("review_status")
     if status == "unscored":
@@ -125,6 +174,8 @@ async def get_cohort_summary(
     unscored_count = 0
     baseline_scores = []
     transfer_scores = []
+    baseline_by_user: dict[str, list[float]] = {}
+    transfer_by_user: dict[str, list[float]] = {}
     scored_all = []
 
     for r in records:
@@ -142,13 +193,30 @@ async def get_cohort_summary(
         scored_all.append(eff)
         if r.get("task_id") == "PL1_A" or r.get("pair_role") == "baseline_a":
             baseline_scores.append(eff)
+            baseline_by_user.setdefault(uid, []).append(eff)
         elif r.get("task_id") == "PL1_B" or r.get("pair_role") == "transfer_b":
             transfer_scores.append(eff)
+            transfer_by_user.setdefault(uid, []).append(eff)
 
     enrolled = len(learner_ids)
     starters_pct = round((len(starters) / enrolled * 100), 1) if enrolled else 0.0
     two_loop_completers = sum(1 for c in revisions_by_user.values() if c >= 2)
     revision_pct = round((two_loop_completers / len(starters) * 100), 1) if starters else 0.0
+
+    paired_users = sorted(set(baseline_by_user) & set(transfer_by_user))
+    paired_count = len(paired_users)
+    if paired_count:
+        paired_b_vals = [sum(baseline_by_user[u]) / len(baseline_by_user[u]) for u in paired_users]
+        paired_t_vals = [sum(transfer_by_user[u]) / len(transfer_by_user[u]) for u in paired_users]
+        paired_baseline_avg = round(sum(paired_b_vals) / paired_count, 2)
+        paired_transfer_avg = round(sum(paired_t_vals) / paired_count, 2)
+        paired_uplift_delta = round(paired_transfer_avg - paired_baseline_avg, 2)
+    else:
+        paired_baseline_avg = None
+        paired_transfer_avg = None
+        paired_uplift_delta = None
+
+    cost_telemetry = _compute_cost_telemetry(records)
 
     return {
         "cohort_id": scoped_cohort,
@@ -163,6 +231,11 @@ async def get_cohort_summary(
         "avg_scored_overall": round(sum(scored_all) / len(scored_all), 2) if scored_all else None,
         "baseline_unaided_avg": round(sum(baseline_scores) / len(baseline_scores), 2) if baseline_scores else None,
         "transfer_unaided_avg": round(sum(transfer_scores) / len(transfer_scores), 2) if transfer_scores else None,
+        "paired_learners_count": paired_count,
+        "paired_baseline_avg": paired_baseline_avg,
+        "paired_transfer_avg": paired_transfer_avg,
+        "paired_uplift_delta": paired_uplift_delta,
+        "cost_telemetry": cost_telemetry,
         "rubric_version": RUBRIC_VERSION,
     }
 
@@ -247,6 +320,7 @@ async def get_interventions(
 async def get_unscored_queue(
     cohort_id: Optional[str] = Query(default=None),
     include_scored: bool = Query(default=False),
+    blind: bool = Query(default=False),
     user=Depends(require_instructor),
 ):
     """Fetch submissions needing instructor review or available for override."""
@@ -254,7 +328,7 @@ async def get_unscored_queue(
     scoped_cohort = ensure_cohort_access(user, cohort_id)
 
     learners = await db.users.find(
-        {"cohort_id": scoped_cohort},
+        {"cohort_id": scoped_cohort, "app_role": {"$in": ["learner", None]}},
         {"_id": 1, "name": 1, "email": 1},
     ).to_list(length=500)
     learner_map = {str(u["_id"]): u for u in learners}
@@ -269,14 +343,15 @@ async def get_unscored_queue(
         ]
 
     docs = await db.practice_records.find(query).sort("submitted_at", -1).limit(200).to_list(length=200)
+    alias_map = _blind_alias_map([d["user_id"] for d in docs]) if blind else {}
     items = []
     for d in docs:
         learner = learner_map.get(d["user_id"], {})
         items.append({
             "submission_id": str(d["_id"]),
             "learner_id": d["user_id"],
-            "learner_name": learner.get("name", "Learner"),
-            "learner_email": learner.get("email", ""),
+            "learner_name": alias_map.get(d["user_id"], "Learner #00") if blind else learner.get("name", "Learner"),
+            "learner_email": "redacted" if blind else learner.get("email", ""),
             "task_id": d.get("task_id"),
             "task_type": d.get("task_type"),
             "task_prompt": d.get("task_prompt", ""),
@@ -295,6 +370,7 @@ async def get_unscored_queue(
             "provider": d.get("provider"),
             "evaluation_error": d.get("evaluation_error"),
             "override_reason": d.get("override_reason"),
+            "instructor_comment": (d.get("instructor_override") or {}).get("comment", ""),
             "submitted_at": d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else None,
         })
 
@@ -377,6 +453,7 @@ async def get_calibration_samples(user=Depends(require_instructor)):
 @router.get("/export.csv")
 async def export_cohort_csv(
     cohort_id: Optional[str] = Query(default=None),
+    blind: bool = Query(default=False),
     user=Depends(require_instructor),
 ):
     """Export cohort writing outcomes as a clean CSV for placement leads."""
@@ -384,7 +461,7 @@ async def export_cohort_csv(
     scoped_cohort = ensure_cohort_access(user, cohort_id)
 
     learners = await db.users.find(
-        {"cohort_id": scoped_cohort},
+        {"cohort_id": scoped_cohort, "app_role": {"$in": ["learner", None]}},
         {"_id": 1, "name": 1, "email": 1},
     ).to_list(length=500)
     learner_map = {str(u["_id"]): u for u in learners}
@@ -395,6 +472,8 @@ async def export_cohort_csv(
         docs = await db.practice_records.find(
             {"user_id": {"$in": learner_ids}}
         ).sort("submitted_at", -1).to_list(length=5000)
+
+    alias_map = _blind_alias_map([d["user_id"] for d in docs]) if blind else {}
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -419,6 +498,9 @@ async def export_cohort_csv(
         "next_action",
         "instructor_overridden",
         "override_reason",
+        "instructor_comment",
+        "overridden_by",
+        "overridden_at",
         "submitted_at",
     ])
 
@@ -426,16 +508,19 @@ async def export_cohort_csv(
         learner = learner_map.get(d["user_id"], {})
         scored = _is_scored(d)
         eff = _effective_score(d)
+        ov = d.get("instructor_override") if isinstance(d.get("instructor_override"), dict) else {}
+        ov_at = ov.get("overridden_at")
+        ov_at_str = ov_at.isoformat() if hasattr(ov_at, "isoformat") else (ov_at or "")
         rubric = (
-            (d.get("instructor_override") or {}).get("rubric_scores")
+            ov.get("rubric_scores")
             or d.get("rubric_scores")
             or d.get("analysis", {}).get("category_scores", {})
         ) if scored else {}
 
         writer.writerow([
             scoped_cohort,
-            learner.get("name", ""),
-            learner.get("email", ""),
+            alias_map.get(d["user_id"], "Learner #00") if blind else learner.get("name", ""),
+            "redacted" if blind else learner.get("email", ""),
             str(d["_id"]),
             d.get("task_id", ""),
             d.get("task_mode") or d.get("mode", ""),
@@ -451,13 +536,16 @@ async def export_cohort_csv(
             rubric.get("clarity", ""),
             rubric.get("tone", ""),
             rubric.get("next_action", ""),
-            "yes" if d.get("instructor_override") else "no",
+            "yes" if ov else "no",
             d.get("override_reason") or "",
+            ov.get("comment") or "",
+            ov.get("overridden_by") or d.get("overridden_by") or "",
+            ov_at_str,
             d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else "",
         ])
 
     buf.seek(0)
-    filename = f"writewisely-cohort-{scoped_cohort}.csv"
+    filename = f"writewisely-cohort-{scoped_cohort}{'-blind' if blind else ''}.csv"
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",

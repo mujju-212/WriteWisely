@@ -108,10 +108,11 @@ export const getCohortSummary = (cohortId = '') =>
 export const getCohortInterventions = (cohortId = '') =>
   api(`/instructor/interventions${cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : ''}`);
 
-export const getUnscoredQueue = (includeScored = false, cohortId = '') => {
+export const getUnscoredQueue = (includeScored = false, cohortId = '', blind = false) => {
   const params = new URLSearchParams();
   if (includeScored) params.set('include_scored', 'true');
   if (cohortId) params.set('cohort_id', cohortId);
+  if (blind) params.set('blind', 'true');
   const qs = params.toString();
   return api(`/instructor/unscored-queue${qs ? `?${qs}` : ''}`);
 };
@@ -124,9 +125,12 @@ export const overrideSubmissionScore = (submissionId, payload) =>
 
 export const getCalibrationSamples = () => api('/instructor/calibration-samples');
 
-export async function downloadCohortCsv(cohortId = '') {
+export async function downloadCohortCsv(cohortId = '', blind = false) {
   const token = getToken();
-  const qs = cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : '';
+  const params = new URLSearchParams();
+  if (cohortId) params.set('cohort_id', cohortId);
+  if (blind) params.set('blind', 'true');
+  const qs = params.toString() ? `?${params.toString()}` : '';
   const res = await fetch(`${BASE}/instructor/export.csv${qs}`, {
     headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
@@ -142,7 +146,7 @@ export async function downloadCohortCsv(cohortId = '') {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `writewisely-cohort${cohortId ? `-${cohortId}` : ''}.csv`;
+  a.download = `writewisely-cohort${cohortId ? `-${cohortId}` : ''}${blind ? '-blind' : ''}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

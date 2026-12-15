@@ -348,7 +348,7 @@ class TestThirtyLevelCurriculum(unittest.TestCase):
                         "name": "Phase Two Student",
                         "email": email,
                         "password": "StrongPassword123!",
-                        "age_confirmed_18": True,
+                        "age_confirmed_18_plus": True,
                         "pilot_consent": True,
                     },
                 )
@@ -368,6 +368,15 @@ class TestThirtyLevelCurriculum(unittest.TestCase):
                 self.assertTrue(all(l["has_content"] is True for l in levels))
                 self.assertTrue(all(l["status"] != "coming_soon" for l in levels))
 
+                # Locked level 6 must be rejected with 403 for a Level 1 learner
+                r_locked = client.get("/api/learning/levels/6", headers=headers)
+                self.assertEqual(r_locked.status_code, 403)
+
+                # Unlock all 30 levels for curriculum spot-check
+                import asyncio as _aio
+                from config import get_db as _get_db
+                _aio.run(_get_db().users.update_one({"email": email}, {"$set": {"profile.current_level": 30}}))
+
                 # Spot-check beginner (6), intermediate (18), and advanced capstone (30)
                 for lvl_id in (6, 18, 30):
                     r_one = client.get(f"/api/learning/levels/{lvl_id}", headers=headers)
@@ -375,6 +384,10 @@ class TestThirtyLevelCurriculum(unittest.TestCase):
                     payload = r_one.json()
                     self.assertEqual(payload["lesson"]["level"], lvl_id)
                     self.assertEqual(len(payload["quiz"]["questions"]), 10)
+                    # Answer keys must be stripped on GET
+                    for q in payload["quiz"]["questions"]:
+                        self.assertNotIn("correct", q)
+                        self.assertNotIn("explanation", q)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

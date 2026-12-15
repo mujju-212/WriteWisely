@@ -50,6 +50,12 @@ export default function App() {
         if (res?.user) {
           localStorage.setItem('ww_user', JSON.stringify(res.user));
         }
+        const params = new URLSearchParams(window.location.search);
+        const deepLinkTaskId = params.get('task_id')?.trim();
+        if (deepLinkTaskId) {
+          sessionStorage.setItem('ww_deeplink_task_id', deepLinkTaskId);
+          localStorage.setItem('ww_active_tab', 'lab');
+        }
         setIsAuthenticated(true);
       })
       .catch(() => {
@@ -75,8 +81,14 @@ export default function App() {
     const user = getStoredUser();
     const params = new URLSearchParams(window.location.search);
     const requestedNext = sanitizeNextPath(params.get('next'), '');
+    const deepLinkTaskId = params.get('task_id')?.trim();
+    if (deepLinkTaskId) {
+      sessionStorage.setItem('ww_deeplink_task_id', deepLinkTaskId);
+    }
     if (requestedNext === '/instructor' && isInstructorUser(user)) {
       localStorage.setItem('ww_active_tab', 'instructor');
+    } else if (deepLinkTaskId) {
+      localStorage.setItem('ww_active_tab', 'lab');
     } else if (isInstructorUser(user)) {
       localStorage.setItem('ww_active_tab', 'instructor');
     } else if (!localStorage.getItem('ww_active_tab')) {

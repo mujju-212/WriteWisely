@@ -100,13 +100,31 @@ export default function WritingLab() {
   const [showDiff, setShowDiff] = useState(false);
 
   const hintTimerRef = useRef(null);
+  const deepLinkHandledRef = useRef(false);
 
   const loadTasks = async () => {
     setLoading(true);
     setError('');
     try {
       const res = await getPlacementTemplates();
-      setTasks(res.templates || []);
+      const loaded = res.templates || [];
+      setTasks(loaded);
+      if (!deepLinkHandledRef.current) {
+        const params = new URLSearchParams(window.location.search);
+        const targetTaskId = (
+          params.get('task_id') ||
+          sessionStorage.getItem('ww_deeplink_task_id') ||
+          ''
+        ).trim();
+        if (targetTaskId) {
+          const match = loaded.find((t) => t.task_id === targetTaskId);
+          if (match) {
+            deepLinkHandledRef.current = true;
+            sessionStorage.removeItem('ww_deeplink_task_id');
+            openTask(match);
+          }
+        }
+      }
     } catch (err) {
       setError(err.message || 'Unable to load Placement Writing Lab simulations.');
     } finally {
@@ -332,6 +350,13 @@ export default function WritingLab() {
   const isUnscored = result && (result.review_status === 'unscored' || result.overall_score == null);
   const rubricScores = result?.rubric_scores || result?.category_scores || {};
   const criterionFeedback = result?.criterion_feedback || {};
+  const activeFeedbackRecord = result || taskDetail?.history?.[0] || null;
+  const instructorOverride =
+    activeFeedbackRecord?.review_status === 'instructor_verified' &&
+    (activeFeedbackRecord?.instructor_override?.comment ||
+      activeFeedbackRecord?.instructor_override?.override_reason)
+      ? activeFeedbackRecord.instructor_override
+      : null;
 
   return (
     <div className="wl-page">
@@ -523,6 +548,40 @@ export default function WritingLab() {
               </span>
             )}
           </div>
+
+          {instructorOverride && (
+            <div
+              className="wl-banner wl-banner-info"
+              style={{ marginBottom: '0.85rem', display: 'grid', gap: '0.3rem' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
+                <CheckCircle2 size={15} /> Instructor Feedback
+                {instructorOverride.overridden_overall_score != null && (
+                  <span className="wl-mono" style={{ marginLeft: 'auto', fontSize: '0.8rem' }}>
+                    {instructorOverride.overridden_overall_score}/10
+                  </span>
+                )}
+              </div>
+              {instructorOverride.comment && (
+                <p style={{ fontSize: '0.86rem', lineHeight: 1.5, margin: 0 }}>
+                  {instructorOverride.comment}
+                </p>
+              )}
+              {instructorOverride.override_reason && (
+                <div style={{ fontSize: '0.78rem', color: 'var(--ww-ink-secondary)' }}>
+                  <strong>Reason:</strong> {instructorOverride.override_reason}
+                </div>
+              )}
+              {(instructorOverride.overridden_by || instructorOverride.overridden_at) && (
+                <div className="wl-mono" style={{ fontSize: '0.72rem', color: 'var(--ww-ink-muted)' }}>
+                  {instructorOverride.overridden_by || 'Instructor'}
+                  {instructorOverride.overridden_at
+                    ? ` · ${new Date(instructorOverride.overridden_at).toLocaleString()}`
+                    : ''}
+                </div>
+              )}
+            </div>
+          )}
 
           {!result ? (
             <div style={{ color: 'var(--ww-ink-muted)', fontSize: '0.9rem', lineHeight: 1.6 }}>

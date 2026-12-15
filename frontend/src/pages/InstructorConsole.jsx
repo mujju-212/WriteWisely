@@ -73,7 +73,7 @@ export default function InstructorConsole() {
       next_action: rs.next_action != null ? String(rs.next_action) : '7.0',
     });
     setOverrideReason(item.override_reason || '');
-    setOverrideComment('');
+    setOverrideComment(item.instructor_comment || '');
   };
 
   const handleSaveOverride = async (e) => {
@@ -103,9 +103,21 @@ export default function InstructorConsole() {
     }
   };
 
-  const handleExportCsv = async () => {
+  const computeRubricMean = (dimsObj) => {
+    const vals = DIMS.map((d) => parseFloat(dimsObj[d])).filter((n) => !Number.isNaN(n));
+    if (vals.length === 0) return '';
+    return (Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10).toFixed(1);
+  };
+
+  const computedOverallMean = computeRubricMean(overrideDims);
+  const overallDelta =
+    computedOverallMean !== '' && !Number.isNaN(parseFloat(overrideOverall))
+      ? Math.abs(parseFloat(overrideOverall) - parseFloat(computedOverallMean))
+      : 0;
+
+  const handleExportCsv = async (blind = false) => {
     try {
-      await downloadCohortCsv();
+      await downloadCohortCsv('', blind);
     } catch (err) {
       setError(err.message || 'CSV export failed.');
     }
@@ -128,7 +140,10 @@ export default function InstructorConsole() {
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => loadAll()}>
             <RefreshCw size={15} /> Refresh
           </button>
-          <button type="button" className="wl-btn wl-btn-primary" onClick={handleExportCsv}>
+          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(true)}>
+            <Download size={15} /> Blind CSV
+          </button>
+          <button type="button" className="wl-btn wl-btn-primary" onClick={() => handleExportCsv(false)}>
             <Download size={15} /> Export CSV
           </button>
         </div>
@@ -419,7 +434,12 @@ export default function InstructorConsole() {
                       min="0"
                       max="10"
                       value={overrideDims[d]}
-                      onChange={(e) => setOverrideDims((prev) => ({ ...prev, [d]: e.target.value }))}
+                      onChange={(e) => {
+                        const nextDims = { ...overrideDims, [d]: e.target.value };
+                        setOverrideDims(nextDims);
+                        const mean = computeRubricMean(nextDims);
+                        if (mean !== '') setOverrideOverall(mean);
+                      }}
                       style={{ padding: '0.45rem', border: '1px solid var(--ww-border-strong)', borderRadius: '5px' }}
                     />
                   </label>
@@ -438,6 +458,13 @@ export default function InstructorConsole() {
                   />
                 </label>
               </div>
+
+              {overallDelta > 0.5 && (
+                <div className="wl-banner wl-banner-warn" style={{ fontSize: '0.82rem', padding: '0.45rem 0.7rem' }}>
+                  <AlertTriangle size={14} style={{ display: 'inline', marginRight: '0.35rem' }} />
+                  Manual overall ({overrideOverall}) differs from the 5-dimension mean ({computedOverallMean}) by {overallDelta.toFixed(1)} points.
+                </div>
+              )}
 
               <label style={{ display: 'grid', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600 }}>
                 Override reason (required for audit trail)
