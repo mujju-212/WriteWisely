@@ -9,6 +9,11 @@ import {
   Send,
   RefreshCw,
   FileText,
+  Clock,
+  Play,
+  Pause,
+  RotateCcw,
+  CheckSquare,
 } from 'lucide-react';
 import {
   getPlacementTemplates,
@@ -16,6 +21,14 @@ import {
   checkPracticeLive,
   submitPracticeLab,
 } from '../services/api';
+
+const RECRUITER_CHECKLIST = [
+  { id: 'scope', label: 'Scope & impact quantified' },
+  { id: 'owner', label: 'Named owner' },
+  { id: 'deadline', label: 'Explicit deadline / ETA' },
+  { id: 'honesty', label: 'No unverified claims' },
+  { id: 'next_update', label: 'Clear next update time' },
+];
 
 const RUBRIC_LABELS = {
   purpose: 'Purpose',
@@ -61,6 +74,13 @@ function computeWordDiff(oldText, newText) {
   return tokens;
 }
 
+function formatDelta(current, baseline) {
+  if (current == null || baseline == null) return null;
+  const diff = Number((Number(current) - Number(baseline)).toFixed(1));
+  const label = diff > 0 ? `+${diff.toFixed(1)}` : diff.toFixed(1);
+  return { diff, label };
+}
+
 function StatusBadge({ status }) {
   if (status === 'revision_completed') {
     return <span className="wl-badge wl-badge-ok"><span className="wl-badge-dot" />Completed</span>;
@@ -98,6 +118,11 @@ export default function WritingLab() {
   const [result, setResult] = useState(null);
   const [parentDraft, setParentDraft] = useState(null); // { practice_id, text, overall_score }
   const [showDiff, setShowDiff] = useState(false);
+  // P2 Learner UX: 10-minute exam drill timer + recruiter self-audit checklist
+  const [timerActive, setTimerActive] = useState(false);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(600);
+  const [checklist, setChecklist] = useState({});
 
   const hintTimerRef = useRef(null);
   const deepLinkHandledRef = useRef(false);
@@ -136,6 +161,23 @@ export default function WritingLab() {
     loadTasks();
   }, []);
 
+  useEffect(() => {
+    if (!timerRunning) return undefined;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timerRunning]);
+
+  const formattedTimer = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
+  const checkedCount = Object.values(checklist).filter(Boolean).length;
+
   const openTask = async (task) => {
     setActiveTask(task);
     setResult(null);
@@ -143,15 +185,20 @@ export default function WritingLab() {
     setShowDiff(false);
     setParentDraft(null);
     setDraftText('');
+    setTimerRunning(false);
+    setSecondsLeft(600);
+    setChecklist({});
     try {
       const detail = await getPracticeTemplate(task.task_id);
       setTaskDetail(detail);
       const history = detail.history || [];
-      if (history.length > 0 && history[0].submitted_text) {
+      const firstDraft = history.find((h) => h.attempt_stage === 'draft' && h.submitted_text) || history[0];
+      if (firstDraft && firstDraft.submitted_text) {
         setParentDraft({
-          practice_id: history[0].practice_id,
-          text: history[0].submitted_text,
-          overall_score: history[0].overall_score,
+          practice_id: firstDraft.practice_id,
+          text: firstDraft.submitted_text,
+          overall_score: firstDraft.overall_score,
+          rubric_scores: firstDraft.rubric_scores || {},
         });
       }
     } catch {
@@ -210,6 +257,7 @@ export default function WritingLab() {
           practice_id: res.practice_id,
           text: draftText,
           overall_score: res.overall_score,
+          rubric_scores: res.rubric_scores || res.category_scores || {},
         });
       }
       const refreshed = await getPracticeTemplate(activeTask.task_id);
@@ -348,6 +396,12 @@ export default function WritingLab() {
 
   // ─── Split Workbench View ─────────────────────────────────
   const isUnscored = result && (result.review_status === 'unscored' || result.overall_score == null);
+  const isRevisionResult = Boolean(
+    result && !isUnscored && parentDraft && result.practice_id !== parentDraft.practice_id
+  );
+  const overallDelta = isRevisionResult
+    ? formatDelta(result.overall_score, parentDraft.overall_score)
+    : null;
   const rubricScores = result?.rubric_scores || result?.category_scores || {};
   const criterionFeedback = result?.criterion_feedback || {};
   const activeFeedbackRecord = result || taskDetail?.history?.[0] || null;
@@ -415,6 +469,50 @@ export default function WritingLab() {
             <p className="wl-prompt-text">{activeTask.prompt}</p>
           </div>
 
+          {/* 10-Minute Campus Exam Drill Timer Toggle */}
+          <div className="wl-timer-bar">
+            <button
+              type="button"
+              className={`wl-btn wl-btn-secondary ${timerActive ? 'active' : ''}`}
+              style={{ padding: '0.28rem 0.65rem', fontSize: '0.78rem' }}
+              onClick={() => {
+                if (!timerActive) {
+                  setTimerActive(true);
+                  setTimerRunning(true);
+                } else {
+                  setTimerActive(false);
+                  setTimerRunning(false);
+                }
+              }}
+            >
+              <Clock size={13} /> {timerActive ? 'Hide 10-min drill timer' : '10-min exam timer'}
+            </button>
+            {timerActive && (
+              <div className="wl-timer-controls">
+                <span className={`wl-mono wl-timer-readout ${secondsLeft <= 120 ? 'warn' : ''}`}>
+                  {formattedTimer}
+                </span>
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-secondary"
+                  style={{ padding: '0.22rem 0.5rem', fontSize: '0.75rem' }}
+                  onClick={() => setTimerRunning((r) => !r)}
+                  disabled={secondsLeft === 0}
+                >
+                  {timerRunning ? <><Pause size={12} /> Pause</> : <><Play size={12} /> Resume</>}
+                </button>
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-secondary"
+                  style={{ padding: '0.22rem 0.5rem', fontSize: '0.75rem' }}
+                  onClick={() => { setSecondsLeft(600); setTimerRunning(false); }}
+                >
+                  <RotateCcw size={12} /> Reset
+                </button>
+              </div>
+            )}
+          </div>
+
           <textarea
             className="wl-textarea"
             value={draftText}
@@ -443,6 +541,33 @@ export default function WritingLab() {
               />
             </div>
           </div>
+          {/* Pre-Submit Recruiter Self-Audit Checklist */}
+          <div className="wl-checklist-box">
+            <div className="wl-checklist-head">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600 }}>
+                <CheckSquare size={14} /> Recruiter pre-submit checklist
+              </span>
+              <span className="wl-mono" style={{ fontSize: '0.76rem', color: checkedCount === RECRUITER_CHECKLIST.length ? 'var(--ww-ok)' : 'var(--ww-ink-muted)' }}>
+                {checkedCount}/{RECRUITER_CHECKLIST.length} checked
+              </span>
+            </div>
+            <div className="wl-checklist-pills">
+              {RECRUITER_CHECKLIST.map((item) => {
+                const isChecked = Boolean(checklist[item.id]);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`wl-check-pill ${isChecked ? 'checked' : ''}`}
+                    onClick={() => setChecklist((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                  >
+                    {isChecked ? '✓ ' : '+ '}{item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="wl-editor-bar" style={{ marginTop: 6 }}>
             <span
               className="wl-meta-mono"
@@ -488,22 +613,51 @@ export default function WritingLab() {
             </div>
           </div>
 
-          {/* Sequential Word-Level Diff View */}
+          {/* 2-Column Side-by-Side Draft 1 vs. Current Revision */}
           {showDiff && parentDraft && (
             <div style={{ marginTop: '1rem' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.4rem', color: 'var(--ww-ink-secondary)' }}>
-                Revision comparison against Draft 1
+              <div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.45rem', color: 'var(--ww-ink-secondary)' }}>
+                Side-by-side comparison: Draft 1 vs. Current Revision
               </div>
-              <div className="wl-diff-box">
-                {diffTokens.map((tok, idx) => {
-                  if (tok.type === 'del') {
-                    return <del key={idx} className="wl-diff-del">{tok.text} </del>;
-                  }
-                  if (tok.type === 'ins') {
-                    return <ins key={idx} className="wl-diff-ins">{tok.text} </ins>;
-                  }
-                  return <span key={idx}>{tok.text} </span>;
-                })}
+              <div className="wl-diff-grid">
+                <div className="wl-diff-col">
+                  <div className="wl-diff-col-head">
+                    <span>Draft 1</span>
+                    {parentDraft.overall_score != null && (
+                      <span className="wl-mono">{parentDraft.overall_score}/10</span>
+                    )}
+                  </div>
+                  <div className="wl-diff-box">
+                    {diffTokens
+                      .filter((tok) => tok.type !== 'ins')
+                      .map((tok, idx) =>
+                        tok.type === 'del' ? (
+                          <del key={idx} className="wl-diff-del">{tok.text} </del>
+                        ) : (
+                          <span key={idx}>{tok.text} </span>
+                        )
+                      )}
+                  </div>
+                </div>
+                <div className="wl-diff-col">
+                  <div className="wl-diff-col-head">
+                    <span>Current Revision</span>
+                    {result && !isUnscored && result.overall_score != null && (
+                      <span className="wl-mono">{result.overall_score}/10</span>
+                    )}
+                  </div>
+                  <div className="wl-diff-box">
+                    {diffTokens
+                      .filter((tok) => tok.type !== 'del')
+                      .map((tok, idx) =>
+                        tok.type === 'ins' ? (
+                          <ins key={idx} className="wl-diff-ins">{tok.text} </ins>
+                        ) : (
+                          <span key={idx}>{tok.text} </span>
+                        )
+                      )}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -543,9 +697,16 @@ export default function WritingLab() {
               Rubric & Evidence Inspector
             </h2>
             {result && !isUnscored && (
-              <span className="wl-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ww-accent)' }}>
-                {result.overall_score} / 10
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="wl-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--ww-accent)' }}>
+                  {result.overall_score} / 10
+                </span>
+                {overallDelta && (
+                  <span className={`wl-delta-badge ${overallDelta.diff > 0 ? 'wl-delta-pos' : 'wl-delta-neutral'}`}>
+                    {overallDelta.label} vs Draft 1
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
@@ -617,14 +778,24 @@ export default function WritingLab() {
               {Object.keys(RUBRIC_LABELS).map((dim) => {
                 const score = rubricScores[dim];
                 const cf = criterionFeedback[dim] || {};
+                const dimDelta = isRevisionResult
+                  ? formatDelta(score, parentDraft?.rubric_scores?.[dim])
+                  : null;
                 if (score === undefined && !cf.feedback) return null;
                 return (
                   <div key={dim} className="wl-criterion">
                     <div className="wl-criterion-head">
                       <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{RUBRIC_LABELS[dim]}</span>
-                      <span className="wl-mono" style={{ fontWeight: 600, color: score >= 7 ? 'var(--ww-ok)' : score >= 5 ? 'var(--ww-warn)' : 'var(--ww-err)' }}>
-                        {score != null ? `${score}/10` : '—'}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        {dimDelta && (
+                          <span className={`wl-delta-pill ${dimDelta.diff > 0 ? 'wl-delta-pos' : 'wl-delta-neutral'}`}>
+                            {dimDelta.label}
+                          </span>
+                        )}
+                        <span className="wl-mono" style={{ fontWeight: 600, color: score >= 7 ? 'var(--ww-ok)' : score >= 5 ? 'var(--ww-warn)' : 'var(--ww-err)' }}>
+                          {score != null ? `${score}/10` : '—'}
+                        </span>
+                      </div>
                     </div>
                     {cf.feedback && (
                       <p style={{ fontSize: '0.84rem', color: 'var(--ww-ink-secondary)', lineHeight: 1.5 }}>

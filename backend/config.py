@@ -93,6 +93,8 @@ INSTRUCTOR_INVITE_CODE = secret_manager.get_secret("INSTRUCTOR_INVITE_CODE", def
 # Pilot unit-economics quotas (set <= 0 to disable cap)
 PILOT_MAX_SEATS_PER_COHORT = int(_env("PILOT_MAX_SEATS_PER_COHORT", "50"))
 PILOT_MAX_REVIEWS_PER_LEARNER = int(_env("PILOT_MAX_REVIEWS_PER_LEARNER", "12"))
+# DPDP / Pilot draft retention in days (0 = disabled; e.g. 90 for automatic TTL expiry)
+DRAFT_RETENTION_DAYS = int(_env("DRAFT_RETENTION_DAYS", "0"))
 
 # CORS & Security
 ALLOWED_ORIGINS = _env_list(
@@ -242,6 +244,12 @@ async def connect_db():
         await db.users.create_index("cohort_id")
         await db.practice_records.create_index([("user_id", 1), ("submitted_at", -1)])
         await db.practice_records.create_index([("cohort_id", 1), ("review_status", 1)])
+        if DRAFT_RETENTION_DAYS > 0:
+            await db.practice_records.create_index(
+                "submitted_at",
+                expireAfterSeconds=DRAFT_RETENTION_DAYS * 86400,
+                name="practice_records_submitted_at_ttl",
+            )
         print("[OK] Connected to in-memory test MongoDB (mongomock-motor)")
         return
 
@@ -277,6 +285,12 @@ async def connect_db():
             await db.practice_records.create_index([("user_id", 1), ("review_status", 1), ("submitted_at", -1)])
             await db.practice_records.create_index([("cohort_id", 1), ("review_status", 1), ("submitted_at", -1)])
             await db.practice_records.create_index("parent_submission_id")
+            if DRAFT_RETENTION_DAYS > 0:
+                await db.practice_records.create_index(
+                    "submitted_at",
+                    expireAfterSeconds=DRAFT_RETENTION_DAYS * 86400,
+                    name="practice_records_submitted_at_ttl",
+                )
             await db.projects.create_index([("user_id", 1), ("updated_at", -1)])
             await db.chat_history.create_index([("user_id", 1), ("updated_at", -1)])
             await db.chat_history.create_index([("user_id", 1), ("title", 1)])

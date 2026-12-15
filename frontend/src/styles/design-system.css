@@ -2024,3 +2024,133 @@ html.dark .pw-filter-btn.active {
   color: var(--ww-ink);
   border-color: var(--ww-border);
 }
+
+
+/* P1: Side-by-Side Diff Grid & Score Delta Badges */
+.wl-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wl-diff-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ww-ink-secondary);
+  margin-bottom: 6px;
+}
+
+.wl-diff-grid .wl-diff-box {
+  margin-top: 0;
+  height: 100%;
+}
+
+.wl-delta-badge,
+.wl-delta-pill {
+  font-family: var(--ww-font-mono);
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wl-delta-badge {
+  font-size: 0.74rem;
+  padding: 2px 8px;
+}
+
+.wl-delta-pill {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+}
+
+.wl-delta-pos {
+  background: var(--ww-ok-soft);
+  color: var(--ww-ok);
+}
+
+.wl-delta-neutral {
+  background: var(--ww-surface-subtle);
+  color: var(--ww-ink-muted);
+}
+
+@media (max-width: 768px) {
+  .wl-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* P2: Writing Lab 10-Min Exam Timer & Recruiter Checklist */
+.wl-timer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.wl-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wl-timer-readout {
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ww-surface-subtle);
+  color: var(--ww-ink);
+}
+
+.wl-timer-readout.warn {
+  background: var(--ww-warn-soft, rgba(245, 158, 11, 0.14));
+  color: var(--ww-warn);
+}
+
+.wl-checklist-box {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ww-border);
+  background: var(--ww-surface-subtle);
+}
+
+.wl-checklist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--ww-ink-secondary);
+  margin-bottom: 0.45rem;
+}
+
+.wl-checklist-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.wl-check-pill {
+  font-size: 0.74rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--ww-border);
+  background: var(--ww-surface);
+  color: var(--ww-ink-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.wl-check-pill.checked {
+  border-color: var(--ww-ok);
+  background: var(--ww-ok-soft);
+  color: var(--ww-ok);
+  font-weight: 600;
+}

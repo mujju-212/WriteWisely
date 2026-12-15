@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Download, RefreshCw, CheckCircle2, AlertTriangle, BookOpen, Sliders } from 'lucide-react';
+import { Download, RefreshCw, CheckCircle2, AlertTriangle, BookOpen, Sliders, Upload, Bell, TrendingUp, IndianRupee, FileText } from 'lucide-react';
 import {
   getCohortSummary,
   getCohortInterventions,
   getUnscoredQueue,
   overrideSubmissionScore,
   getCalibrationSamples,
+  importCohortRoster,
+  nudgeCohortLearner,
   downloadCohortCsv,
+  downloadCohortPdf,
 } from '../services/api';
 
 const DIMS = ['purpose', 'accuracy', 'clarity', 'tone', 'next_action'];
@@ -36,7 +39,15 @@ export default function InstructorConsole() {
   const [overrideComment, setOverrideComment] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const loadAll = async (incScored = includeScored) => {
+  // P1: Calibration filter, Quiet Nudge, Bulk Roster Import state
+  const [calTaskFilter, setCalTaskFilter] = useState('');
+  const [nudgingId, setNudgingId] = useState('');
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importCsvText, setImportCsvText] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+
+  const loadAll = async (incScored = includeScored, taskFilter = calTaskFilter) => {
     setLoading(true);
     setError('');
     try {
@@ -44,7 +55,7 @@ export default function InstructorConsole() {
         getCohortSummary(),
         getCohortInterventions(),
         getUnscoredQueue(incScored),
-        getCalibrationSamples(),
+        getCalibrationSamples(taskFilter),
       ]);
       setSummary(sumRes);
       setInterventions(intRes.interventions || []);
@@ -123,6 +134,57 @@ export default function InstructorConsole() {
     }
   };
 
+  const handleExportPdf = async (blind = false) => {
+    try {
+      await downloadCohortPdf('', blind);
+    } catch (err) {
+      setError(err.message || 'Outcome PDF export failed.');
+    }
+  };
+
+  const handleCalFilterChange = async (nextTask) => {
+    setCalTaskFilter(nextTask);
+    try {
+      const calRes = await getCalibrationSamples(nextTask);
+      setSamples(calRes.samples || []);
+    } catch (err) {
+      setError(err.message || 'Could not filter calibration samples.');
+    }
+  };
+
+  const handleQuietNudge = async (row) => {
+    setNudgingId(row.learner_id);
+    setError('');
+    try {
+      await nudgeCohortLearner(row.learner_id, {});
+      setToast(`Quiet reminder sent to ${row.name} (24h cooldown active).`);
+      setTimeout(() => setToast(''), 3500);
+    } catch (err) {
+      setError(err.message || 'Unable to send reminder.');
+    } finally {
+      setNudgingId('');
+    }
+  };
+
+  const handleImportRoster = async (e) => {
+    e.preventDefault();
+    if (!importCsvText.trim()) return;
+    setImporting(true);
+    setError('');
+    setImportResult(null);
+    try {
+      const res = await importCohortRoster({ csv_text: importCsvText });
+      setImportResult(res);
+      setToast(`Imported ${res.imported_count} learner(s) (${res.seats_used}/${res.seat_limit} seats used).`);
+      setTimeout(() => setToast(''), 4000);
+      await loadAll();
+    } catch (err) {
+      setError(err.message || 'Roster import failed.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="wl-page">
       <div className="wl-hero">
@@ -140,8 +202,14 @@ export default function InstructorConsole() {
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => loadAll()}>
             <RefreshCw size={15} /> Refresh
           </button>
+          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => { setShowImportModal(true); setImportResult(null); }}>
+            <Upload size={15} /> Import Roster
+          </button>
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(true)}>
             <Download size={15} /> Blind CSV
+          </button>
+          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportPdf(false)}>
+            <FileText size={15} /> Outcome PDF
           </button>
           <button type="button" className="wl-btn wl-btn-primary" onClick={() => handleExportCsv(false)}>
             <Download size={15} /> Export CSV
@@ -215,6 +283,37 @@ export default function InstructorConsole() {
               />
             </div>
           </div>
+          <div className="ic-kpi">
+            <div className="ic-kpi-head">
+              <span className="ic-kpi-label">Paired Uplift (n={summary.paired_learners_count ?? 0})</span>
+              <span className="ic-kpi-icon ok"><TrendingUp size={16} /></span>
+            </div>
+            <div className="ic-kpi-val" style={{ color: (summary.paired_uplift_delta ?? 0) > 0 ? 'var(--ww-ok)' : 'var(--ww-ink)' }}>
+              {summary.paired_uplift_delta != null
+                ? `${summary.paired_uplift_delta > 0 ? '+' : ''}${summary.paired_uplift_delta}`
+                : '—'}
+            </div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
+              {summary.paired_baseline_avg != null && summary.paired_transfer_avg != null
+                ? `Paired avg: ${summary.paired_baseline_avg} → ${summary.paired_transfer_avg}`
+                : 'Awaiting matched Baseline + Transfer'}
+            </div>
+          </div>
+          <div className="ic-kpi">
+            <div className="ic-kpi-head">
+              <span className="ic-kpi-label">AI Cost / Review (INR)</span>
+              <span className="ic-kpi-icon"><IndianRupee size={16} /></span>
+            </div>
+            <div className="ic-kpi-val">
+              {summary.cost_telemetry?.median_cost_inr != null
+                ? `₹${summary.cost_telemetry.median_inr}`
+                : '₹0.00'}
+            </div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
+              p95: ₹{summary.cost_telemetry?.p95_cost_inr ?? '0.00'} · Total: ₹{summary.cost_telemetry?.total_cost_inr ?? '0.00'}
+              {summary.retention_policy_days > 0 ? ` · TTL ${summary.retention_policy_days}d` : ''}
+            </div>
+          </div>
         </div>
       )}
 
@@ -254,12 +353,13 @@ export default function InstructorConsole() {
                 <th>Revisions</th>
                 <th>Verified Avg</th>
                 <th>Attention Flags</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {interventions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ color: 'var(--ww-ink-muted)' }}>
+                  <td colSpan={6} style={{ color: 'var(--ww-ink-muted)' }}>
                     No learners enrolled in this cohort yet.
                   </td>
                 </tr>
@@ -291,6 +391,17 @@ export default function InstructorConsole() {
                           </span>
                         ))}
                       </div>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="wl-btn wl-btn-secondary"
+                        disabled={nudgingId === row.learner_id}
+                        onClick={() => handleQuietNudge(row)}
+                        title="Send one calm in-app reminder (24h cooldown)"
+                      >
+                        <Bell size={14} /> {nudgingId === row.learner_id ? 'Sending...' : 'Quiet Nudge'}
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -365,6 +476,30 @@ export default function InstructorConsole() {
           </div>
         </div>
       ) : (
+        <div>
+          <div style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <label htmlFor="cal-task-filter" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ww-ink-secondary)' }}>
+              Filter by task:
+            </label>
+            <select
+              id="cal-task-filter"
+              className="wl-input"
+              style={{ width: 'auto', minWidth: '180px' }}
+              value={calTaskFilter}
+              onChange={(e) => handleCalFilterChange(e.target.value)}
+            >
+              <option value="">All tasks (PL1_A – PL7_B)</option>
+              <option value="PL1_A">PL1_A · Status Update (Baseline)</option>
+              <option value="PL1_B">PL1_B · Duplicate Carrier Feed (Transfer)</option>
+              <option value="PL2">PL2 · Bug Handover Brief</option>
+              <option value="PL3">PL3 · Production Incident Escalation</option>
+              <option value="PL4">PL4 · Sprint Review Follow-up</option>
+              <option value="PL5">PL5 · Ambiguous Spec Clarification</option>
+              <option value="PL6">PL6 · Client Delay Notice</option>
+              <option value="PL7_A">PL7_A · Payment Webhook Timeout (Baseline #2)</option>
+              <option value="PL7_B">PL7_B · Auth Token Expiry Spike (Transfer #2)</option>
+            </select>
+          </div>
         <div className="wl-grid">
           {samples.map((s, idx) => (
             <div key={idx} className="wl-card">
@@ -393,6 +528,49 @@ export default function InstructorConsole() {
               </div>
             </div>
           ))}
+        </div>
+        </div>
+      )}
+
+      {/* Bulk Roster Import Modal */}
+      {showImportModal && (
+        <div className="wl-modal-backdrop" onClick={() => setShowImportModal(false)}>
+          <div className="wl-modal" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+              <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.3rem', fontWeight: 600 }}>
+                Bulk Roster Import
+              </h2>
+              <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setShowImportModal(false)}>
+                Close
+              </button>
+            </div>
+            <p style={{ fontSize: '0.86rem', color: 'var(--ww-ink-secondary)', marginBottom: '0.75rem' }}>
+              Paste learners as <code>Name,Email</code> (one per line). Existing emails are safely skipped and cohort seat caps are enforced automatically.
+            </p>
+            <form onSubmit={handleImportRoster}>
+              <textarea
+                className="wl-input"
+                rows={7}
+                placeholder={"Aarav Sharma,aarav@college.edu\nDiya Nair,diya@college.edu"}
+                value={importCsvText}
+                onChange={(e) => setImportCsvText(e.target.value)}
+                style={{ width: '100%', fontFamily: 'var(--ww-font-mono)', fontSize: '0.84rem', marginBottom: '0.75rem' }}
+              />
+              {importResult && (
+                <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.75rem' }}>
+                  Imported: <strong>{importResult.imported_count}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setShowImportModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="wl-btn wl-btn-primary" disabled={importing || !importCsvText.trim()}>
+                  <Upload size={14} /> {importing ? 'Importing...' : 'Import Learners'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

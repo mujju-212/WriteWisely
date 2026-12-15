@@ -224,7 +224,7 @@ def run_e2e():
             # 7. Placement Writing Lab catalog + Unaided 403 + Hints-Only stripping
             r_tpl = client.get("/api/practice/templates?track=placement_lab", headers=learner_headers)
             assert r_tpl.status_code == 200
-            assert len(r_tpl.json()["templates"]) == 7
+            assert len(r_tpl.json()["templates"]) == 9
 
             r_unaided_chk = client.post(
                 "/api/practice/check",
@@ -374,7 +374,7 @@ def run_e2e():
             assert r_sum2.json()["baseline_unaided_avg"] == 8.4
 
             r_cal = client.get("/api/instructor/calibration-samples", headers=inst_headers)
-            assert r_cal.status_code == 200 and len(r_cal.json()["samples"]) == 3
+            assert r_cal.status_code == 200 and len(r_cal.json()["samples"]) == 19
 
             r_csv = client.get("/api/instructor/export.csv", headers=inst_headers)
             assert r_csv.status_code == 200

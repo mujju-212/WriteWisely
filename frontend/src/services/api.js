@@ -123,7 +123,22 @@ export const overrideSubmissionScore = (submissionId, payload) =>
     body: JSON.stringify(payload),
   });
 
-export const getCalibrationSamples = () => api('/instructor/calibration-samples');
+export const getCalibrationSamples = (taskId = '') => {
+  const qs = taskId ? `?task_id=${encodeURIComponent(taskId)}` : '';
+  return api(`/instructor/calibration-samples${qs}`);
+};
+
+export const importCohortRoster = (payload) =>
+  api('/instructor/roster/import', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const nudgeCohortLearner = (learnerId, payload = {}) =>
+  api(`/instructor/interventions/${encodeURIComponent(learnerId)}/nudge`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 
 export async function downloadCohortCsv(cohortId = '', blind = false) {
   const token = getToken();
@@ -147,6 +162,34 @@ export async function downloadCohortCsv(cohortId = '', blind = false) {
   const a = document.createElement('a');
   a.href = url;
   a.download = `writewisely-cohort${cohortId ? `-${cohortId}` : ''}${blind ? '-blind' : ''}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+export async function downloadCohortPdf(cohortId = '', blind = false) {
+  const token = getToken();
+  const params = new URLSearchParams();
+  if (cohortId) params.set('cohort_id', cohortId);
+  if (blind) params.set('blind', 'true');
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  const res = await fetch(`${BASE}/instructor/export.pdf${qs}`, {
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  if (res.status === 401) {
+    clearAllLocalAuthState();
+    notifyAuthLogout(res.status);
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'PDF export failed' }));
+    throw new Error(err.detail || `HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `writewisely-outcome${cohortId ? `-${cohortId}` : ''}${blind ? '-blind' : ''}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();

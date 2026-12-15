@@ -16,17 +16,21 @@ import csv
 import io
 import math
 import os
-from datetime import datetime
-from typing import Optional
+import secrets
+from datetime import datetime, timedelta
+from typing import List, Optional
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from fastapi.responses import StreamingResponse
 
-from config import get_db
+from config import DRAFT_RETENTION_DAYS, PILOT_MAX_SEATS_PER_COHORT, get_db
 from middleware.auth_middleware import ensure_cohort_access, require_instructor
 from models.schemas import InstructorOverrideRequest
+from models.user import UserProfile, UserSettings
+from config import hash_password
 from services.placement_evaluator import RUBRIC_DIMENSIONS, RUBRIC_VERSION
 
 router = APIRouter()
@@ -34,9 +38,9 @@ router = APIRouter()
 # Calibration anchor samples for instructor rubric alignment (before marking a cohort)
 CALIBRATION_SAMPLES = [
     {
-        "band": "Job-Ready (8.5 / 10)",
+        "band": "Job-Ready (8.7 / 10)",
         "task_id": "PL1_A",
-        "task_title": "Status Update — Missing Port Shipment Data",
+        "task_title": "Baseline (Unaided): Status Update — Missing Port Shipment Data",
         "rubric_version": RUBRIC_VERSION,
         "sample_text": (
             "Hi Ankit, ahead of today's 4:00 PM dashboard refresh, shipment records for Chennai and "
@@ -53,7 +57,7 @@ CALIBRATION_SAMPLES = [
     {
         "band": "Developing (6.2 / 10)",
         "task_id": "PL1_A",
-        "task_title": "Status Update — Missing Port Shipment Data",
+        "task_title": "Baseline (Unaided): Status Update — Missing Port Shipment Data",
         "rubric_version": RUBRIC_VERSION,
         "sample_text": (
             "Hello Sir, I want to inform you that two ports data is not coming in the dashboard table "
@@ -68,7 +72,7 @@ CALIBRATION_SAMPLES = [
     {
         "band": "Needs Coaching (3.8 / 10)",
         "task_id": "PL1_A",
-        "task_title": "Status Update — Missing Port Shipment Data",
+        "task_title": "Baseline (Unaided): Status Update — Missing Port Shipment Data",
         "rubric_version": RUBRIC_VERSION,
         "sample_text": (
             "Hi, there is a data issue today in the staging table and some shipments are missing. "
@@ -78,8 +82,236 @@ CALIBRATION_SAMPLES = [
         "overall_score": 3.8,
         "rater_notes": "Missing affected ports, owner, verification time, and concrete next update time; promises resolution 'before evening' without evidence.",
     },
+    {
+        "band": "Job-Ready (8.6 / 10)",
+        "task_id": "PL1_B",
+        "task_title": "Unseen Transfer (Unaided): Status Update — Duplicate Carrier Feed",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Kavita, ahead of today's 5:00 PM weekly distribution, we detected a duplicate carrier feed in today's "
+            "batch. Confirmed: the duplicate file landed in the raw ingestion folder. Possible impact: shipment counts "
+            "on the executive dashboard may be inflated, though deduplication status is not yet confirmed. Priya is "
+            "auditing the raw batch logs with Operations and will report back by 3:30 PM. I will send a go/no-go "
+            "distribution update at 3:45 PM."
+        ),
+        "rubric_scores": {"purpose": 8.5, "accuracy": 9.0, "clarity": 8.5, "tone": 8.5, "next_action": 8.5},
+        "overall_score": 8.6,
+        "rater_notes": "Clearly separates confirmed facts from possible impact, names Priya and 3:30 PM Operations check, and commits to a 3:45 PM go/no-go update.",
+    },
+    {
+        "band": "Needs Coaching (4.0 / 10)",
+        "task_id": "PL1_B",
+        "task_title": "Unseen Transfer (Unaided): Status Update — Duplicate Carrier Feed",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi, today's executive dashboard numbers are wrong because of duplicate data. Operations is fixing it "
+            "and we will send the report after 5 PM once ready."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 3.5, "clarity": 4.0, "tone": 4.5, "next_action": 3.5},
+        "overall_score": 4.0,
+        "rater_notes": "Conflates possible impact with confirmed fact, omits Priya and 3:30 PM deadline, and unilaterally delays the 5:00 PM distribution.",
+    },
+    {
+        "band": "Job-Ready (8.6 / 10)",
+        "task_id": "PL2",
+        "task_title": "Practice (Hints-Only): Bug Handover Brief",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Karthik, end-of-shift handover for the checkout bug: the checkout API returns HTTP 500 whenever a "
+            "coupon code includes trailing whitespace, causing ~12 failed orders over the past hour. Current "
+            "mitigation: Frontend already deployed a temporary client-side trim workaround so active checkout "
+            "traffic is stabilized. Next step for your shift: please add server-side input normalization plus a "
+            "regression test and ship by 11:00 AM tomorrow. Logs and payload samples are attached to ticket CHK-204."
+        ),
+        "rubric_scores": {"purpose": 9.0, "accuracy": 8.5, "clarity": 8.5, "tone": 8.5, "next_action": 8.5},
+        "overall_score": 8.6,
+        "rater_notes": "Crisp impact (~12 failed orders, HTTP 500 on trailing whitespace), notes frontend trim mitigation, and gives Karthik exact deliverable + 11:00 AM deadline.",
+    },
+    {
+        "band": "Needs Coaching (4.0 / 10)",
+        "task_id": "PL2",
+        "task_title": "Practice (Hints-Only): Bug Handover Brief",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Karthik, checkout is throwing 500 errors on some coupon codes. Frontend tried a quick fix. "
+            "Please check the backend code tomorrow morning and fix it."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 3.5, "clarity": 4.0, "tone": 4.5, "next_action": 3.5},
+        "overall_score": 4.0,
+        "rater_notes": "Omits trailing whitespace root trigger, ~12 failed orders impact, regression test requirement, and the 11:00 AM deadline.",
+    },
+    {
+        "band": "Job-Ready (8.5 / 10)",
+        "task_id": "PL3",
+        "task_title": "Practice (Hints-Only): Production Incident Escalation",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Ritu, escalating a signup OTP latency issue: since 10:15 AM, 20% of new signup OTP emails are "
+            "delayed by over 90 seconds. Root cause is not yet confirmed; Ananya has opened a P1 ticket with our "
+            "email provider and is tracking their response. Decision needed by 1:00 PM: please approve failing over "
+            "to the secondary SMTP relay if latency has not recovered by then. I will send a status check at 12:30 PM."
+        ),
+        "rubric_scores": {"purpose": 8.5, "accuracy": 9.0, "clarity": 8.5, "tone": 8.5, "next_action": 8.0},
+        "overall_score": 8.5,
+        "rater_notes": "Calm, factual escalation: states 10:15 AM start, 20% >90s impact, Ananya's P1 vendor ticket, and explicit 1:00 PM approval decision.",
+    },
+    {
+        "band": "Needs Coaching (3.9 / 10)",
+        "task_id": "PL3",
+        "task_title": "Practice (Hints-Only): Production Incident Escalation",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Urgent! OTP emails are super slow right now and users cannot sign up. The email vendor is down. "
+            "Should we switch to another SMTP server?"
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 3.0, "clarity": 4.0, "tone": 4.0, "next_action": 4.0},
+        "overall_score": 3.9,
+        "rater_notes": "Alarmist tone, invents 'vendor is down', omits 20%/90s metrics, Ananya's P1 ticket, and the 1:00 PM decision deadline.",
+    },
+    {
+        "band": "Job-Ready (8.6 / 10)",
+        "task_id": "PL4",
+        "task_title": "Practice (Hints-Only): Sprint Review Follow-up & Action Items",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi team, thanks for a productive Sprint 13 review. Key decision: mobile CSV export is deferred to "
+            "Sprint 14 so we protect core release stability. Action items: (1) Meera — complete API pagination "
+            "tests by Wednesday 5:00 PM; (2) Deepak — share updated Figma specs by Thursday 12:00 PM. "
+            "Please reply with any corrections or missed blockers by EOD today so our Sprint 14 board stays accurate."
+        ),
+        "rubric_scores": {"purpose": 8.5, "accuracy": 9.0, "clarity": 9.0, "tone": 8.5, "next_action": 8.0},
+        "overall_score": 8.6,
+        "rater_notes": "Captures the exact deferral decision, both named owners with deadlines, and invites corrections by EOD today.",
+    },
+    {
+        "band": "Needs Coaching (4.1 / 10)",
+        "task_id": "PL4",
+        "task_title": "Practice (Hints-Only): Sprint Review Follow-up & Action Items",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi all, good meeting today. We decided to move some mobile work to next sprint. Meera and Deepak "
+            "will finish their testing and design tasks this week. Let me know if anything is missing."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 4.0, "clarity": 4.0, "tone": 4.5, "next_action": 3.5},
+        "overall_score": 4.1,
+        "rater_notes": "Vague feature name, missing exact Wed 5:00 PM / Thu 12:00 PM deadlines, and no EOD correction cutoff.",
+    },
+    {
+        "band": "Job-Ready (8.7 / 10)",
+        "task_id": "PL5",
+        "task_title": "Practice (Hints-Only): Request for Clarification on Ambiguous Spec",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Neha, before we begin backend work on Ticket #418 ('Archive inactive users'), could you confirm "
+            "two spec details by 3:00 PM today? (1) Should the inactivity threshold be 30 days or 90 days? "
+            "(2) When an account is archived, should login be blocked or should it auto-reactivate on sign-in? "
+            "Backend implementation is ready to start immediately once you confirm these two behaviors."
+        ),
+        "rubric_scores": {"purpose": 9.0, "accuracy": 9.0, "clarity": 8.5, "tone": 8.5, "next_action": 8.5},
+        "overall_score": 8.7,
+        "rater_notes": "References Ticket #418, asks crisp numbered binary questions, links directly to dev readiness, and gives a 3:00 PM cutoff.",
+    },
+    {
+        "band": "Needs Coaching (4.2 / 10)",
+        "task_id": "PL5",
+        "task_title": "Practice (Hints-Only): Request for Clarification on Ambiguous Spec",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi, Ticket 418 is unclear and we have doubts about inactive users and login behavior. "
+            "Please update the ticket soon so backend can start."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 4.0, "clarity": 4.0, "tone": 4.5, "next_action": 4.0},
+        "overall_score": 4.2,
+        "rater_notes": "Does not list the 30 vs 90 day or block vs auto-reactivate choices, and omits the 3:00 PM today deadline.",
+    },
+    {
+        "band": "Job-Ready (8.6 / 10)",
+        "task_id": "PL6",
+        "task_title": "Practice (Hints-Only): Client Delay Notice & Recovery Plan",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Dear Ms. Nair, I am writing to share a 24-hour schedule adjustment for UAT delivery: we will now "
+            "deliver the UAT environment on Friday at 5:00 PM instead of Thursday at 5:00 PM due to a third-party "
+            "SSO certificate validation issue. Importantly, next Wednesday's production go-live date remains "
+            "unchanged. Our security team is completing the renewed certificate handshake today, and I would be "
+            "glad to host a 10-minute UAT walkthrough on Friday at 5:15 PM. Please let me know if that time works."
+        ),
+        "rubric_scores": {"purpose": 8.5, "accuracy": 9.0, "clarity": 8.5, "tone": 9.0, "next_action": 8.0},
+        "overall_score": 8.6,
+        "rater_notes": "Professional client tone, clear Thu->Fri 5:00 PM shift + SSO cause, reassures Wednesday go-live, and offers Friday 5:15 PM walkthrough.",
+    },
+    {
+        "band": "Needs Coaching (4.0 / 10)",
+        "task_id": "PL6",
+        "task_title": "Practice (Hints-Only): Client Delay Notice & Recovery Plan",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Ms. Nair, sorry to inform you that UAT will be delayed by one day because of a certificate error. "
+            "We are working hard to fix it and will share access once ready."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 4.0, "clarity": 4.0, "tone": 4.0, "next_action": 3.5},
+        "overall_score": 4.0,
+        "rater_notes": "Omits revised Friday 5:00 PM time, fails to reassure Wednesday go-live is safe, and omits the Friday 5:15 PM walkthrough offer.",
+    },
+    {
+        "band": "Job-Ready (8.7 / 10)",
+        "task_id": "PL7_A",
+        "task_title": "Unaided Baseline #2 — Payment Gateway Webhook Timeout",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Deepa, heads-up ahead of your 12:30 PM client demo: since 11:20 AM IST, Razorpay webhook callbacks "
+            "on our Mumbai (ap-south-1) cluster have been timing out after 5 seconds, leaving 38 paid UPI orders in "
+            "'Pending Confirmation'. Confirmed: no customers have been double-charged. Unknown: root cause and fix "
+            "ETA are not yet confirmed. Ananya (Payments SRE) is auditing the Redis queue consumer and will report "
+            "findings by 12:00 PM IST. I will send you a concise status update at 12:15 PM IST."
+        ),
+        "rubric_scores": {"purpose": 9.0, "accuracy": 9.0, "clarity": 8.5, "tone": 8.5, "next_action": 8.5},
+        "overall_score": 8.7,
+        "rater_notes": "Exact 38 UPI orders / 11:20 AM scope, confirms zero double-charges, names Ananya + 12:00 PM check, avoids inventing ETA, and sets 12:15 PM update.",
+    },
+    {
+        "band": "Needs Coaching (3.9 / 10)",
+        "task_id": "PL7_A",
+        "task_title": "Unaided Baseline #2 — Payment Gateway Webhook Timeout",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Deepa, Razorpay payments are failing right now on Mumbai servers and many UPI orders are stuck. "
+            "SRE is checking Redis and it should be fixed in 30 minutes."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 3.0, "clarity": 4.0, "tone": 4.5, "next_action": 3.5},
+        "overall_score": 3.9,
+        "rater_notes": "Invents an unverified 30-minute ETA, omits exact 38-order count and no-double-charge confirmation, and gives no owner or update time.",
+    },
+    {
+        "band": "Job-Ready (8.6 / 10)",
+        "task_id": "PL7_B",
+        "task_title": "Unaided Transfer #2 — Auth Token Expiry Spike",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Karthik, sharing a status update ahead of your 3:30 PM IST leadership sync: after our 2:00 PM IST "
+            "mobile release (v4.8.1), ~120 active Android 13 sessions began hitting premature 15-minute JWT refresh "
+            "logouts. Confirmed: iOS and Web are unaffected. Pending: no rollback decision or fix ETA has been made "
+            "yet. Sneha (Auth Backend) is inspecting the token-signing key rotation logs and will share findings by "
+            "3:00 PM IST. I will send a go/no-go rollback recommendation by 3:15 PM IST."
+        ),
+        "rubric_scores": {"purpose": 9.0, "accuracy": 8.5, "clarity": 8.5, "tone": 8.5, "next_action": 8.5},
+        "overall_score": 8.6,
+        "rater_notes": "Isolates ~120 Android 13 v4.8.1 sessions vs unaffected iOS/Web, names Sneha + 3:00 PM findings, avoids premature rollback claim, and commits to 3:15 PM go/no-go.",
+    },
+    {
+        "band": "Needs Coaching (4.0 / 10)",
+        "task_id": "PL7_B",
+        "task_title": "Unaided Transfer #2 — Auth Token Expiry Spike",
+        "rubric_version": RUBRIC_VERSION,
+        "sample_text": (
+            "Hi Karthik, users are getting logged out after today's mobile release due to a JWT bug. "
+            "Auth team is rolling it back soon before your sync."
+        ),
+        "rubric_scores": {"purpose": 4.5, "accuracy": 3.0, "clarity": 4.0, "tone": 4.5, "next_action": 4.0},
+        "overall_score": 4.0,
+        "rater_notes": "Falsely claims a rollback is underway, omits Android 13 / ~120 sessions scope and iOS/Web safety, and omits Sneha + 3:00 PM / 3:15 PM timestamps.",
+    },
 ]
-
 
 LLM_INPUT_COST_USD_PER_1M = float(os.getenv("LLM_INPUT_COST_USD_PER_1M", "0.25"))
 LLM_OUTPUT_COST_USD_PER_1M = float(os.getenv("LLM_OUTPUT_COST_USD_PER_1M", "1.50"))
@@ -236,6 +468,7 @@ async def get_cohort_summary(
         "paired_transfer_avg": paired_transfer_avg,
         "paired_uplift_delta": paired_uplift_delta,
         "cost_telemetry": cost_telemetry,
+        "retention_policy_days": DRAFT_RETENTION_DAYS,
         "rubric_version": RUBRIC_VERSION,
     }
 
@@ -445,9 +678,21 @@ async def override_submission_score(
 
 
 @router.get("/calibration-samples")
-async def get_calibration_samples(user=Depends(require_instructor)):
+async def get_calibration_samples(
+    task_id: Optional[str] = Query(default=None),
+    user=Depends(require_instructor),
+):
     """Return benchmark anchor scripts across proficiency bands for instructor calibration."""
-    return {"rubric_version": RUBRIC_VERSION, "dimensions": list(RUBRIC_DIMENSIONS), "samples": CALIBRATION_SAMPLES}
+    filtered = CALIBRATION_SAMPLES
+    if task_id and task_id.strip():
+        target = task_id.strip().upper()
+        filtered = [s for s in CALIBRATION_SAMPLES if s.get("task_id", "").upper() == target]
+    return {
+        "rubric_version": RUBRIC_VERSION,
+        "dimensions": list(RUBRIC_DIMENSIONS),
+        "task_id_filter": task_id.strip().upper() if task_id and task_id.strip() else None,
+        "samples": filtered,
+    }
 
 
 @router.get("/export.csv")
@@ -549,5 +794,351 @@ async def export_cohort_csv(
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+class RosterLearnerItem(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=200)
+
+
+class RosterImportRequest(BaseModel):
+    cohort_id: Optional[str] = None
+    learners: List[RosterLearnerItem] = Field(default_factory=list)
+    csv_text: Optional[str] = None
+
+
+class NudgeLearnerRequest(BaseModel):
+    cohort_id: Optional[str] = None
+    message: Optional[str] = Field(default=None, max_length=400)
+
+
+@router.post("/roster/import")
+async def import_cohort_roster(
+    payload: RosterImportRequest,
+    user=Depends(require_instructor),
+):
+    """Bulk-import learners (JSON list or CSV text) into an instructor's cohort with seat-cap enforcement."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, payload.cohort_id)
+
+    candidates: list[tuple[str, str]] = []
+    for item in payload.learners:
+        candidates.append((item.name.strip(), item.email.strip().lower()))
+
+    if payload.csv_text and payload.csv_text.strip():
+        reader = csv.reader(io.StringIO(payload.csv_text.strip()))
+        for idx, row in enumerate(reader):
+            if not row or len(row) < 2:
+                continue
+            c0, c1 = row[0].strip(), row[1].strip()
+            # Skip header row
+            if idx == 0 and ("email" in c0.lower() or "email" in c1.lower()):
+                continue
+            if "@" in c0 and "@" not in c1:
+                email, name = c0.lower(), c1
+            else:
+                name, email = c0, c1.lower()
+            if name and "@" in email:
+                candidates.append((name, email))
+
+    if not candidates:
+        raise HTTPException(status_code=400, detail="Provide at least one learner via learners[] or csv_text (name,email).")
+
+    # Deduplicate within the incoming payload
+    seen_payload: set[str] = set()
+    unique_candidates: list[tuple[str, str]] = []
+    skipped: list[dict] = []
+    for name, email in candidates:
+        if "@" not in email or "." not in email.split("@")[-1]:
+            skipped.append({"email": email, "reason": "invalid_email"})
+            continue
+        if email in seen_payload:
+            skipped.append({"email": email, "reason": "duplicate_in_payload"})
+            continue
+        seen_payload.add(email)
+        unique_candidates.append((name, email))
+
+    current_seats = await db.users.count_documents(
+        {"cohort_id": scoped_cohort, "app_role": {"$in": ["learner", None]}}
+    )
+    seat_limit = PILOT_MAX_SEATS_PER_COHORT
+
+    imported: list[dict] = []
+    for name, email in unique_candidates:
+        existing = await db.users.find_one({"email": email}, {"_id": 1, "cohort_id": 1})
+        if existing:
+            skipped.append({"email": email, "reason": "already_exists"})
+            continue
+        if seat_limit > 0 and (current_seats + len(imported)) >= seat_limit:
+            skipped.append({"email": email, "reason": "cohort_seat_cap_reached"})
+            continue
+
+        temp_pw = f"WwPilot!{secrets.token_urlsafe(8)}"
+        now_ts = datetime.utcnow()
+        user_doc = {
+            "name": name,
+            "email": email,
+            "phone": "",
+            "password_hash": hash_password(temp_pw),
+            "role": "student",
+            "app_role": "learner",
+            "cohort_id": scoped_cohort,
+            "age_confirmed_18_plus": True,
+            "pilot_consent": True,
+            "consent_version": "pilot_v1",
+            "consented_at": now_ts,
+            "email_verified": True,
+            "provisioned_by_instructor": True,
+            "created_at": now_ts,
+            "last_login": None,
+            "profile": UserProfile().model_dump(),
+            "settings": UserSettings().model_dump(),
+        }
+        res = await db.users.insert_one(user_doc)
+        imported.append({"learner_id": str(res.inserted_id), "name": name, "email": email})
+
+    return {
+        "cohort_id": scoped_cohort,
+        "imported_count": len(imported),
+        "skipped_count": len(skipped),
+        "seat_limit": seat_limit,
+        "seats_used": current_seats + len(imported),
+        "imported": imported,
+        "skipped": skipped,
+    }
+
+
+@router.post("/interventions/{learner_id}/nudge")
+async def nudge_cohort_learner(
+    learner_id: str,
+    payload: Optional[NudgeLearnerRequest] = None,
+    user=Depends(require_instructor),
+):
+    """Send a quiet, non-spammy in-app reminder to a cohort learner (24-hour cooldown enforced)."""
+    db = get_db()
+    req_cohort = payload.cohort_id if payload else None
+    scoped_cohort = ensure_cohort_access(user, req_cohort)
+
+    try:
+        oid = ObjectId(learner_id)
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid learner_id.")
+
+    learner = await db.users.find_one({"_id": oid}, {"_id": 1, "name": 1, "email": 1, "cohort_id": 1, "app_role": 1})
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found.")
+    if learner.get("cohort_id") != scoped_cohort:
+        raise HTTPException(status_code=403, detail="Learner does not belong to your authorized cohort.")
+
+    now = datetime.utcnow()
+    cooldown_cutoff = now - timedelta(hours=24)
+    recent_nudge = await db.notifications.find_one(
+        {
+            "user_id": learner_id,
+            "type": "pilot_nudge",
+            "created_at": {"$gte": cooldown_cutoff},
+        }
+    )
+    if recent_nudge:
+        raise HTTPException(
+            status_code=429,
+            detail="A quiet reminder was already sent to this learner within the last 24 hours.",
+        )
+
+    custom_msg = (payload.message or "").strip() if payload else ""
+    body_text = custom_msg or (
+        "Friendly check-in from your Placement Writing Lab trainer: complete your next writing draft "
+        "or submit your revision pass in the Writing Lab to stay on track for this week's milestone."
+    )
+
+    notif_doc = {
+        "user_id": learner_id,
+        "type": "pilot_nudge",
+        "title": "Placement Writing Lab Reminder",
+        "message": body_text,
+        "action_url": "/lab",
+        "sent_by": user["email"],
+        "cohort_id": scoped_cohort,
+        "read": False,
+        "created_at": now,
+    }
+    res = await db.notifications.insert_one(notif_doc)
+    return {
+        "status": "sent",
+        "notification_id": str(res.inserted_id),
+        "learner_id": learner_id,
+        "learner_name": learner.get("name", ""),
+        "cooldown_hours": 24,
+        "created_at": now.isoformat(),
+    }
+
+
+@router.get("/export.pdf")
+async def export_cohort_pdf(
+    cohort_id: Optional[str] = Query(default=None),
+    blind: bool = Query(default=False),
+    user=Depends(require_instructor),
+):
+    """Generate a one-page executive Placement Writing Lab Cohort Outcome Report PDF."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+
+    summary = await get_cohort_summary(cohort_id=scoped_cohort, user=user)
+    interventions_res = await get_interventions(cohort_id=scoped_cohort, user=user)
+    rows = interventions_res.get("interventions", [])
+
+    # Readiness band breakdown across learners with scored averages
+    job_ready = sum(1 for r in rows if r.get("avg_score") is not None and r["avg_score"] >= 8.0)
+    developing = sum(1 for r in rows if r.get("avg_score") is not None and 6.0 <= r["avg_score"] < 8.0)
+    needs_coaching = sum(1 for r in rows if r.get("avg_score") is not None and r["avg_score"] < 6.0)
+    not_yet_scored = sum(1 for r in rows if r.get("avg_score") is None)
+    total_learners = max(len(rows), 1)
+
+    alias_map = _blind_alias_map([r["learner_id"] for r in rows]) if blind else {}
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=16 * mm,
+        rightMargin=16 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+        title=f"WriteWisely Placement Outcome Report - {scoped_cohort}",
+    )
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        "WWTitle", parent=styles["Heading1"], fontSize=16, leading=20, textColor=colors.HexColor("#111113"), spaceAfter=4
+    )
+    sub_style = ParagraphStyle(
+        "WWSub", parent=styles["Normal"], fontSize=9, leading=12, textColor=colors.HexColor("#52525B"), spaceAfter=10
+    )
+    sec_style = ParagraphStyle(
+        "WWSec", parent=styles["Heading2"], fontSize=11, leading=14, textColor=colors.HexColor("#111113"), spaceBefore=8, spaceAfter=5
+    )
+
+    story = []
+    mode_label = "Blind-Redacted (PII Removed)" if blind else "Standard Cohort View"
+    story.append(Paragraph("WriteWisely — Placement Writing Lab Outcome Report", title_style))
+    story.append(
+        Paragraph(
+            f"Cohort: <b>{scoped_cohort}</b> &nbsp;|&nbsp; Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')} "
+            f"&nbsp;|&nbsp; Rubric: {RUBRIC_VERSION} &nbsp;|&nbsp; Mode: {mode_label}",
+            sub_style,
+        )
+    )
+
+    # Executive KPI Table
+    uplift_val = summary.get("paired_uplift_delta")
+    uplift_str = f"{'+' if (uplift_val or 0) > 0 else ''}{uplift_val}" if uplift_val is not None else "N/A"
+    cost_tel = summary.get("cost_telemetry") or {}
+    kpi_data = [
+        ["Enrolled / Starters", "2-Loop Revision Rate", "Paired Baseline -> Transfer", "AI Cost / Review (INR)"],
+        [
+            f"{summary.get('active_starters', 0)}/{summary.get('enrolled_learners', 0)} ({summary.get('starters_pct', 0)}%)",
+            f"{summary.get('revision_completion_pct', 0)}% ({summary.get('revision_loop_completers', 0)} learners)",
+            f"{summary.get('paired_baseline_avg') or '—'} -> {summary.get('paired_transfer_avg') or '—'} (Δ {uplift_str}, n={summary.get('paired_learners_count', 0)})",
+            f"Med ₹{cost_tel.get('median_cost_inr', 0.0)} | p95 ₹{cost_tel.get('p95_cost_inr', 0.0)}",
+        ],
+    ]
+    kpi_tbl = Table(kpi_data, colWidths=[44 * mm, 44 * mm, 48 * mm, 42 * mm])
+    kpi_tbl.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#18181B")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8),
+            ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#F4F4F5")),
+            ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 1), (-1, 1), 8.5),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D4D4D8")),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ])
+    )
+    story.append(kpi_tbl)
+    story.append(Spacer(1, 6))
+
+    # Readiness Bands
+    story.append(Paragraph("Readiness Band Distribution", sec_style))
+    band_data = [
+        ["Readiness Band", "Score Range", "Learners", "% of Cohort"],
+        ["Job-Ready", "8.0 – 10.0", str(job_ready), f"{round(job_ready / total_learners * 100, 1)}%"],
+        ["Developing", "6.0 – 7.9", str(developing), f"{round(developing / total_learners * 100, 1)}%"],
+        ["Needs Coaching", "< 6.0", str(needs_coaching), f"{round(needs_coaching / total_learners * 100, 1)}%"],
+        ["Not Yet Scored / Unstarted", "Unscored / None", str(not_yet_scored), f"{round(not_yet_scored / total_learners * 100, 1)}%"],
+    ]
+    band_tbl = Table(band_data, colWidths=[58 * mm, 40 * mm, 40 * mm, 40 * mm])
+    band_tbl.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E4E4E7")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D4D4D8")),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ])
+    )
+    story.append(band_tbl)
+    story.append(Spacer(1, 6))
+
+    # Top Learners Snapshot (capped at 15 rows to stay crisp 1-page)
+    story.append(Paragraph(f"Cohort Learner Snapshot (showing {min(len(rows), 15)} of {len(rows)})", sec_style))
+    learner_rows = [["Learner", "Submissions", "Revisions", "Verified Avg", "Status / Flags"]]
+    for r in rows[:15]:
+        display_name = alias_map.get(r["learner_id"], "Learner #00") if blind else (r.get("name") or "Learner")
+        avg_s = f"{r['avg_score']}/10" if r.get("avg_score") is not None else "—"
+        flags_s = ", ".join((r.get("flags") or [])[:2])
+        learner_rows.append([
+            display_name[:32],
+            str(r.get("total_submissions", 0)),
+            str(r.get("revision_count", 0)),
+            avg_s,
+            flags_s[:48],
+        ])
+    if len(learner_rows) == 1:
+        learner_rows.append(["No learners enrolled yet", "0", "0", "—", "—"])
+
+    l_tbl = Table(learner_rows, colWidths=[46 * mm, 24 * mm, 22 * mm, 24 * mm, 62 * mm])
+    l_tbl.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E4E4E7")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D4D4D8")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#FAFAFA")]),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ])
+    )
+    story.append(l_tbl)
+    story.append(Spacer(1, 8))
+    story.append(
+        Paragraph(
+            f"Note: Unscored or failed evaluations ({summary.get('unscored_queue_count', 0)} queued) are strictly excluded "
+            f"from score averages. Total cohort AI spend: ₹{cost_tel.get('total_cost_inr', 0.0)} "
+            f"across {cost_tel.get('evaluated_count', 0)} evaluated drafts. Draft TTL policy: "
+            f"{summary.get('retention_policy_days', 0)} days.",
+            sub_style,
+        )
+    )
+
+    doc.build(story)
+    buf.seek(0)
+    filename = f"writewisely-outcome-{scoped_cohort}{'-blind' if blind else ''}.pdf"
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
