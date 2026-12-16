@@ -93,6 +93,11 @@ INSTRUCTOR_INVITE_CODE = secret_manager.get_secret("INSTRUCTOR_INVITE_CODE", def
 # Pilot unit-economics quotas (set <= 0 to disable cap)
 PILOT_MAX_SEATS_PER_COHORT = int(_env("PILOT_MAX_SEATS_PER_COHORT", "50"))
 PILOT_MAX_REVIEWS_PER_LEARNER = int(_env("PILOT_MAX_REVIEWS_PER_LEARNER", "12"))
+# Hard LLM provider invocation ceilings (counts ALL attempted provider calls, including retries/unscored)
+PILOT_MAX_PROVIDER_CALLS_PER_LEARNER = int(_env("PILOT_MAX_PROVIDER_CALLS_PER_LEARNER", "20"))
+PILOT_MAX_PROVIDER_CALLS_PER_COHORT = int(_env("PILOT_MAX_PROVIDER_CALLS_PER_COHORT", "1000"))
+# Explicit cohort reporting timezone (prevents local-vs-UTC midnight drift)
+REPORTING_TIMEZONE = _env("REPORTING_TIMEZONE", "Asia/Kolkata")
 # DPDP / Pilot draft retention in days (0 = disabled; e.g. 90 for automatic TTL expiry)
 DRAFT_RETENTION_DAYS = int(_env("DRAFT_RETENTION_DAYS", "0"))
 

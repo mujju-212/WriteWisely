@@ -206,7 +206,7 @@ class TestP2DifferentiatorsE2E(unittest.TestCase):
         # Seed a recurring spelling error pattern
         db = get_db()
         import asyncio
-        asyncio.get_event_loop().run_until_complete(
+        asyncio.run(
             db.error_patterns.insert_one({
                 "user_id": learner["id"],
                 "error_type": "spelling",

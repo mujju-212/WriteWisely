@@ -121,6 +121,8 @@ function formatFallbackReason(reason) {
     no_allowed_provider_configured: 'Automated scoring paused — queued for instructor review',
     llm_timeout: 'Automated scorer timed out — queued for instructor review',
     provider_error: 'Automated scorer unavailable — queued for instructor review',
+    incomplete_rubric_scores: 'Automated rubric was incomplete — queued for instructor review',
+    unverified_evidence_quote: 'Automated feedback evidence could not be verified — queued for instructor review',
   };
   return map[reason] || String(reason).replace(/_/g, ' ');
 }
@@ -508,11 +510,13 @@ export default function WritingLab() {
             {filteredTasks.map((task) => (
               <div
                 key={task.task_id}
-                className="wl-card wl-card-interactive"
-                onClick={() => openTask(task)}
+                className={`wl-card ${task.locked ? 'wl-card-locked' : 'wl-card-interactive'}`}
+                style={task.locked ? { opacity: 0.7, cursor: 'not-allowed' } : undefined}
+                onClick={() => { if (!task.locked) openTask(task); }}
                 role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && openTask(task)}
+                tabIndex={task.locked ? -1 : 0}
+                aria-disabled={task.locked ? 'true' : undefined}
+                onKeyDown={(e) => { if (!task.locked && e.key === 'Enter') openTask(task); }}
               >
                 <div>
                   <div className="wl-card-top">
@@ -528,7 +532,9 @@ export default function WritingLab() {
                     {task.min_words}–{task.max_words || 140} words
                   </span>
                   <span className="wl-card-cta">
-                    {task.last_score != null
+                    {task.locked
+                      ? 'Locked · Instructor release'
+                      : task.last_score != null
                       ? `${task.last_score}/10 · Review`
                       : task.times_done > 0
                       ? 'Inspect brief →'

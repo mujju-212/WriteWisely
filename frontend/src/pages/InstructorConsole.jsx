@@ -8,6 +8,8 @@ import {
   getCalibrationSamples,
   importCohortRoster,
   nudgeCohortLearner,
+  updateTransferRelease,
+  resendLearnerInvite,
   downloadCohortCsv,
   downloadCohortPdf,
 } from '../services/api';
@@ -150,9 +152,50 @@ export default function InstructorConsole() {
       ? Math.abs(parseFloat(overrideOverall) - parseFloat(computedOverallMean))
       : 0;
 
-  const handleExportCsv = async (blind = false) => {
+  const [releasingTransfer, setReleasingTransfer] = useState(false);
+  const [resendingId, setResendingId] = useState(null);
+
+  const handleToggleTransferRelease = async () => {
+    const currentlyReleased = Boolean(summary?.transfer_release?.release_all_transfers);
+    setReleasingTransfer(true);
+    setError('');
     try {
-      await downloadCohortCsv('', blind);
+      await updateTransferRelease({
+        release_all: !currentlyReleased,
+        task_ids: !currentlyReleased ? ['PL1_B', 'PL7_B'] : [],
+      });
+      setToast(!currentlyReleased ? 'Unseen transfer briefs (PL1_B, PL7_B) released to cohort.' : 'Unseen transfer briefs locked.');
+      setTimeout(() => setToast(''), 4000);
+      await loadAll();
+    } catch (err) {
+      setError(err.message || 'Failed to update transfer release state.');
+    } finally {
+      setReleasingTransfer(false);
+    }
+  };
+
+  const handleResendInvite = async (learnerId) => {
+    setResendingId(learnerId);
+    setError('');
+    try {
+      const res = await resendLearnerInvite(learnerId);
+      setToast(
+        res.email_sent
+          ? `Fresh setup code sent to ${res.email}.`
+          : `Setup code regenerated for ${res.email}, but email delivery failed — check mail config.`
+      );
+      setTimeout(() => setToast(''), 4500);
+      await loadAll();
+    } catch (err) {
+      setError(err.message || 'Failed to resend setup code.');
+    } finally {
+      setResendingId(null);
+    }
+  };
+
+  const handleExportCsv = async (blind = false, minimal = false) => {
+    try {
+      await downloadCohortCsv('', blind, minimal);
     } catch (err) {
       setError(err.message || 'CSV export failed.');
     }
@@ -238,13 +281,25 @@ export default function InstructorConsole() {
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => { setShowImportModal(true); setImportResult(null); }}>
             <Upload size={15} /> Import Roster
           </button>
-          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(true)}>
-            <Download size={15} /> Blind CSV
+          <button
+            type="button"
+            className="wl-btn wl-btn-secondary"
+            disabled={releasingTransfer}
+            onClick={handleToggleTransferRelease}
+            title="Release or lock unseen transfer assessments (PL1_B, PL7_B) for learners"
+          >
+            {summary?.transfer_release?.release_all_transfers ? 'Lock Transfers' : 'Release Transfers'}
+          </button>
+          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(true, false)}>
+            <Download size={15} /> Pseudonymous CSV
+          </button>
+          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(false, true)}>
+            <Download size={15} /> External CSV
           </button>
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportPdf(false)}>
             <FileText size={15} /> Outcome PDF
           </button>
-          <button type="button" className="wl-btn wl-btn-primary" onClick={() => handleExportCsv(false)}>
+          <button type="button" className="wl-btn wl-btn-primary" onClick={() => handleExportCsv(false, false)}>
             <Download size={15} /> Export CSV
           </button>
         </div>
@@ -306,24 +361,15 @@ export default function InstructorConsole() {
           </div>
           <div className="ic-kpi">
             <div className="ic-kpi-head">
-              <span className="ic-kpi-label">Unaided Baseline → Transfer</span>
+              <span className="ic-kpi-label">Pair Completion &amp; Dropout</span>
               <span className="ic-kpi-icon"><BookOpen size={16} /></span>
             </div>
             <div className="ic-kpi-val">
-              {summary.baseline_unaided_avg ?? '—'} <span style={{ color: 'var(--ww-accent-bright)' }}>→</span> {summary.transfer_unaided_avg ?? '—'}
+              {summary.pair_completion_rate_pct ?? 0}%
             </div>
-            {summary.transfer_unaided_avg != null || summary.baseline_unaided_avg != null ? (
-              <div className="ic-kpi-bar">
-                <div
-                  className="ic-kpi-bar-fill"
-                  style={{ width: `${Math.min(100, (summary.transfer_unaided_avg ?? summary.baseline_unaided_avg ?? 0) * 10)}%` }}
-                />
-              </div>
-            ) : (
-              <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
-                Awaiting scored Baseline &amp; Transfer
-              </div>
-            )}
+            <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
+              Matched: {summary.paired_learners_count ?? 0}/{summary.baseline_started_pairs ?? 0} · Dropout: {summary.baseline_only_dropout_count ?? 0}
+            </div>
           </div>
           <div className="ic-kpi">
             <div className="ic-kpi-head">
@@ -363,13 +409,13 @@ export default function InstructorConsole() {
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
               {summary.paired_baseline_avg != null && summary.paired_transfer_avg != null
-                ? `Paired avg: ${summary.paired_baseline_avg} → ${summary.paired_transfer_avg}`
-                : 'Awaiting matched Baseline + Transfer'}
+                ? `Matched: ${summary.paired_baseline_avg} → ${summary.paired_transfer_avg} · Med: ${summary.paired_uplift_median != null ? `${summary.paired_uplift_median > 0 ? '+' : ''}${summary.paired_uplift_median}` : '—'}`
+                : 'Awaiting matched learner + pair'}
             </div>
           </div>
           <div className="ic-kpi">
             <div className="ic-kpi-head">
-              <span className="ic-kpi-label">AI Cost / Review (INR)</span>
+              <span className="ic-kpi-label">Est. AI Cost / Review (INR)</span>
               <span className="ic-kpi-icon"><IndianRupee size={16} /></span>
             </div>
             <div className="ic-kpi-val">
@@ -378,7 +424,7 @@ export default function InstructorConsole() {
                 : '₹0.00'}
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
-              p95: ₹{summary.cost_telemetry?.p95_cost_inr ?? '0.00'} · Total: ₹{summary.cost_telemetry?.total_cost_inr ?? '0.00'}
+              Est. p95: ₹{summary.cost_telemetry?.p95_cost_inr ?? '0.00'} · Calls: {summary.cost_telemetry?.provider_invocations_total ?? 0}
               {summary.retention_policy_days > 0 ? ` · TTL ${summary.retention_policy_days}d` : ''}
             </div>
           </div>
@@ -473,6 +519,18 @@ export default function InstructorConsole() {
                       </div>
                     </td>
                     <td>
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      {row.provisioned_by_instructor && !row.has_logged_in && (
+                        <button
+                          type="button"
+                          className="wl-btn wl-btn-secondary"
+                          style={{ padding: '0.35rem 0.65rem', fontSize: '0.76rem' }}
+                          disabled={resendingId === row.learner_id}
+                          onClick={() => handleResendInvite(row.learner_id)}
+                        >
+                          {resendingId === row.learner_id ? 'Sending...' : row.invite_status === 'failed' ? 'Retry Invite' : 'Resend Code'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="wl-btn wl-btn-secondary"
@@ -491,6 +549,7 @@ export default function InstructorConsole() {
                           ? 'Nudged (24h)'
                           : 'Quiet Nudge'}
                       </button>
+                      </div>
                     </td>
                   </tr>
                 ))

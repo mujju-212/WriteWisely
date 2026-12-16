@@ -297,6 +297,7 @@ class TestP0FixesEndToEnd(unittest.TestCase):
             })
             with patch("routes.practice.evaluate_placement_submission", eval_a):
                 client.post("/api/practice/submit", headers=l1_h, json={"task_id": "PL1_A", "text": draft})
+            client.post("/api/instructor/transfer-release", headers=instr_h, json={"release_all": True})
             with patch("routes.practice.evaluate_placement_submission", eval_b):
                 client.post("/api/practice/submit", headers=l1_h, json={"task_id": "PL1_B", "text": draft})
 

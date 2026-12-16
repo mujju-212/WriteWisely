@@ -211,6 +211,8 @@ class TestP1UpgradesE2E(unittest.TestCase):
                 },
             )
             self.assertEqual(r_a.status_code, 200, r_a.text)
+            rel = self.client.post("/api/instructor/transfer-release", headers=inst_hdrs, json={"task_ids": ["PL7_B"]})
+            self.assertEqual(rel.status_code, 200, rel.text)
             r_b = self.client.post(
                 "/api/practice/submit",
                 headers=learner_hdrs,

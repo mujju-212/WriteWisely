@@ -94,7 +94,7 @@ Instead of generating essays for students, WriteWisely measures authentic workpl
 1. **Unaided Baseline (`PL1_A`)**: Timed 10-minute workplace brief with zero AI hints, originality telemetry (paste ratio, keystroke cadence, tab-blur tracking), and a recruiter readiness checklist.
 2. **5-Axis Evidence Rubric**: Automated scoring across **Purpose, Accuracy, Clarity, Tone, and Next Action** with click-to-pin evidence quotes—and graceful fallback to **Unscored — Queued for Instructor Review** whenever an LLM provider is unavailable.
 3. **Hints-Only Revision Loop (`PL2`–`PL6`)**: Socratic guiding questions (zero auto-rewrites), side-by-side **Draft 1 → Revision 2** diff inspection, and adaptive **Level 1–30** grammar drills targeted to each learner's recurring error patterns.
-4. **Unaided Transfer & Outcomes (`PL7_B`)**: Matched Baseline → Transfer paired uplift calculation, Blind CSV export for fair evaluation, and downloadable **Outcome PDF** reports for placement officers.
+4. **Unaided Transfer & Outcomes (`PL7_B`)**: Matched Baseline → Transfer paired uplift calculation, Pseudonymous CSV & External Minimal CSV export for fair evaluation, and downloadable **Outcome PDF** reports for placement officers.
 
 ## Core Capabilities
 
@@ -114,7 +114,7 @@ Instead of generating essays for students, WriteWisely measures authentic workpl
 - **2×3 Cohort Telemetry Grid**: Tracks Active Starters, 2-Loop Revision Rate, Unaided Baseline → Transfer averages, Unscored Review Queue, Paired Uplift (`n`), and AI Cost / Review in INR.
 - **Bulk Roster Import & First-Time Setup Codes**: Import `Name,Email` rosters via a centered modal with automatic seat-cap enforcement; imported learners redeem their 6-digit setup code directly from Login (`"Have an invite / setup code?"`).
 - **Quiet Nudge Cooldowns**: Send calm in-app (and optional email) reminders with built-in 24-hour cooldown state (`Nudged (24h)`).
-- **Calibration, Human Override & Exports**: 19 calibration benchmark samples with task filtering, manual rubric score override modal, **Blind CSV**, **Full CSV**, and **Outcome PDF** generation (`reportlab`).
+- **Calibration, Human Override & Exports**: 19 calibration benchmark samples with task filtering, manual rubric score override modal, **Pseudonymous CSV & External Minimal CSV**, **Full CSV**, and **Outcome PDF** generation (`reportlab`).
 
 ### AI Chat Coach & Projects Workspace
 - **Context-Aware AI Chat**: Upload PDF/text documents, manage multi-turn conversations, and reference prior chat threads.

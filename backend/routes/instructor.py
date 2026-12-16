@@ -17,6 +17,7 @@ import io
 import math
 import os
 import secrets
+import statistics
 from datetime import datetime, timedelta
 from typing import List, Optional
 
@@ -328,6 +329,50 @@ def _blind_alias_map(user_ids: list[str]) -> dict[str, str]:
     return {uid: f"Learner #{i:02d}" for i, uid in enumerate(sorted(set(user_ids)), start=1)}
 
 
+
+CANONICAL_TASK_PAIRS: dict[str, tuple[str, str]] = {
+    "PL1_A": ("status_update_01", "baseline_a"),
+    "PL1_B": ("status_update_01", "transfer_b"),
+    "PL7_A": ("escalation_02", "baseline_a"),
+    "PL7_B": ("escalation_02", "transfer_b"),
+}
+
+
+def _resolve_pair_info(rec: dict) -> tuple[Optional[str], Optional[str]]:
+    """Return canonical (pair_id, pair_role) for a placement record, or (None, None) if unpaired."""
+    tid = rec.get("task_id")
+    if tid in CANONICAL_TASK_PAIRS:
+        return CANONICAL_TASK_PAIRS[tid]
+    pid = rec.get("pair_id")
+    prole = rec.get("pair_role")
+    if pid and prole in {"baseline_a", "transfer_b"}:
+        return str(pid), str(prole)
+    return None, None
+
+
+def _practice_band_label(score: Optional[float]) -> str:
+    """Honest writing-practice band label (never claims validated 'job-ready' hiring status)."""
+    if score is None:
+        return "Not Yet Scored"
+    if score >= 8.0:
+        return "Strong (Practice Band)"
+    if score >= 6.0:
+        return "Developing (Practice Band)"
+    return "Needs Coaching (Practice Band)"
+
+
+def _record_timestamp(rec: dict) -> datetime:
+    ts = rec.get("submitted_at") or rec.get("created_at")
+    if isinstance(ts, datetime):
+        return ts
+    if isinstance(ts, str):
+        try:
+            return datetime.fromisoformat(ts.replace("Z", "+00:00")).replace(tzinfo=None)
+        except Exception:
+            pass
+    return datetime.min
+
+
 def _compute_cost_telemetry(records: list[dict]) -> dict:
     costs_inr: list[float] = []
     for r in records:
@@ -414,18 +459,27 @@ async def get_cohort_summary(
         ).sort("submitted_at", -1).to_list(length=5000)
 
     starters = {r["user_id"] for r in records}
-    revisions_by_user = {}
+    rec_by_id = {str(r["_id"]): r for r in records if r.get("_id") is not None}
+    completed_loops_by_user: dict[str, set[str]] = {}
     unscored_count = 0
     baseline_scores = []
     transfer_scores = []
-    baseline_by_user: dict[str, list[float]] = {}
-    transfer_by_user: dict[str, list[float]] = {}
     scored_all = []
 
-    for r in records:
+    chrono_records = sorted(records, key=_record_timestamp)
+    first_baseline: dict[tuple[str, str], tuple[float, datetime]] = {}
+    first_transfer: dict[tuple[str, str], tuple[float, datetime]] = {}
+    reversed_order_excluded = 0
+
+    for r in chrono_records:
         uid = r["user_id"]
-        if r.get("attempt_stage") == "revision" or r.get("parent_submission_id") or r.get("attempt_number", 1) >= 2:
-            revisions_by_user[uid] = revisions_by_user.get(uid, 0) + 1
+        tid = r.get("task_id") or ""
+
+        parent_id = r.get("parent_submission_id")
+        if parent_id and str(parent_id) in rec_by_id and str(parent_id) != str(r.get("_id")):
+            parent_rec = rec_by_id[str(parent_id)]
+            if parent_rec.get("user_id") == uid and (not tid or parent_rec.get("task_id") == tid):
+                completed_loops_by_user.setdefault(uid, set()).add(tid or str(parent_id))
 
         if not _is_scored(r):
             unscored_count += 1
@@ -435,32 +489,96 @@ async def get_cohort_summary(
         if eff is None:
             continue
         scored_all.append(eff)
-        if r.get("task_id") == "PL1_A" or r.get("pair_role") == "baseline_a":
+
+        pair_id, pair_role = _resolve_pair_info(r)
+        ts = _record_timestamp(r)
+        if pair_role == "baseline_a":
             baseline_scores.append(eff)
-            baseline_by_user.setdefault(uid, []).append(eff)
-        elif r.get("task_id") == "PL1_B" or r.get("pair_role") == "transfer_b":
+            if pair_id:
+                key = (uid, pair_id)
+                if key not in first_baseline:
+                    first_baseline[key] = (eff, ts)
+        elif pair_role == "transfer_b":
             transfer_scores.append(eff)
-            transfer_by_user.setdefault(uid, []).append(eff)
+            if pair_id:
+                key = (uid, pair_id)
+                if key in first_baseline:
+                    base_score, base_ts = first_baseline[key]
+                    if ts >= base_ts:
+                        if key not in first_transfer:
+                            first_transfer[key] = (eff, ts)
+                    else:
+                        reversed_order_excluded += 1
+                else:
+                    reversed_order_excluded += 1
 
     enrolled = len(learner_ids)
     starters_pct = round((len(starters) / enrolled * 100), 1) if enrolled else 0.0
-    two_loop_completers = sum(1 for c in revisions_by_user.values() if c >= 2)
+    two_loop_completers = sum(1 for tasks in completed_loops_by_user.values() if len(tasks) >= 2)
+    one_loop_completers = sum(1 for tasks in completed_loops_by_user.values() if len(tasks) >= 1)
     revision_pct = round((two_loop_completers / len(starters) * 100), 1) if starters else 0.0
 
-    paired_users = sorted(set(baseline_by_user) & set(transfer_by_user))
-    paired_count = len(paired_users)
+    matched_keys = sorted(set(first_baseline) & set(first_transfer))
+    paired_count = len(matched_keys)
+    paired_unique_learners = len({k[0] for k in matched_keys})
+    baseline_started_pairs = len(first_baseline)
+    baseline_only_dropout_count = max(0, baseline_started_pairs - paired_count)
+    pair_completion_rate_pct = (
+        round((paired_count / baseline_started_pairs) * 100, 1) if baseline_started_pairs else 0.0
+    )
+
+    pair_breakdown: dict[str, dict] = {}
     if paired_count:
-        paired_b_vals = [sum(baseline_by_user[u]) / len(baseline_by_user[u]) for u in paired_users]
-        paired_t_vals = [sum(transfer_by_user[u]) / len(transfer_by_user[u]) for u in paired_users]
+        paired_b_vals = [first_baseline[k][0] for k in matched_keys]
+        paired_t_vals = [first_transfer[k][0] for k in matched_keys]
+        deltas = [round(t - b, 4) for b, t in zip(paired_b_vals, paired_t_vals)]
         paired_baseline_avg = round(sum(paired_b_vals) / paired_count, 2)
         paired_transfer_avg = round(sum(paired_t_vals) / paired_count, 2)
-        paired_uplift_delta = round(paired_transfer_avg - paired_baseline_avg, 2)
+        paired_uplift_delta = round(sum(deltas) / paired_count, 2)
+        paired_uplift_median = round(float(statistics.median(deltas)), 2)
+
+        for pid in sorted({k[1] for k in set(first_baseline) | set(first_transfer)}):
+            p_keys = [k for k in matched_keys if k[1] == pid]
+            p_started = sum(1 for k in first_baseline if k[1] == pid)
+            if p_keys:
+                pb = [first_baseline[k][0] for k in p_keys]
+                pt = [first_transfer[k][0] for k in p_keys]
+                pd = [round(t - b, 4) for b, t in zip(pb, pt)]
+                pair_breakdown[pid] = {
+                    "paired_count": len(p_keys),
+                    "baseline_started": p_started,
+                    "dropout_count": max(0, p_started - len(p_keys)),
+                    "baseline_avg": round(sum(pb) / len(p_keys), 2),
+                    "transfer_avg": round(sum(pt) / len(p_keys), 2),
+                    "mean_delta": round(sum(pd) / len(p_keys), 2),
+                    "median_delta": round(float(statistics.median(pd)), 2),
+                }
+            else:
+                pair_breakdown[pid] = {
+                    "paired_count": 0,
+                    "baseline_started": p_started,
+                    "dropout_count": p_started,
+                    "baseline_avg": None,
+                    "transfer_avg": None,
+                    "mean_delta": None,
+                    "median_delta": None,
+                }
     else:
         paired_baseline_avg = None
         paired_transfer_avg = None
         paired_uplift_delta = None
+        paired_uplift_median = None
 
     cost_telemetry = _compute_cost_telemetry(records)
+    inv_total = await db.provider_invocations.count_documents({"cohort_id": scoped_cohort})
+    inv_unscored = await db.provider_invocations.count_documents(
+        {"cohort_id": scoped_cohort, "status": {"$in": ["unscored", "error", "reserved"]}}
+    )
+    cost_telemetry["provider_invocations_total"] = inv_total
+    cost_telemetry["provider_invocations_unscored"] = inv_unscored
+    cost_telemetry["is_estimated"] = True
+
+    cohort_settings = await db.cohort_settings.find_one({"cohort_id": scoped_cohort}) or {}
 
     return {
         "cohort_id": scoped_cohort,
@@ -468,6 +586,7 @@ async def get_cohort_summary(
         "active_starters": len(starters),
         "starters_pct": starters_pct,
         "revision_loop_completers": two_loop_completers,
+        "one_loop_completers": one_loop_completers,
         "revision_completion_pct": revision_pct,
         "total_submissions": len(records),
         "scored_submissions": len(scored_all),
@@ -476,9 +595,21 @@ async def get_cohort_summary(
         "baseline_unaided_avg": round(sum(baseline_scores) / len(baseline_scores), 2) if baseline_scores else None,
         "transfer_unaided_avg": round(sum(transfer_scores) / len(transfer_scores), 2) if transfer_scores else None,
         "paired_learners_count": paired_count,
+        "paired_unique_learners": paired_unique_learners,
         "paired_baseline_avg": paired_baseline_avg,
         "paired_transfer_avg": paired_transfer_avg,
         "paired_uplift_delta": paired_uplift_delta,
+        "paired_uplift_median": paired_uplift_median,
+        "baseline_started_pairs": baseline_started_pairs,
+        "baseline_only_dropout_count": baseline_only_dropout_count,
+        "pair_completion_rate_pct": pair_completion_rate_pct,
+        "reversed_order_excluded": reversed_order_excluded,
+        "pair_breakdown": pair_breakdown,
+        "transfer_release": {
+            "release_all_transfers": bool(cohort_settings.get("release_all_transfers", False)),
+            "released_transfer_tasks": cohort_settings.get("released_transfer_tasks") or [],
+            "released_at": cohort_settings["released_at"].isoformat() if hasattr(cohort_settings.get("released_at"), "isoformat") else None,
+        },
         "cost_telemetry": cost_telemetry,
         "retention_policy_days": DRAFT_RETENTION_DAYS,
         "rubric_version": RUBRIC_VERSION,
@@ -496,7 +627,7 @@ async def get_interventions(
 
     learners = await db.users.find(
         {"cohort_id": scoped_cohort, "app_role": {"$in": ["learner", None]}},
-        {"_id": 1, "name": 1, "email": 1, "last_login": 1},
+        {"_id": 1, "name": 1, "email": 1, "last_login": 1, "invite_status": 1, "invite_last_sent_at": 1, "provisioned_by_instructor": 1},
     ).to_list(length=500)
 
     learner_ids = [str(u["_id"]) for u in learners]
@@ -577,6 +708,11 @@ async def get_interventions(
             flags.append("Stuck (3+ low attempts)")
             priority = min(priority, 1)
 
+        inv_status = u.get("invite_status")
+        if inv_status == "failed" and not u.get("last_login"):
+            flags.insert(0, "Welcome email failed — resend setup code")
+            priority = min(priority, 1)
+
         interventions.append({
             "learner_id": uid,
             "name": u.get("name", "Learner"),
@@ -585,10 +721,19 @@ async def get_interventions(
             "revision_count": len(revisions),
             "unscored_count": len(unscored),
             "avg_score": avg_score,
+            "practice_band": _practice_band_label(avg_score),
             "flags": flags or ["On track"],
             "needs_attention": len(flags) > 0,
             "priority": priority,
             "originality_flagged_count": flagged_orig,
+            "provisioned_by_instructor": bool(u.get("provisioned_by_instructor", False)),
+            "invite_status": inv_status,
+            "invite_last_sent_at": (
+                u["invite_last_sent_at"].isoformat()
+                if hasattr(u.get("invite_last_sent_at"), "isoformat")
+                else None
+            ),
+            "has_logged_in": u.get("last_login") is not None,
             "last_submission_at": (
                 u_recs[0]["submitted_at"].isoformat()
                 if u_recs and hasattr(u_recs[0].get("submitted_at"), "isoformat")
@@ -750,7 +895,8 @@ async def get_calibration_samples(
 @router.get("/export.csv")
 async def export_cohort_csv(
     cohort_id: Optional[str] = Query(default=None),
-    blind: bool = Query(default=False),
+    blind: bool = Query(default=False, description="When true, mask learner names/emails into pseudonymous aliases"),
+    minimal: bool = Query(default=False, description="When true, emit minimal external report with zero IDs, comments, trainer identity, or raw telemetry"),
     user=Depends(require_instructor),
 ):
     """Export cohort writing outcomes as a clean CSV for placement leads."""
@@ -774,97 +920,146 @@ async def export_cohort_csv(
 
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow([
-        "cohort_id",
-        "learner_name",
-        "learner_email",
-        "submission_id",
-        "task_id",
-        "task_mode",
-        "attempt_stage",
-        "attempt_number",
-        "word_count",
-        "review_status",
-        "rubric_version",
-        "model_name",
-        "overall_score",
-        "purpose",
-        "accuracy",
-        "clarity",
-        "tone",
-        "next_action",
-        "instructor_overridden",
-        "override_reason",
-        "instructor_comment",
-        "overridden_by",
-        "overridden_at",
-        "submitted_at",
-        "orig_typed_ratio_pct",
-        "orig_active_typing_seconds",
-        "orig_paste_count",
-        "orig_large_paste_count",
-        "orig_pasted_chars",
-        "orig_typed_chars",
-        "orig_tab_blur_count",
-        "orig_flagged",
-    ])
-
-    for d in docs:
-        learner = learner_map.get(d["user_id"], {})
-        scored = _is_scored(d)
-        eff = _effective_score(d)
-        ov = d.get("instructor_override") if isinstance(d.get("instructor_override"), dict) else {}
-        ov_at = ov.get("overridden_at")
-        ov_at_str = ov_at.isoformat() if hasattr(ov_at, "isoformat") else (ov_at or "")
-        rubric = (
-            ov.get("rubric_scores")
-            or d.get("rubric_scores")
-            or d.get("analysis", {}).get("category_scores", {})
-        ) if scored else {}
-
+    if minimal:
         writer.writerow([
-            scoped_cohort,
-            alias_map.get(d["user_id"], "Learner #00") if blind else learner.get("name", ""),
-            "redacted" if blind else learner.get("email", ""),
-            str(d["_id"]),
-            d.get("task_id", ""),
-            d.get("task_mode") or d.get("mode", ""),
-            d.get("attempt_stage", "draft"),
-            d.get("attempt_number", 1),
-            d.get("word_count", 0),
-            d.get("review_status", "scored" if scored else "unscored"),
-            d.get("rubric_version", RUBRIC_VERSION),
-            d.get("model_name") or "",
-            eff if eff is not None else "",
-            rubric.get("purpose", ""),
-            rubric.get("accuracy", ""),
-            rubric.get("clarity", ""),
-            rubric.get("tone", ""),
-            rubric.get("next_action", ""),
-            "yes" if ov else "no",
-            d.get("override_reason") or "",
-            ov.get("comment") or "",
-            ov.get("overridden_by") or d.get("overridden_by") or "",
-            ov_at_str,
-            d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else "",
-            (d.get("originality_telemetry") or {}).get("typed_ratio_pct", ""),
-            (d.get("originality_telemetry") or {}).get("active_typing_seconds", ""),
-            (d.get("originality_telemetry") or {}).get("paste_count", ""),
-            (d.get("originality_telemetry") or {}).get("large_paste_count", ""),
-            (d.get("originality_telemetry") or {}).get("pasted_chars", ""),
-            (d.get("originality_telemetry") or {}).get("typed_chars", ""),
-            (d.get("originality_telemetry") or {}).get("tab_blur_count", ""),
-            (
-                "yes"
-                if _is_originality_flagged(d.get("originality_telemetry"))
-                else "no"
-            )
-            if d.get("originality_telemetry")
-            else "",
+            "cohort_id",
+            "pair_id",
+            "task_id",
+            "task_mode",
+            "attempt_stage",
+            "review_status",
+            "rubric_version",
+            "overall_score",
+            "purpose",
+            "accuracy",
+            "clarity",
+            "tone",
+            "next_action",
+            "practice_band",
+            "submitted_date",
+        ])
+        for d in docs:
+            scored = _is_scored(d)
+            eff = _effective_score(d)
+            ov = d.get("instructor_override") if isinstance(d.get("instructor_override"), dict) else {}
+            rubric = (
+                ov.get("rubric_scores")
+                or d.get("rubric_scores")
+                or d.get("analysis", {}).get("category_scores", {})
+            ) if scored else {}
+            pair_id, _ = _resolve_pair_info(d)
+            sub_date = d["submitted_at"].strftime("%Y-%m-%d") if hasattr(d.get("submitted_at"), "isoformat") else ""
+            writer.writerow([
+                scoped_cohort,
+                pair_id or "",
+                d.get("task_id", ""),
+                d.get("task_mode") or d.get("mode", ""),
+                d.get("attempt_stage", "draft"),
+                d.get("review_status", "scored" if scored else "unscored"),
+                d.get("rubric_version", RUBRIC_VERSION),
+                eff if eff is not None else "",
+                rubric.get("purpose", ""),
+                rubric.get("accuracy", ""),
+                rubric.get("clarity", ""),
+                rubric.get("tone", ""),
+                rubric.get("next_action", ""),
+                _practice_band_label(eff),
+                sub_date,
+            ])
+        buf.seek(0)
+        filename = f"writewisely-cohort-{scoped_cohort}-external-minimal.csv"
+    else:
+        writer.writerow([
+            "cohort_id",
+            "learner_name",
+            "learner_email",
+            "submission_id",
+            "task_id",
+            "task_mode",
+            "attempt_stage",
+            "attempt_number",
+            "word_count",
+            "review_status",
+            "rubric_version",
+            "model_name",
+            "overall_score",
+            "purpose",
+            "accuracy",
+            "clarity",
+            "tone",
+            "next_action",
+            "instructor_overridden",
+            "override_reason",
+            "instructor_comment",
+            "overridden_by",
+            "overridden_at",
+            "submitted_at",
+            "orig_typed_ratio_pct",
+            "orig_active_typing_seconds",
+            "orig_paste_count",
+            "orig_large_paste_count",
+            "orig_pasted_chars",
+            "orig_typed_chars",
+            "orig_tab_blur_count",
+            "orig_flagged",
         ])
 
-    buf.seek(0)
-    filename = f"writewisely-cohort-{scoped_cohort}{'-blind' if blind else ''}.csv"
+        for d in docs:
+            learner = learner_map.get(d["user_id"], {})
+            scored = _is_scored(d)
+            eff = _effective_score(d)
+            ov = d.get("instructor_override") if isinstance(d.get("instructor_override"), dict) else {}
+            ov_at = ov.get("overridden_at")
+            ov_at_str = ov_at.isoformat() if hasattr(ov_at, "isoformat") else (ov_at or "")
+            rubric = (
+                ov.get("rubric_scores")
+                or d.get("rubric_scores")
+                or d.get("analysis", {}).get("category_scores", {})
+            ) if scored else {}
+
+            writer.writerow([
+                scoped_cohort,
+                alias_map.get(d["user_id"], "Learner #00") if blind else learner.get("name", ""),
+                "redacted" if blind else learner.get("email", ""),
+                str(d["_id"]),
+                d.get("task_id", ""),
+                d.get("task_mode") or d.get("mode", ""),
+                d.get("attempt_stage", "draft"),
+                d.get("attempt_number", 1),
+                d.get("word_count", 0),
+                d.get("review_status", "scored" if scored else "unscored"),
+                d.get("rubric_version", RUBRIC_VERSION),
+                d.get("model_name") or "",
+                eff if eff is not None else "",
+                rubric.get("purpose", ""),
+                rubric.get("accuracy", ""),
+                rubric.get("clarity", ""),
+                rubric.get("tone", ""),
+                rubric.get("next_action", ""),
+                "yes" if ov else "no",
+                d.get("override_reason") or "",
+                ov.get("comment") or "",
+                ov.get("overridden_by") or d.get("overridden_by") or "",
+                ov_at_str,
+                d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else "",
+                (d.get("originality_telemetry") or {}).get("typed_ratio_pct", ""),
+                (d.get("originality_telemetry") or {}).get("active_typing_seconds", ""),
+                (d.get("originality_telemetry") or {}).get("paste_count", ""),
+                (d.get("originality_telemetry") or {}).get("large_paste_count", ""),
+                (d.get("originality_telemetry") or {}).get("pasted_chars", ""),
+                (d.get("originality_telemetry") or {}).get("typed_chars", ""),
+                (d.get("originality_telemetry") or {}).get("tab_blur_count", ""),
+                (
+                    "yes"
+                    if _is_originality_flagged(d.get("originality_telemetry"))
+                    else "no"
+                )
+                if d.get("originality_telemetry")
+                else "",
+            ])
+
+        buf.seek(0)
+        filename = f"writewisely-cohort-{scoped_cohort}{'-pseudonymous' if blind else ''}.csv"
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",
@@ -973,22 +1168,139 @@ async def import_cohort_roster(
             "profile": UserProfile().model_dump(),
             "settings": UserSettings().model_dump(),
         }
+        user_doc["invite_status"] = "pending"
+        user_doc["invite_last_sent_at"] = now_ts
         res = await db.users.insert_one(user_doc)
         setup_otp = generate_otp()
         await save_otp(email, setup_otp, "reset")
-        if await send_pilot_welcome_email(email, name, scoped_cohort, setup_otp):
+        sent_ok = bool(await send_pilot_welcome_email(email, name, scoped_cohort, setup_otp))
+        inv_status = "sent" if sent_ok else "failed"
+        await db.users.update_one(
+            {"_id": res.inserted_id},
+            {"$set": {"invite_status": inv_status, "invite_last_sent_at": datetime.utcnow()}},
+        )
+        if sent_ok:
             emails_sent += 1
-        imported.append({"learner_id": str(res.inserted_id), "name": name, "email": email})
+        imported.append({
+            "learner_id": str(res.inserted_id),
+            "name": name,
+            "email": email,
+            "invite_status": inv_status,
+        })
 
+    emails_failed = len(imported) - emails_sent
     return {
         "cohort_id": scoped_cohort,
         "imported_count": len(imported),
         "emails_sent": emails_sent,
+        "emails_failed": emails_failed,
         "skipped_count": len(skipped),
         "seat_limit": seat_limit,
         "seats_used": current_seats + len(imported),
         "imported": imported,
         "skipped": skipped,
+    }
+
+
+class TransferReleaseRequest(BaseModel):
+    cohort_id: Optional[str] = None
+    task_ids: List[str] = Field(default_factory=list)
+    release_all: bool = False
+    window_hours: Optional[int] = Field(default=None, ge=1, le=720)
+
+
+@router.get("/cohort-settings")
+async def get_cohort_settings(
+    cohort_id: Optional[str] = Query(default=None),
+    user=Depends(require_instructor),
+):
+    """Return transfer-brief release state for the instructor's cohort."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    doc = await db.cohort_settings.find_one({"cohort_id": scoped_cohort}) or {}
+    return {
+        "cohort_id": scoped_cohort,
+        "release_all_transfers": bool(doc.get("release_all_transfers", False)),
+        "released_transfer_tasks": doc.get("released_transfer_tasks") or [],
+        "released_at": doc["released_at"].isoformat() if hasattr(doc.get("released_at"), "isoformat") else None,
+        "released_by": doc.get("released_by"),
+        "expires_at": doc["expires_at"].isoformat() if hasattr(doc.get("expires_at"), "isoformat") else None,
+    }
+
+
+@router.post("/transfer-release")
+async def update_transfer_release(
+    payload: TransferReleaseRequest,
+    user=Depends(require_instructor),
+):
+    """Release or lock unseen transfer assessments (PL1_B / PL7_B) for a cohort."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, payload.cohort_id)
+    allowed_transfer_ids = {tid for tid, (_, role) in CANONICAL_TASK_PAIRS.items() if role == "transfer_b"}
+    clean_ids = sorted({tid for tid in (payload.task_ids or []) if tid in allowed_transfer_ids})
+    now_ts = datetime.utcnow()
+    expires_at = (now_ts + timedelta(hours=payload.window_hours)) if payload.window_hours else None
+
+    update_doc = {
+        "cohort_id": scoped_cohort,
+        "release_all_transfers": bool(payload.release_all),
+        "released_transfer_tasks": sorted(allowed_transfer_ids) if payload.release_all else clean_ids,
+        "released_at": now_ts,
+        "released_by": user.get("email") or user.get("id"),
+        "expires_at": expires_at,
+    }
+    await db.cohort_settings.update_one(
+        {"cohort_id": scoped_cohort},
+        {"$set": update_doc},
+        upsert=True,
+    )
+    return {
+        "cohort_id": scoped_cohort,
+        "release_all_transfers": update_doc["release_all_transfers"],
+        "released_transfer_tasks": update_doc["released_transfer_tasks"],
+        "released_at": now_ts.isoformat(),
+        "expires_at": expires_at.isoformat() if expires_at else None,
+    }
+
+
+@router.post("/learners/{learner_id}/resend-invite")
+async def resend_learner_invite(
+    learner_id: str,
+    cohort_id: Optional[str] = Query(default=None),
+    user=Depends(require_instructor),
+):
+    """Regenerate a 6-digit setup code and re-attempt welcome email delivery for a cohort learner."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    try:
+        oid = ObjectId(learner_id)
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid learner_id.")
+
+    learner = await db.users.find_one({"_id": oid}, {"_id": 1, "name": 1, "email": 1, "cohort_id": 1})
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found.")
+    if learner.get("cohort_id") != scoped_cohort:
+        raise HTTPException(status_code=403, detail="Learner does not belong to your authorized cohort.")
+
+    email = learner.get("email", "")
+    name = learner.get("name", "Learner")
+    setup_otp = generate_otp()
+    await save_otp(email, setup_otp, "reset")
+    sent_ok = bool(await send_pilot_welcome_email(email, name, scoped_cohort, setup_otp))
+    inv_status = "sent" if sent_ok else "failed"
+    now_ts = datetime.utcnow()
+    await db.users.update_one(
+        {"_id": oid},
+        {"$set": {"invite_status": inv_status, "invite_last_sent_at": now_ts}},
+    )
+    return {
+        "learner_id": str(oid),
+        "email": email,
+        "cohort_id": scoped_cohort,
+        "invite_status": inv_status,
+        "email_sent": sent_ok,
+        "sent_at": now_ts.isoformat(),
     }
 
 
@@ -1118,7 +1430,7 @@ async def export_cohort_pdf(
     )
 
     story = []
-    mode_label = "Blind-Redacted (PII Removed)" if blind else "Standard Cohort View"
+    mode_label = "Pseudonymous (Names & Emails Masked)" if blind else "Standard Cohort View"
     story.append(Paragraph("WriteWisely — Placement Writing Lab Outcome Report", title_style))
     story.append(
         Paragraph(
@@ -1128,17 +1440,23 @@ async def export_cohort_pdf(
         )
     )
 
-    # Executive KPI Table
+    # Executive KPI Table (explicit None checks so 0.0 renders as '0.0'; ASCII INR avoids ReportLab Helvetica tofu glyphs)
     uplift_val = summary.get("paired_uplift_delta")
-    uplift_str = f"{'+' if (uplift_val or 0) > 0 else ''}{uplift_val}" if uplift_val is not None else "N/A"
+    median_val = summary.get("paired_uplift_median")
+    uplift_str = f"{'+' if uplift_val > 0 else ''}{uplift_val}" if uplift_val is not None else "N/A"
+    median_str = f"{'+' if median_val > 0 else ''}{median_val}" if median_val is not None else "N/A"
+    p_base = summary.get("paired_baseline_avg")
+    p_trans = summary.get("paired_transfer_avg")
+    p_base_s = f"{p_base:.1f}" if p_base is not None else "N/A"
+    p_trans_s = f"{p_trans:.1f}" if p_trans is not None else "N/A"
     cost_tel = summary.get("cost_telemetry") or {}
     kpi_data = [
-        ["Enrolled / Starters", "2-Loop Revision Rate", "Paired Baseline -> Transfer", "AI Cost / Review (INR)"],
+        ["Enrolled / Starters", "2-Loop Revision Rate", "Matched Pair Uplift", "Est. AI Cost / Review"],
         [
             f"{summary.get('active_starters', 0)}/{summary.get('enrolled_learners', 0)} ({summary.get('starters_pct', 0)}%)",
             f"{summary.get('revision_completion_pct', 0)}% ({summary.get('revision_loop_completers', 0)} learners)",
-            f"{summary.get('paired_baseline_avg') or '—'} -> {summary.get('paired_transfer_avg') or '—'} (Δ {uplift_str}, n={summary.get('paired_learners_count', 0)})",
-            f"Med ₹{cost_tel.get('median_cost_inr', 0.0)} | p95 ₹{cost_tel.get('p95_cost_inr', 0.0)}",
+            f"{p_base_s} -> {p_trans_s} (Mean {uplift_str}, Med {median_str}, n={summary.get('paired_learners_count', 0)}, Drop={summary.get('baseline_only_dropout_count', 0)})",
+            f"Est. Med INR {cost_tel.get('median_cost_inr', 0.0)} | p95 INR {cost_tel.get('p95_cost_inr', 0.0)}",
         ],
     ]
     kpi_tbl = Table(kpi_data, colWidths=[44 * mm, 44 * mm, 48 * mm, 42 * mm])
@@ -1160,13 +1478,13 @@ async def export_cohort_pdf(
     story.append(kpi_tbl)
     story.append(Spacer(1, 6))
 
-    # Readiness Bands
-    story.append(Paragraph("Readiness Band Distribution", sec_style))
+    # Writing-Practice Band Distribution (honest uncalibrated practice rubric framing)
+    story.append(Paragraph("Writing-Practice Band Distribution (Practice Rubric)", sec_style))
     band_data = [
-        ["Readiness Band", "Score Range", "Learners", "% of Cohort"],
-        ["Job-Ready", "8.0 – 10.0", str(job_ready), f"{round(job_ready / total_learners * 100, 1)}%"],
-        ["Developing", "6.0 – 7.9", str(developing), f"{round(developing / total_learners * 100, 1)}%"],
-        ["Needs Coaching", "< 6.0", str(needs_coaching), f"{round(needs_coaching / total_learners * 100, 1)}%"],
+        ["Writing-Practice Band", "Score Range", "Learners", "% of Cohort"],
+        ["Strong (Practice Band)", "8.0 - 10.0", str(job_ready), f"{round(job_ready / total_learners * 100, 1)}%"],
+        ["Developing (Practice Band)", "6.0 - 7.9", str(developing), f"{round(developing / total_learners * 100, 1)}%"],
+        ["Needs Coaching (Practice Band)", "< 6.0", str(needs_coaching), f"{round(needs_coaching / total_learners * 100, 1)}%"],
         ["Not Yet Scored / Unstarted", "Unscored / None", str(not_yet_scored), f"{round(not_yet_scored / total_learners * 100, 1)}%"],
     ]
     band_tbl = Table(band_data, colWidths=[58 * mm, 40 * mm, 40 * mm, 40 * mm])
@@ -1219,7 +1537,7 @@ async def export_cohort_pdf(
     story.append(
         Paragraph(
             f"Note: Unscored or failed evaluations ({summary.get('unscored_queue_count', 0)} queued) are strictly excluded "
-            f"from score averages. Total cohort AI spend: ₹{cost_tel.get('total_cost_inr', 0.0)} "
+            f"from score averages. Total cohort AI spend: INR {cost_tel.get('total_cost_inr', 0.0)} "
             f"across {cost_tel.get('evaluated_count', 0)} evaluated drafts. Draft TTL policy: "
             f"{summary.get('retention_policy_days', 0)} days. "
             f"Originality signal flags: {orig_flagged_learners} learner(s) had >=1 submission "

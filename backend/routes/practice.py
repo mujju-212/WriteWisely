@@ -26,7 +26,12 @@ from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from config import get_db, PILOT_MAX_REVIEWS_PER_LEARNER
+from config import (
+    get_db,
+    PILOT_MAX_REVIEWS_PER_LEARNER,
+    PILOT_MAX_PROVIDER_CALLS_PER_LEARNER,
+    PILOT_MAX_PROVIDER_CALLS_PER_COHORT,
+)
 from middleware.auth_middleware import get_current_user
 from models.schemas import SubmitPracticeRequest
 from services import analytics_service
@@ -75,6 +80,24 @@ def _get_templates() -> list:
         return _TEMPLATES_CACHE
     except FileNotFoundError:
         return []
+
+
+
+
+async def _is_transfer_task_released(db, cohort_id: str, task_id: str) -> bool:
+    """Return True iff the cohort instructor has released this unseen transfer brief (and any window is still active)."""
+    if not cohort_id:
+        return False
+    settings = await db.cohort_settings.find_one({"cohort_id": cohort_id})
+    if not settings:
+        return False
+    expires_at = settings.get("expires_at")
+    if isinstance(expires_at, datetime) and expires_at <= datetime.utcnow():
+        return False
+    if settings.get("release_all_transfers") is True:
+        return True
+    released = settings.get("released_transfer_tasks") or []
+    return task_id in released
 
 
 def _is_scored_record(rec: dict) -> bool:
@@ -177,6 +200,10 @@ async def get_templates(
         if tid:
             records_by_task.setdefault(tid, []).append(rec)
 
+    app_role = (user.get("app_role") or "learner").lower()
+    is_staff = app_role in {"instructor", "admin"}
+    cohort_id = user.get("cohort_id", "default-pilot")
+
     enriched = []
     for t in templates:
         is_pl = t.get("track") == "placement_lab"
@@ -186,10 +213,19 @@ async def get_templates(
         if not is_pl and t_level_order > user_level_order + 1:
             continue
 
-        locked = False if is_pl else (t_level_order > user_level_order)
-
         item = dict(t)
-        if not item.get("description"):
+        is_transfer = is_pl and item.get("pair_role") == "transfer_b"
+        if is_transfer and not is_staff:
+            released = await _is_transfer_task_released(db, cohort_id, item["task_id"])
+            locked = not released
+        else:
+            locked = False if is_pl else (t_level_order > user_level_order)
+
+        if locked and is_transfer:
+            item["lock_reason"] = "Locked until your instructor releases this unseen transfer brief."
+            item["prompt"] = ""
+            item["description"] = "Locked unseen transfer assessment — your instructor will release this brief after practice."
+        elif not item.get("description"):
             prompt_first = item.get("prompt", "").split("\n")[0]
             item["description"] = prompt_first[:130] + ("..." if len(prompt_first) > 130 else "")
 
@@ -367,7 +403,16 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
     if word_count == 0:
         raise HTTPException(status_code=400, detail="Please write something before submitting.")
 
-    # Validate parent_submission_id ownership if submitting a linked revision
+    # ── Enforce trainer-release gate for unseen transfer assessments ──
+    app_role = (user.get("app_role") or "learner").lower()
+    if is_placement_lab and task.get("pair_role") == "transfer_b" and app_role not in {"instructor", "admin"}:
+        if not await _is_transfer_task_released(db, cohort_id, data.task_id):
+            raise HTTPException(
+                status_code=403,
+                detail="This unseen transfer assessment is locked until your instructor releases it.",
+            )
+
+    # Validate parent_submission_id ownership & same-task linkage if submitting a linked revision
     parent_submission_id = None
     root_submission_id = None
     attempt_stage = data.attempt_stage
@@ -379,11 +424,35 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         parent_doc = await db.practice_records.find_one({"_id": parent_oid, "user_id": user_id})
         if not parent_doc:
             raise HTTPException(status_code=404, detail="Referenced draft submission not found.")
+        if parent_doc.get("task_id") and parent_doc.get("task_id") != data.task_id:
+            raise HTTPException(status_code=400, detail="Revision must reference a draft for the same task.")
         parent_submission_id = str(parent_doc["_id"])
         root_submission_id = parent_doc.get("root_submission_id") or parent_submission_id
         attempt_stage = "revision"
 
-    # ── Enforce per-learner pilot LLM review cap (unscored failures do not count) ──
+    # ── Enforce hard LLM provider invocation budget ceilings (independent of accepted scores) ──
+    if PILOT_MAX_PROVIDER_CALLS_PER_LEARNER > 0:
+        learner_calls = await db.provider_invocations.count_documents({"user_id": user_id})
+        if learner_calls >= PILOT_MAX_PROVIDER_CALLS_PER_LEARNER:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Pilot AI evaluation call budget reached ({PILOT_MAX_PROVIDER_CALLS_PER_LEARNER} calls). "
+                    "Please contact your instructor to continue."
+                ),
+            )
+    if PILOT_MAX_PROVIDER_CALLS_PER_COHORT > 0 and cohort_id:
+        cohort_calls = await db.provider_invocations.count_documents({"cohort_id": cohort_id})
+        if cohort_calls >= PILOT_MAX_PROVIDER_CALLS_PER_COHORT:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Cohort AI evaluation call ceiling reached ({PILOT_MAX_PROVIDER_CALLS_PER_COHORT} calls). "
+                    "Please ask your instructor to review remaining drafts manually."
+                ),
+            )
+
+    # ── Enforce per-learner pilot scored review cap ──
     if PILOT_MAX_REVIEWS_PER_LEARNER > 0:
         scored_review_count = await db.practice_records.count_documents({
             "user_id": user_id,
@@ -398,6 +467,16 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
                     "Please contact your instructor to continue or review your existing feedback."
                 ),
             )
+
+    # Reserve provider invocation slot BEFORE calling the LLM so failed/unscored attempts still count against spend ceiling
+    invocation_res = await db.provider_invocations.insert_one({
+        "user_id": user_id,
+        "cohort_id": cohort_id,
+        "task_id": data.task_id,
+        "status": "reserved",
+        "created_at": datetime.utcnow(),
+    })
+    invocation_id = invocation_res.inserted_id
 
     # ── Evaluate submission (NO silent fake 5.0 fallback!) ──
     if is_placement_lab:
@@ -462,6 +541,20 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
             }
 
     review_status = analysis.get("review_status", "unscored")
+    try:
+        await db.provider_invocations.update_one(
+            {"_id": invocation_id},
+            {"$set": {
+                "status": review_status,
+                "provider": analysis.get("provider"),
+                "model_name": analysis.get("model_name"),
+                "token_usage": analysis.get("token_usage"),
+                "evaluation_error": analysis.get("evaluation_error"),
+                "completed_at": datetime.utcnow(),
+            }},
+        )
+    except Exception:
+        pass
     score = analysis.get("overall_score")  # float or None
     total_errors = len(analysis.get("errors", []))
     is_scored = review_status == "scored" and score is not None

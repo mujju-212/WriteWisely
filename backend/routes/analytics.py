@@ -9,7 +9,8 @@ from pathlib import Path
 from bson import ObjectId
 from collections import defaultdict
 
-from config import get_db
+from config import get_db, REPORTING_TIMEZONE
+from services.time_utils import reporting_today_str, reporting_day_bounds_utc
 from middleware.auth_middleware import get_current_user
 from services.pattern_service import get_error_summary, get_badges
 from models.schemas import UpdateSettingsRequest
@@ -115,7 +116,8 @@ async def get_dashboard(user=Depends(get_current_user)):
     user_id = user["id"]
     profile = user.get("profile", {})
     now = datetime.utcnow()
-    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_str = reporting_today_str(now)
+    today_start, _today_end = reporting_day_bounds_utc(today_str, utc_now=now)
     week_ago = now - timedelta(days=7)
     max_content_level = _max_available_lesson_level()
     profile_level = profile.get("current_level", 1)
@@ -155,8 +157,8 @@ async def get_dashboard(user=Depends(get_current_user)):
         "submitted_at": {"$gte": today_start}
     }).to_list(length=50)
 
-    today_str = now.strftime("%Y-%m-%d")
     today_stat = await db.daily_stats.find_one({"user_id": user_id, "date": today_str}) or {}
+    time_is_estimated = bool(_safe_get(today_stat, "totals", "estimated_time_used", default=False))
     minutes_learning = round(float(_safe_get(today_stat, "learning", "time_spent_minutes", default=0)), 1)
     minutes_practice = round(float(_safe_get(today_stat, "practice", "time_spent_minutes", default=0)), 1)
     minutes_project = 0

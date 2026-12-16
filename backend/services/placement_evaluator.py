@@ -57,6 +57,32 @@ Return ONLY valid JSON with this exact schema:
 }"""
 
 
+
+def _normalize_for_quote_match(text: str) -> str:
+    """Normalize whitespace and smart quotes for verbatim evidence-quote verification."""
+    if not text:
+        return ""
+    s = (
+        str(text)
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2014", "-")
+        .replace("\u2013", "-")
+    )
+    return " ".join(s.lower().split())
+
+
+def _quote_occurs_in_draft(quote: str, draft_text: str) -> bool:
+    """Return True iff the purported quote occurs verbatim (case/whitespace normalized) in draft_text."""
+    norm_q = _normalize_for_quote_match(quote).strip("\"'.,;:")
+    if len(norm_q) < 3:
+        return False
+    norm_d = _normalize_for_quote_match(draft_text)
+    return norm_q in norm_d
+
+
 def _coerce_score(val: Any) -> Optional[float]:
     try:
         num = float(val)
@@ -133,12 +159,9 @@ async def evaluate_placement_submission(
         if s is not None:
             parsed_rubric[dim] = s
 
-    overall = _coerce_score(data.get("overall_score"))
-    if overall is None and len(parsed_rubric) == len(RUBRIC_DIMENSIONS):
-        overall = round(sum(parsed_rubric.values()) / len(parsed_rubric), 1)
-
-    # If the model returned incomplete/malformed scores, refuse to fabricate a score
-    if overall is None or len(parsed_rubric) < 3:
+    # Require ALL 5 rubric dimensions to be present and numeric; refuse partial scores
+    if len(parsed_rubric) < len(RUBRIC_DIMENSIONS):
+        missing_dims = [d for d in RUBRIC_DIMENSIONS if d not in parsed_rubric]
         return {
             "review_status": "unscored",
             "overall_score": None,
@@ -149,8 +172,8 @@ async def evaluate_placement_submission(
             "strengths": [],
             "areas_to_improve": [],
             "confidence_note": (
-                "Automated rubric response was incomplete. "
-                "Attempt marked unscored and queued for instructor review."
+                "Automated rubric response was missing required dimensions "
+                f"({', '.join(missing_dims)}). Attempt marked unscored and queued for instructor review."
             ),
             "improved_version": "",
             "errors": local_errors or [],
@@ -162,13 +185,19 @@ async def evaluate_placement_submission(
             "fallback_used": True,
         }
 
+    # Deterministically compute overall score from the 5 verified dimensions
+    overall = round(sum(parsed_rubric[d] for d in RUBRIC_DIMENSIONS) / len(RUBRIC_DIMENSIONS), 1)
+
     raw_cf = data.get("criterion_feedback") or {}
     criterion_feedback: Dict[str, Dict[str, str]] = {}
     evidence_quotes: Dict[str, List[str]] = {}
+    unverified_quotes: Dict[str, str] = {}
     for dim in RUBRIC_DIMENSIONS:
         entry = raw_cf.get(dim) if isinstance(raw_cf, dict) else None
         if isinstance(entry, dict):
             quote = str(entry.get("evidence_quote") or "").strip()
+            if quote and not _quote_occurs_in_draft(quote, text):
+                unverified_quotes[dim] = quote
             criterion_feedback[dim] = {
                 "feedback": str(entry.get("feedback") or "").strip(),
                 "evidence_quote": quote,
@@ -176,6 +205,32 @@ async def evaluate_placement_submission(
             }
             if quote:
                 evidence_quotes[dim] = [quote]
+
+    # Route unsupported / fabricated evidence quotes (or zero verified evidence) to human review
+    if unverified_quotes or (not evidence_quotes):
+        return {
+            "review_status": "unscored",
+            "overall_score": None,
+            "rubric_scores": None,
+            "category_scores": {},
+            "criterion_feedback": {},
+            "evidence_quotes": {},
+            "unverified_quotes": unverified_quotes,
+            "strengths": [],
+            "areas_to_improve": [],
+            "confidence_note": (
+                "Automated rubric evidence could not be verified verbatim against the learner draft. "
+                "Attempt marked unscored and queued for instructor review."
+            ),
+            "improved_version": "",
+            "errors": local_errors or [],
+            "rubric_version": rubric_version,
+            "model_name": llm_res.get("model_name"),
+            "provider": llm_res.get("provider"),
+            "token_usage": llm_res.get("token_usage"),
+            "evaluation_error": "unverified_evidence_quote",
+            "fallback_used": True,
+        }
 
     return {
         "review_status": "scored",

@@ -4,6 +4,7 @@ Handles daily/weekly/monthly stats aggregation triggered after user actions.
 """
 
 from datetime import datetime, timedelta, date
+from services.time_utils import reporting_today_str
 from bson import ObjectId
 import calendar
 
@@ -55,11 +56,12 @@ async def update_daily_stats_after_activity(
     user_id: str, activity_type: str, data: dict, db
 ):
     """Called after every user action to update daily_stats."""
-    today = date.today().isoformat()
+    today = reporting_today_str()
 
     dur_min = round(float(data.get("duration_minutes") or 0), 2)
     errors_fixed = int(data.get("errors_fixed", 0) or 0)
 
+    is_est = dur_min <= 0
     if activity_type == "lesson":
         dur = dur_min if dur_min > 0 else 4.0
         await db.daily_stats.update_one(
@@ -72,7 +74,7 @@ async def update_daily_stats_after_activity(
                     "totals.total_credits": data.get("credits", 0),
                     "totals.total_time_minutes": dur,
                 },
-                "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
+                "$set": {"last_updated": datetime.utcnow(), "totals.login": True, **({"totals.estimated_time_used": True} if is_est else {})}
             },
             upsert=True
         )
@@ -91,7 +93,7 @@ async def update_daily_stats_after_activity(
                     "totals.total_credits": data.get("credits", 0),
                     "totals.total_time_minutes": dur,
                 },
-                "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
+                "$set": {"last_updated": datetime.utcnow(), "totals.login": True, **({"totals.estimated_time_used": True} if is_est else {})}
             },
             upsert=True
         )
@@ -115,7 +117,7 @@ async def update_daily_stats_after_activity(
                     "errors.by_type.punctuation": error_counts.get("punctuation", 0),
                     "errors.by_type.word_confusion": error_counts.get("word_confusion", 0)
                 },
-                "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
+                "$set": {"last_updated": datetime.utcnow(), "totals.login": True, **({"totals.estimated_time_used": True} if is_est else {})}
             },
             upsert=True
         )
@@ -149,7 +151,7 @@ async def update_daily_stats_after_activity(
                     "practice.scores": score,
                     "practice.task_types": data.get("task_type", "")
                 },
-                "$set": {"last_updated": datetime.utcnow(), "totals.login": True}
+                "$set": {"last_updated": datetime.utcnow(), "totals.login": True, **({"totals.estimated_time_used": True} if is_est else {})}
             },
             upsert=True
         )

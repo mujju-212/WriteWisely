@@ -149,11 +149,23 @@ export const nudgeCohortLearner = (learnerId, payload = {}) =>
     body: JSON.stringify(payload),
   });
 
-export async function downloadCohortCsv(cohortId = '', blind = false) {
+export const updateTransferRelease = (payload) =>
+  api('/instructor/transfer-release', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const resendLearnerInvite = (learnerId) =>
+  api(`/instructor/learners/${encodeURIComponent(learnerId)}/resend-invite`, {
+    method: 'POST',
+  });
+
+export async function downloadCohortCsv(cohortId = '', blind = false, minimal = false) {
   const token = getToken();
   const params = new URLSearchParams();
   if (cohortId) params.set('cohort_id', cohortId);
   if (blind) params.set('blind', 'true');
+  if (minimal) params.set('minimal', 'true');
   const qs = params.toString() ? `?${params.toString()}` : '';
   const res = await fetch(`${BASE}/instructor/export.csv${qs}`, {
     headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
