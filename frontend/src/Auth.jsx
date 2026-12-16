@@ -121,7 +121,7 @@ function AuthLayout({ children }) {
           }}
         >
           {[
-            { value: '7', label: 'Workplace briefs' },
+            { value: '9', label: 'Workplace briefs' },
             { value: '30', label: 'Grammar levels' },
             { value: '5-Axis', label: 'Evidence rubric' },
           ].map((item, idx) => (
@@ -152,7 +152,7 @@ function AuthLayout({ children }) {
 }
 
 const WW_PRIMARY = 'var(--ww-ink)'
-const WW_PRIMARY_LIGHT = '#EEF0FF'
+const WW_PRIMARY_LIGHT = 'var(--ww-accent-soft)'
 
 function StepIndicator({ currentStep }) {
   const steps = [
@@ -174,8 +174,8 @@ function StepIndicator({ currentStep }) {
               <div
                 style={{
                   width: 34, height: 34, borderRadius: '50%',
-                  background: completed || current ? WW_PRIMARY : '#E5E7EB',
-                  color: completed || current ? '#fff' : '#9CA3AF',
+                  background: completed || current ? WW_PRIMARY : 'var(--ww-surface-subtle)',
+                  color: completed || current ? 'var(--ww-ground)' : 'var(--ww-ink-muted)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   boxShadow: current ? `0 0 0 4px ${WW_PRIMARY_LIGHT}` : 'none',
                   transition: 'all 0.3s ease',
@@ -183,12 +183,12 @@ function StepIndicator({ currentStep }) {
               >
                 {completed ? <Check className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
               </div>
-              <span style={{ fontSize: '0.7rem', marginTop: 4, fontWeight: current ? 700 : 500, color: completed || current ? WW_PRIMARY : '#9CA3AF' }}>
+              <span style={{ fontSize: '0.7rem', marginTop: 4, fontWeight: current ? 700 : 500, color: completed || current ? WW_PRIMARY : 'var(--ww-ink-muted)' }}>
                 {step.label}
               </span>
             </div>
             {idx < steps.length - 1 && (
-              <div style={{ width: 40, height: 2, background: step.number < currentStep ? WW_PRIMARY : '#E5E7EB', marginBottom: 20, transition: 'background 0.3s ease', flexShrink: 0 }} />
+              <div style={{ width: 40, height: 2, background: step.number < currentStep ? WW_PRIMARY : 'var(--ww-border)', marginBottom: 20, transition: 'background 0.3s ease', flexShrink: 0 }} />
             )}
           </React.Fragment>
         )
@@ -251,26 +251,42 @@ function OtpInput({ value, setValue, disabled }) {
           onKeyDown={(e) => handleKeyDown(idx, e)}
           style={{
             width: 48, height: 52, textAlign: 'center', fontSize: '1.4rem',
-            fontWeight: 700, color: '#1F2937',
-            border: `2px solid ${digit ? WW_PRIMARY : '#D1D5DB'}`,
-            borderRadius: 12, background: digit ? '#EEF0FF' : '#fff',
+            fontWeight: 700, color: 'var(--ww-ink)',
+            border: `2px solid ${digit ? WW_PRIMARY : 'var(--ww-border-strong)'}`,
+            borderRadius: 12, background: digit ? 'var(--ww-accent-soft)' : 'var(--ww-surface)',
             outline: 'none', transition: 'all 0.2s ease', fontFamily: 'inherit',
           }}
           onFocus={(e) => { e.target.style.boxShadow = `0 0 0 3px ${WW_PRIMARY_LIGHT}`; e.target.style.borderColor = WW_PRIMARY; }}
-          onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = digit ? WW_PRIMARY : '#D1D5DB'; }}
+          onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = digit ? WW_PRIMARY : 'var(--ww-border-strong)'; }}
         />
       ))}
     </div>
   )
 }
 
-export function LoginPage({ setCurrentPage, onAuthenticated }) {
+export function LoginPage({ setCurrentPage, setAuthData, onAuthenticated }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
+  const [resendingOtp, setResendingOtp] = useState(false)
   const [loginError, setLoginError] = useState('')
+
+  const needsEmailVerification = /verify your email/i.test(loginError)
+
+  const handleRecoverVerification = async () => {
+    const cleanEmail = email.trim()
+    if (!validateEmail(cleanEmail)) return
+    setResendingOtp(true)
+    try {
+      await postJson('/resend-otp', { email: cleanEmail }).catch(() => null)
+      setAuthData?.((prev) => ({ ...prev, email: cleanEmail, password }))
+      setCurrentPage('signup-otp')
+    } finally {
+      setResendingOtp(false)
+    }
+  }
 
   const validateLogin = () => {
     const nextErrors = {}
@@ -373,7 +389,7 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
               onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = errors.password ? '#FCA5A5' : '#D1D5DB'; }}
             />
             <button type="button" onClick={() => setShowPassword((p) => !p)}
-              style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', display: 'flex' }}>
+              style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--ww-ink-muted)', display: 'flex', padding: 0 }}>
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
@@ -381,9 +397,32 @@ export function LoginPage({ setCurrentPage, onAuthenticated }) {
         </div>
 
         {loginError && (
-          <div style={{ background: '#FFF5F5', border: '1px solid #FCA5A5', borderRadius: 12, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <XCircle className="w-4 h-4" style={{ color: '#EF4444', flexShrink: 0 }} />
-            <span style={{ fontSize: '0.85rem', color: '#DC2626' }}>{loginError}</span>
+          <div style={{ background: 'var(--ww-danger-soft)', border: '1px solid var(--ww-danger-border)', borderRadius: 12, padding: '11px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <XCircle className="w-4 h-4" style={{ color: 'var(--ww-danger)', flexShrink: 0 }} />
+              <span style={{ fontSize: '0.85rem', color: 'var(--ww-danger)' }}>{loginError}</span>
+            </div>
+            {needsEmailVerification && (
+              <button
+                type="button"
+                disabled={resendingOtp}
+                onClick={handleRecoverVerification}
+                style={{
+                  alignSelf: 'flex-start',
+                  padding: '6px 12px',
+                  borderRadius: 8,
+                  border: '1px solid var(--ww-danger-border)',
+                  background: 'var(--ww-surface)',
+                  color: 'var(--ww-ink)',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: resendingOtp ? 'not-allowed' : 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                {resendingOtp ? 'Sending code...' : 'Enter OTP / Resend verification code →'}
+              </button>
+            )}
           </div>
         )}
 
@@ -440,14 +479,14 @@ export function ForgotEmailPage({ setCurrentPage, authData, setAuthData }) {
     <AuthLayout>
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage('login')}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
         <span className="text-sm">Back to Login</span>
       </button>
 
-      <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+      <div className="w-14 h-14 bg-[var(--ww-accent-soft)] rounded-2xl flex items-center justify-center mx-auto mb-6">
         <Mail className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
@@ -462,7 +501,7 @@ export function ForgotEmailPage({ setCurrentPage, authData, setAuthData }) {
         placeholder="Enter your registered email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+        className="w-full px-4 py-3 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
       />
 
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
@@ -561,14 +600,14 @@ function OtpPageBase({
 
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage(backTarget)}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
         <span className="text-sm">Back</span>
       </button>
 
-      <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+      <div className="w-14 h-14 bg-[var(--ww-accent-soft)] rounded-2xl flex items-center justify-center mx-auto mb-6">
         <Mail className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
@@ -591,7 +630,7 @@ function OtpPageBase({
             Didn't receive it?{' '}
             <button
               type="button"
-              className="text-[var(--ww-ink)] font-semibold hover:text-blue-700 transition-all duration-200"
+              className="bg-transparent border-0 p-0 text-[var(--ww-ink)] font-semibold hover:opacity-80 transition-all duration-200 cursor-pointer"
               onClick={resend}
             >
               Resend Code
@@ -604,7 +643,19 @@ function OtpPageBase({
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-100 rounded-xl p-3 mb-4 text-center text-sm text-red-600">
+        <div
+          role="alert"
+          style={{
+            background: 'var(--ww-danger-soft)',
+            border: '1px solid var(--ww-danger-border)',
+            color: 'var(--ww-danger)',
+            borderRadius: 12,
+            padding: '10px 12px',
+            marginBottom: 16,
+            textAlign: 'center',
+            fontSize: '0.85rem',
+          }}
+        >
           {error}
         </div>
       )}
@@ -707,14 +758,14 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
     <AuthLayout>
       <button
         type="button"
-        className="flex items-center gap-2 mb-8 cursor-pointer text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
+        className="flex items-center gap-2 mb-8 cursor-pointer bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
         onClick={() => setCurrentPage('forgot-otp')}
       >
         <ArrowLeft className="w-4.5 h-4.5" />
         <span className="text-sm">Back</span>
       </button>
 
-      <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+      <div className="w-14 h-14 bg-[var(--ww-accent-soft)] rounded-2xl flex items-center justify-center mx-auto mb-6">
         <ShieldCheck className="w-7 h-7 text-[var(--ww-ink)]" />
       </div>
 
@@ -730,11 +781,11 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter new password"
-          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 pr-12 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
         />
         <button
           type="button"
-          className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
+          className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] transition-all duration-200 cursor-pointer"
           onClick={() => setShowPass((p) => !p)}
         >
           {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -754,11 +805,11 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm new password"
-          className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 pr-12 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
         />
         <button
           type="button"
-          className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
+          className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] transition-all duration-200 cursor-pointer"
           onClick={() => setShowConfirm((p) => !p)}
         >
           {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -823,8 +874,8 @@ function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', pla
           value={value}
           onChange={(e) => onValue(e.target.value)}
           placeholder={placeholder}
-          className={`w-full pl-10 ${right ? 'pr-12' : 'pr-4'} py-3 rounded-xl border bg-white text-[var(--ww-ink)] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-            error ? 'border-red-400 bg-red-50' : 'border-slate-200'
+          className={`w-full pl-10 ${right ? 'pr-12' : 'pr-4'} py-3 rounded-xl border bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm placeholder:text-[var(--ww-ink-muted)] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+            error ? 'border-red-400 bg-[var(--ww-danger-soft)]' : 'border-[var(--ww-border-strong)]'
           }`}
         />
         {right}
@@ -842,6 +893,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
     password: '',
     confirm: '',
     role: '',
+    cohort_id: '',
+    instructor_invite_code: '',
   })
   const [showPass, setShowPass] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
@@ -899,7 +952,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
 
     setIsLoading(true)
     try {
-      await postJson('/signup', {
+      const payload = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
@@ -907,7 +960,15 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         role: formData.role,
         age_confirmed_18_plus: ageConfirmed18,
         pilot_consent: pilotConsent,
-      })
+      }
+      if (formData.cohort_id.trim()) {
+        payload.cohort_id = formData.cohort_id.trim()
+      }
+      if (formData.role === 'teacher' && formData.instructor_invite_code.trim()) {
+        payload.instructor_invite_code = formData.instructor_invite_code.trim()
+      }
+
+      await postJson('/signup', payload)
 
       setAuthData((prev) => ({
         ...prev,
@@ -916,6 +977,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
         phone: formData.phone.trim(),
         password: formData.password,
         role: formData.role,
+        cohort_id: formData.cohort_id.trim(),
       }))
       setCurrentPage('signup-otp')
     } catch (e) {
@@ -938,7 +1000,14 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
       <h2 className="text-2xl font-bold text-[var(--ww-ink)] mb-1">Create your account</h2>
       <p className="text-sm text-[var(--ww-ink-muted)] mb-6">Start your grammar learning journey</p>
 
-      <div className="flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+        className="flex flex-col gap-4"
+      >
         <SignupTextInput
           label="Full Name"
           value={formData.name}
@@ -950,6 +1019,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
 
         <SignupTextInput
           label="Email Address"
+          type="email"
           value={formData.email}
           onValue={(v) => onChange('email', v)}
           icon={Mail}
@@ -966,7 +1036,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
             value={formData.phone}
             onValue={(v) => onChange('phone', v)}
             icon={Phone}
-            placeholder="+1 234 567 8900"
+            placeholder="+91 98765 43210"
             error={errors.phone}
           />
         </div>
@@ -982,7 +1052,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           right={
             <button
               type="button"
-              className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
+              className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] transition-all duration-200"
               onClick={() => setShowPass((p) => !p)}
             >
               {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1016,7 +1086,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           right={
             <button
               type="button"
-              className="absolute right-3 top-3 text-slate-400 hover:text-[var(--ww-ink-muted)] transition-all duration-200"
+              className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] transition-all duration-200"
               onClick={() => setShowConfirm((p) => !p)}
             >
               {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1030,9 +1100,9 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
             <select
               value={formData.role}
               onChange={(e) => onChange('role', e.target.value)}
-              className={`w-full px-4 py-3 rounded-xl border bg-white text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 ${
-                formData.role ? 'text-[var(--ww-ink)] border-slate-200' : 'text-slate-400 border-slate-200'
-              } ${errors.role ? 'border-red-400 bg-red-50' : ''}`}
+              className={`w-full px-4 py-3 rounded-xl border bg-[var(--ww-surface)] text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 ${
+                formData.role ? 'text-[var(--ww-ink)] border-[var(--ww-border-strong)]' : 'text-[var(--ww-ink-muted)] border-[var(--ww-border-strong)]'
+              } ${errors.role ? 'border-red-400 bg-[var(--ww-danger-soft)]' : ''}`}
             >
               <option value="" disabled>
                 What describes you best?
@@ -1048,7 +1118,55 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           {errors.role && <p className="text-red-500 text-xs mt-1">{errors.role}</p>}
         </div>
 
-        {errors.submit && <p className="text-red-500 text-xs">{errors.submit}</p>}
+        <div>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">
+            Cohort Code <span className="text-slate-400 text-xs">(optional)</span>
+          </label>
+          <SignupTextInput
+            label=""
+            value={formData.cohort_id}
+            onValue={(v) => onChange('cohort_id', v)}
+            icon={Layers}
+            placeholder="e.g. hkbk-2026 (optional)"
+            error={errors.cohort_id}
+          />
+        </div>
+
+        {formData.role === 'teacher' && (
+          <div>
+            <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">
+              Instructor Invite Code <span className="text-slate-400 text-xs">(required for Instructor Console)</span>
+            </label>
+            <SignupTextInput
+              label=""
+              value={formData.instructor_invite_code}
+              onValue={(v) => onChange('instructor_invite_code', v)}
+              icon={ShieldCheck}
+              placeholder="Enter cohort trainer invite code"
+              error={errors.instructor_invite_code}
+            />
+          </div>
+        )}
+
+        {errors.submit && (
+          <div
+            role="alert"
+            style={{
+              background: 'var(--ww-danger-soft)',
+              border: '1px solid var(--ww-danger-border)',
+              color: 'var(--ww-danger)',
+              borderRadius: 10,
+              padding: '10px 12px',
+              fontSize: '0.82rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{errors.submit}</span>
+          </div>
+        )}
 
         
             <div className="space-y-2.5 pt-2 pb-1 text-xs text-[var(--ww-ink-muted)]">
@@ -1074,9 +1192,8 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
               </label>
             </div>
             <button
-          type="button"
-          disabled={isLoading || !ageConfirmed18 || !pilotConsent}
-          onClick={submit}
+          type="submit"
+          disabled={isLoading}
           className="w-full py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isLoading ? (
@@ -1096,13 +1213,13 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           Already have an account?{' '}
           <button
             type="button"
-            className="text-[var(--ww-ink)] font-semibold hover:text-blue-700 transition-all duration-200"
+            className="bg-transparent border-0 p-0 text-[var(--ww-ink)] font-semibold hover:opacity-80 transition-all duration-200"
             onClick={() => setCurrentPage('login')}
           >
             Sign in here
           </button>
         </p>
-      </div>
+      </form>
     </AuthLayout>
   )
 }
@@ -1224,6 +1341,7 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
       weaknesses,
       quizAnswers: finalAnswers,
       levelMessage: levelMessages[level],
+      skipped: false,
     }))
 
     setCurrentPage('signup-result')
@@ -1271,13 +1389,13 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
         </div>
         <button type="button"
           style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem', color: '#9CA3AF', background: 'none', border: 'none', cursor: 'pointer' }}
-          onClick={() => { setAuthData((prev) => ({ ...prev, level: 1, levelLabel: 'Beginner', score: 0, strengths: [], weaknesses: [] })); setCurrentPage('signup-result'); }}
+          onClick={() => { setAuthData((prev) => ({ ...prev, level: 1, levelLabel: 'Beginner', score: 0, strengths: [], weaknesses: [], skipped: true })); setCurrentPage('signup-result'); }}
         >
           Skip <SkipForward className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div style={{ opacity: isAnimating ? 0 : 1, transition: 'opacity 0.3s ease', background: '#fff', borderRadius: 16, border: '1.5px solid #E5E7EB', padding: '1.75rem', boxShadow: '0 2px 12px rgba(91,95,222,0.06)' }}>
+      <div style={{ opacity: isAnimating ? 0 : 1, transition: 'opacity 0.3s ease', background: 'var(--ww-surface)', borderRadius: 16, border: '1.5px solid var(--ww-border)', padding: '1.75rem', boxShadow: 'var(--ww-shadow-card)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <p style={{ fontSize: '0.82rem', color: '#6B7280' }}>
             Question <strong style={{ color: WW_PRIMARY }}>{currentQuestion + 1}</strong> / 10
@@ -1289,7 +1407,7 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
           }}>{current.difficulty}</span>
         </div>
 
-        <div style={{ width: '100%', height: 6, background: '#F1F5F9', borderRadius: 999, marginBottom: 24, overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: 6, background: 'var(--ww-surface-subtle)', borderRadius: 999, marginBottom: 24, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: progress, background: WW_PRIMARY, borderRadius: 999, transition: 'width 0.5s ease' }} />
         </div>
 
@@ -1303,17 +1421,17 @@ export function AssessmentQuizPage({ setCurrentPage, setAuthData }) {
               <button key={option} type="button" onClick={() => selectOption(index)}
                 style={{
                   width: '100%', textAlign: 'left', padding: '13px 18px', borderRadius: 12,
-                  border: `2px solid ${active ? WW_PRIMARY : '#E5E7EB'}`,
-                  background: active ? WW_PRIMARY_LIGHT : '#fff',
-                  color: active ? WW_PRIMARY : '#374151',
+                  border: `2px solid ${active ? WW_PRIMARY : 'var(--ww-border)'}`,
+                  background: active ? WW_PRIMARY_LIGHT : 'var(--ww-surface-elevated)',
+                  color: 'var(--ww-ink)',
                   fontWeight: active ? 600 : 400, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: 14,
                   transition: 'all 0.18s ease', fontFamily: 'inherit', fontSize: '0.9rem',
                 }}
                 onMouseEnter={(e) => { if (!active) { e.currentTarget.style.borderColor = WW_PRIMARY; e.currentTarget.style.background = WW_PRIMARY_LIGHT; } }}
-                onMouseLeave={(e) => { if (!active) { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#fff'; } }}
+                onMouseLeave={(e) => { if (!active) { e.currentTarget.style.borderColor = 'var(--ww-border)'; e.currentTarget.style.background = 'var(--ww-surface-elevated)'; } }}
               >
-                <div style={{ width: 28, height: 28, borderRadius: '50%', background: active ? WW_PRIMARY : '#F3F4F6', color: active ? '#fff' : '#6B7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: active ? WW_PRIMARY : 'var(--ww-surface-subtle)', color: active ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
                   {letters[index]}
                 </div>
                 <span style={{ flex: 1 }}>{option}</span>
@@ -1349,28 +1467,34 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
     onAuthenticated?.()
   }
 
-  const ListBlock = ({ title, icon: Icon, items, empty, tone }) => (
-    <div className={tone === 'green' ? 'bg-green-50 rounded-xl p-4' : 'bg-orange-50 rounded-xl p-4'}>
-      <div className="flex items-center gap-2 mb-3">
-        <Icon className={`w-4 h-4 ${tone === 'green' ? 'text-green-600' : 'text-orange-500'}`} />
-        <p className={`text-sm font-semibold ${tone === 'green' ? 'text-green-600' : 'text-orange-500'}`}>{title}</p>
-      </div>
-      {items.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          {items.map((item) => (
-            <div key={item} className="flex items-center gap-2">
-              <div className={`w-1.5 h-1.5 rounded-full ${tone === 'green' ? 'bg-green-600' : 'bg-orange-500'}`} />
-              <span className={`text-xs capitalize ${tone === 'green' ? 'text-green-600' : 'text-orange-500'}`}>
-                {String(item).replace(/_/g, ' ')}
-              </span>
-            </div>
-          ))}
+  const ListBlock = ({ title, icon: Icon, items, empty, tone }) => {
+    const isGreen = tone === 'green'
+    const fg = isGreen ? 'var(--ww-ok)' : 'var(--ww-warn)'
+    const bg = isGreen ? 'var(--ww-ok-soft)' : 'var(--ww-warn-soft)'
+    const bd = isGreen ? 'var(--ww-ok-border)' : 'var(--ww-warn-border)'
+    return (
+      <div style={{ background: bg, border: `1px solid ${bd}`, borderRadius: 12, padding: 14 }}>
+        <div className="flex items-center gap-2 mb-2.5">
+          <Icon className="w-4 h-4" style={{ color: fg }} />
+          <p className="text-sm font-semibold" style={{ color: fg, margin: 0 }}>{title}</p>
         </div>
-      ) : (
-        <p className={`text-xs ${tone === 'green' ? 'text-green-600' : 'text-orange-500'}`}>{empty}</p>
-      )}
-    </div>
-  )
+        {items.length > 0 ? (
+          <div className="flex flex-col gap-1.5">
+            {items.map((item) => (
+              <div key={item} className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: fg }} />
+                <span className="text-xs capitalize" style={{ color: 'var(--ww-ink-secondary)' }}>
+                  {String(item).replace(/_/g, ' ')}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs" style={{ color: 'var(--ww-ink-muted)', margin: 0 }}>{empty}</p>
+        )}
+      </div>
+    )
+  }
 
   return (
     <AuthLayout>
@@ -1382,27 +1506,44 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
       </div>
 
       <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--ww-ink)', textAlign: 'center', marginBottom: 6 }}>Your Learning Profile is Ready!</h2>
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', color: '#6B7280', marginBottom: 24 }}>
-        We've personalised your learning path based on your answers
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', color: 'var(--ww-ink-muted)', marginBottom: 24 }}>
+        {authData.skipped
+          ? "You're starting at Level 1 — you can personalize anytime as you practice."
+          : "We've personalised your learning path based on your answers"}
       </p>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-4">
-          <div className="flex gap-2 justify-center mb-4 flex-wrap">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <div
-                key={idx}
-                className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center ${idx < score ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'}`}
-              >
-                {idx + 1}
+        <div style={{ background: 'var(--ww-surface)', borderRadius: 16, border: '1px solid var(--ww-border)', padding: 24, marginBottom: 16 }}>
+          {authData.skipped ? (
+            <div style={{ textAlign: 'center', marginBottom: 16 }}>
+              <span style={{ display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', color: 'var(--ww-ink-secondary)', fontSize: '0.78rem', fontWeight: 600 }}>
+                Assessment Skipped — Starting at Level 1
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-2 justify-center mb-4 flex-wrap">
+                {Array.from({ length: 10 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      width: 28, height: 28, borderRadius: '50%', fontSize: '0.75rem', fontWeight: 700,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: idx < score ? 'var(--ww-ink)' : 'var(--ww-surface-subtle)',
+                      color: idx < score ? 'var(--ww-ground)' : 'var(--ww-ink-muted)',
+                    }}
+                  >
+                    {idx + 1}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <p className="text-center mb-4 text-base text-[var(--ww-ink-muted)]">
-            You scored <span className="text-2xl font-bold text-[var(--ww-ink)]">{score}</span> out of 10
-          </p>
+              <p className="text-center mb-4 text-base text-[var(--ww-ink-muted)]">
+                You scored <span className="text-2xl font-bold text-[var(--ww-ink)]">{score}</span> out of 10
+              </p>
+            </>
+          )}
 
-          <div className="h-px bg-slate-200" />
+          <div style={{ height: 1, background: 'var(--ww-border)' }} />
 
           <div className="mt-4 text-center">
             <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-2">YOUR STARTING LEVEL</p>
@@ -1427,12 +1568,12 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
               title="Focus Areas"
               icon={AlertTriangle}
               items={authData.weaknesses || []}
-              empty="Amazing! No major weak areas found."
+              empty={authData.skipped ? 'Complete lessons or practice tasks to identify focus areas.' : 'Amazing! No major weak areas found.'}
               tone="orange"
             />
           </div>
 
-          <div className="bg-blue-50 rounded-xl p-4 mt-4 flex items-start gap-3">
+          <div style={{ background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 12, padding: 14, marginTop: 16, display: 'flex', alignItems: 'flex-start', gap: 12 }}>
             <Lightbulb className="w-4.5 h-4.5 text-[var(--ww-ink)] flex-shrink-0 mt-0.5" />
             <p className="text-sm text-[var(--ww-ink)] leading-relaxed">{levelMessages[authData.level || 1]}</p>
           </div>

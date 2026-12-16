@@ -102,7 +102,7 @@ function ProfileDropdown({
           </div>
         )}
 
-        <span style={{ fontSize: '0.88rem', fontWeight: 600, color: palette.textStrong }}>
+        <span className="db-topbar-user-name" style={{ fontSize: '0.88rem', fontWeight: 600, color: palette.textStrong }}>
           {user?.name || 'User'}
         </span>
 

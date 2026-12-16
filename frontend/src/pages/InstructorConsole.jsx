@@ -64,6 +64,7 @@ export default function InstructorConsole() {
   // P1: Calibration filter, Quiet Nudge, Bulk Roster Import state
   const [calTaskFilter, setCalTaskFilter] = useState('');
   const [nudgingId, setNudgingId] = useState('');
+  const [nudgedIds, setNudgedIds] = useState(() => ({}));
   const [nudgeSendEmail, setNudgeSendEmail] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [importCsvText, setImportCsvText] = useState('');
@@ -176,17 +177,23 @@ export default function InstructorConsole() {
   };
 
   const handleQuietNudge = async (row) => {
+    if (nudgedIds[row.learner_id]) return;
     setNudgingId(row.learner_id);
     setError('');
     try {
       const res = await nudgeCohortLearner(row.learner_id, { send_email: nudgeSendEmail });
+      setNudgedIds((prev) => ({ ...prev, [row.learner_id]: true }));
       const suffix = nudgeSendEmail
         ? (res?.email_sent ? ' + email sent' : ' (email unavailable)')
         : '';
       setToast(`Quiet reminder sent to ${row.name}${suffix} (24h cooldown active).`);
       setTimeout(() => setToast(''), 3500);
     } catch (err) {
-      setError(err.message || 'Unable to send reminder.');
+      const msg = err.message || 'Unable to send reminder.';
+      if (/429|cooldown|already|wait/i.test(msg)) {
+        setNudgedIds((prev) => ({ ...prev, [row.learner_id]: true }));
+      }
+      setError(msg);
     } finally {
       setNudgingId('');
     }
@@ -347,21 +354,21 @@ export default function InstructorConsole() {
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'interventions' ? 'active' : ''}`}
-          onClick={() => setTab('interventions')}
+          onClick={() => { setTab('interventions'); setError(''); }}
         >
           Intervention list ({interventions.filter((i) => i.needs_attention).length})
         </button>
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'queue' ? 'active' : ''}`}
-          onClick={() => setTab('queue')}
+          onClick={() => { setTab('queue'); setError(''); }}
         >
-          Review & override queue ({queue.length})
+          Review &amp; override queue ({queue.length})
         </button>
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'calibration' ? 'active' : ''}`}
-          onClick={() => setTab('calibration')}
+          onClick={() => { setTab('calibration'); setError(''); }}
         >
           Calibration samples ({samples.length})
         </button>
@@ -434,11 +441,20 @@ export default function InstructorConsole() {
                       <button
                         type="button"
                         className="wl-btn wl-btn-secondary"
-                        disabled={nudgingId === row.learner_id}
+                        disabled={nudgingId === row.learner_id || Boolean(nudgedIds[row.learner_id])}
                         onClick={() => handleQuietNudge(row)}
-                        title="Send one calm in-app reminder (24h cooldown)"
+                        title={
+                          nudgedIds[row.learner_id]
+                            ? 'Reminder already sent (24h cooldown active)'
+                            : 'Send one calm in-app reminder (24h cooldown)'
+                        }
                       >
-                        <Bell size={14} /> {nudgingId === row.learner_id ? 'Sending...' : 'Quiet Nudge'}
+                        <Bell size={14} />{' '}
+                        {nudgingId === row.learner_id
+                          ? 'Sending...'
+                          : nudgedIds[row.learner_id]
+                          ? 'Nudged (24h)'
+                          : 'Quiet Nudge'}
                       </button>
                     </td>
                   </tr>
@@ -527,7 +543,13 @@ export default function InstructorConsole() {
             <select
               id="cal-task-filter"
               className="wl-input"
-              style={{ width: 'auto', minWidth: '180px' }}
+              style={{
+                width: 'auto',
+                minWidth: '180px',
+                background: 'var(--ww-surface)',
+                color: 'var(--ww-ink)',
+                border: '1px solid var(--ww-border-strong)',
+              }}
               value={calTaskFilter}
               onChange={(e) => handleCalFilterChange(e.target.value)}
             >
@@ -597,7 +619,7 @@ export default function InstructorConsole() {
                 placeholder={"Aarav Sharma,aarav@college.edu\nDiya Nair,diya@college.edu"}
                 value={importCsvText}
                 onChange={(e) => setImportCsvText(e.target.value)}
-                style={{ width: '100%', fontFamily: 'var(--ww-font-mono)', fontSize: '0.84rem', marginBottom: '0.75rem' }}
+                style={{ width: '100%', fontFamily: 'var(--ww-font-mono)', fontSize: '0.84rem', marginBottom: '0.75rem', background: 'var(--ww-ground)', color: 'var(--ww-ink)', border: '1px solid var(--ww-border-strong)' }}
               />
               {importResult && (
                 <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.75rem' }}>

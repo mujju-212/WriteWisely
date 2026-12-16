@@ -441,10 +441,10 @@ function ProjectList({
 
                 {/* Delete confirm */}
                 {isConfirm ? (
-                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 10, padding: '10px', textAlign: 'center' }}
+                  <div style={{ background: 'var(--ww-danger-soft)', border: '1px solid var(--ww-danger-border)', borderRadius: 10, padding: '10px', textAlign: 'center' }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <p style={{ margin: '0 0 8px', fontSize: '0.8rem', color: '#DC2626', fontWeight: 600 }}>Delete this project?</p>
+                    <p style={{ margin: '0 0 8px', fontSize: '0.8rem', color: 'var(--ww-danger)', fontWeight: 600 }}>Delete this project?</p>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                       <button onClick={(e) => { e.stopPropagation(); onConfirmDelete(proj.id); }}
                         style={{ background: '#EF4444', color: '#fff', border: 'none', borderRadius: 8, padding: '6px 14px', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', fontFamily: 'inherit' }}>
@@ -671,7 +671,7 @@ function ProjectEditor({
             style={{ background: 'var(--ww-ink)', color: 'var(--ww-ground)', border: 'none', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: saveStatus === 'saved' ? 'not-allowed' : 'pointer', opacity: saveStatus === 'saved' ? 0.5 : 1, fontSize: '0.83rem', fontFamily: 'inherit' }}>
             <i className="fa-solid fa-floppy-disk" style={{ marginRight: 6 }}></i>Save
           </button>
-          <button onClick={onDelete} style={{ background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontSize: '0.83rem', fontFamily: 'inherit' }}>
+          <button onClick={onDelete} style={{ background: 'var(--ww-danger-soft)', color: 'var(--ww-danger)', border: '1px solid var(--ww-danger-border)', borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontSize: '0.83rem', fontFamily: 'inherit' }}>
             <i className="fa-regular fa-trash-can" style={{ marginRight: 6 }}></i>Delete
           </button>
         </div>

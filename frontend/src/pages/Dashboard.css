@@ -192,8 +192,10 @@ body {
 .db-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .db-credits-badge {
@@ -203,10 +205,12 @@ body {
   background: #F4F4F5;
   border: 1px solid #E4E4E7;
   border-radius: 999px;
-  padding: 0.25rem 0.875rem;
+  padding: 0.25rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 700;
   color: #18181B;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .db-icon-btn {
@@ -626,7 +630,7 @@ body {
 
 .db-chat-bubble-user {
   background: var(--primary);
-  color: white;
+  color: var(--ww-ground);
   border-radius: 16px;
   border-bottom-right-radius: 4px;
   padding: 0.875rem 1rem;
@@ -1268,4 +1272,98 @@ html.dark .db-content [style*="linear-gradient(135deg, #EFF6FF, #F0FDF4)"] {
 .db-suggestion-panel-error {
   border-color: #FECACA;
   background: #FEF2F2;
+}
+
+
+/* =============================================
+   Responsive KPI Grid, Mobile Drawer & Dark Inputs
+   ============================================= */
+html.dark input[type="time"],
+html.dark input[type="date"] {
+  color-scheme: dark;
+}
+
+html.dark .db-btn-danger {
+  background: var(--ww-danger-soft);
+  color: var(--ww-danger);
+  border: 1px solid var(--ww-danger-border);
+}
+
+html.dark .db-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.db-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.db-mobile-menu-btn,
+.db-mobile-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-dark);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.db-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(2px);
+  z-index: 850;
+}
+
+@media (max-width: 900px) {
+  .db-sidebar {
+    z-index: 950 !important;
+  }
+  .db-sidebar.open {
+    z-index: 950 !important;
+    transform: translateX(0) !important;
+  }
+  .db-mobile-menu-btn,
+  .db-mobile-close-btn {
+    display: inline-flex;
+  }
+  .db-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .db-topbar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .db-topbar-user-name,
+  .db-topbar-prefix {
+    display: none !important;
+  }
+  .db-topbar {
+    gap: 6px;
+  }
+  .db-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .db-content {
+    padding: 1rem 0.875rem;
+  }
+  .db-topbar-actions {
+    gap: 0.4rem;
+  }
+  .db-credits-badge {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.72rem;
+  }
 }

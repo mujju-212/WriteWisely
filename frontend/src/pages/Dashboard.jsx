@@ -1,7 +1,7 @@
 import {
   FlaskConical, LayoutDashboard, GraduationCap, PenTool, FolderKanban,
   MessageSquare, BarChart3, SlidersHorizontal, Users, Sun, Moon,
-  Coins, Flame, LogOut, PanelLeftClose, PanelLeftOpen, BookOpen
+  Coins, Flame, LogOut, PanelLeftClose, PanelLeftOpen, BookOpen, Menu, X
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import React, { useState, useRef, useEffect } from 'react';
@@ -252,7 +252,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   ];
 
   const renderStatCards = () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem' }}>
+    <div className="db-kpi-grid">
       {statCards.map((c, i) => (
         <div key={i} className="ww-card" style={{ padding: '1.1rem 1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
@@ -1745,41 +1745,32 @@ function Dashboard({ onLogout }) {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
+  const refreshProfileStats = React.useCallback(async () => {
+    try {
+      const dashboard = await fetchDashboardData();
+      const stats = dashboard?.stats || {};
+      const levelCurrent = Number(stats?.level?.current || 1);
+      const creditsTotal = Number(stats?.credits?.total || 0);
+      const streakCurrent = Number(stats?.streak?.current || 0);
+      const accuracyPct = Number(stats?.accuracy?.percentage || 0);
+      const rankName = stats?.credits?.rank || 'Beginner Writer';
 
-    const loadProfileStats = async () => {
-      try {
-        const dashboard = await fetchDashboardData();
-        if (cancelled) return;
-
-        const stats = dashboard?.stats || {};
-        const levelCurrent = Number(stats?.level?.current || 1);
-        const creditsTotal = Number(stats?.credits?.total || 0);
-        const streakCurrent = Number(stats?.streak?.current || 0);
-        const accuracyPct = Number(stats?.accuracy?.percentage || 0);
-        const rankName = stats?.credits?.rank || 'Beginner Writer';
-
-        setProfileStats({
-          level: levelCurrent,
-          credits: creditsTotal,
-          streak: streakCurrent,
-          accuracy: accuracyPct,
-          rank: rankName,
-        });
-        setCredits(creditsTotal);
-      } catch (e) {
-        if (!cancelled) {
-          console.warn('Profile stats fetch failed:', e?.message || e);
-        }
-      }
-    };
-
-    loadProfileStats();
-    return () => {
-      cancelled = true;
-    };
+      setProfileStats({
+        level: levelCurrent,
+        credits: creditsTotal,
+        streak: streakCurrent,
+        accuracy: accuracyPct,
+        rank: rankName,
+      });
+      setCredits(creditsTotal);
+    } catch (e) {
+      console.warn('Profile stats fetch failed:', e?.message || e);
+    }
   }, []);
+
+  useEffect(() => {
+    refreshProfileStats();
+  }, [refreshProfileStats]);
 
   const normalizeHistoryMessages = (data) => {
     const fromApi = (data?.messages || []).map((m) => ({
@@ -2415,6 +2406,7 @@ function Dashboard({ onLogout }) {
   };
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => localStorage.getItem('ww_sidebar_collapsed') === 'true');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const toggleSidebar = () => {
     setIsSidebarCollapsed((prev) => {
       const next = !prev;
@@ -2424,7 +2416,7 @@ function Dashboard({ onLogout }) {
   };
 
   const navItems = [
-    { id: 'lab', label: 'Writing Lab', Icon: FlaskConical, section: 'Core', badge: '7' },
+    { id: 'lab', label: 'Writing Lab', Icon: FlaskConical, section: 'Core', badge: '9' },
     { id: 'dashboard', label: 'Overview', Icon: LayoutDashboard },
     { id: 'learning', label: 'Learning Hub', Icon: GraduationCap, section: 'Learn & Practice', badge: '30' },
     { id: 'practice', label: 'Practice Panel', Icon: PenTool },
@@ -2487,7 +2479,11 @@ function Dashboard({ onLogout }) {
         return (
           <Lesson
             levelId={learningLevelId}
-            onBack={() => setLearningLevelId(null)}
+            onBack={() => { setLearningLevelId(null); refreshProfileStats(); }}
+            onProgressUpdate={(res) => {
+              if (res?.credits_earned) setCredits((prev) => prev + Number(res.credits_earned));
+              refreshProfileStats();
+            }}
           />
         );
       }
@@ -2596,11 +2592,26 @@ function Dashboard({ onLogout }) {
 
   return (
     <div className="db-root">
+      {mobileNavOpen && (
+        <div
+          className="db-sidebar-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       {/* Sidebar */}
-      <aside className={'db-sidebar' + (isSidebarCollapsed ? ' collapsed' : '')}>
+      <aside className={'db-sidebar' + (isSidebarCollapsed ? ' collapsed' : '') + (mobileNavOpen ? ' open' : '')}>
         <div className="db-sidebar-header">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: isSidebarCollapsed ? 'center' : 'space-between', gap: 8 }}>
-            <BrandLogo size={28} showBadge={!isSidebarCollapsed} compact={isSidebarCollapsed} badgeText={authUser?.cohort_id || 'Placement Lab'} />
+            <BrandLogo size={28} showBadge={false} compact={isSidebarCollapsed} />
+            <button
+              type="button"
+              className="db-mobile-close-btn"
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <X size={18} strokeWidth={1.75} />
+            </button>
             {!isSidebarCollapsed && (
               <button
                 type="button"
@@ -2644,7 +2655,7 @@ function Dashboard({ onLogout }) {
                 {item.section && !isSidebarCollapsed && <div className="db-nav-section-label">{item.section}</div>}
                 <div
                   className={'db-nav-item' + (currentTab === item.id ? ' active' : '')}
-                  onClick={() => setCurrentTab(item.id)}
+                  onClick={() => { setCurrentTab(item.id); setMobileNavOpen(false); }}
                   title={isSidebarCollapsed ? item.label : undefined}
                 >
                   <span className="db-nav-item-left">
@@ -2675,7 +2686,7 @@ function Dashboard({ onLogout }) {
             </div>
           )}
           <div className="db-sidebar-user" style={isSidebarCollapsed ? { flexDirection: 'column', gap: 6, padding: '2px 0' } : undefined}>
-            <div className="db-sidebar-user-left" onClick={() => setCurrentTab('settings')} title="Account settings">
+            <div className="db-sidebar-user-left" onClick={() => { setCurrentTab('settings'); setMobileNavOpen(false); }} title="Account settings">
               <div className="db-sidebar-avatar">
                 {(userName || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
               </div>
@@ -2703,8 +2714,19 @@ function Dashboard({ onLogout }) {
       <main className="db-main">
         {/* Top Bar */}
         <header className="db-topbar">
+          <button
+            type="button"
+            className="db-mobile-menu-btn"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+          >
+            <Menu size={18} strokeWidth={1.75} />
+          </button>
           <div className="db-topbar-title">
-            Workspace <span style={{ color: 'var(--ww-border-strong)', margin: '0 2px' }}>/</span>{' '}
+            <span className="db-topbar-prefix">
+              Workspace <span style={{ color: 'var(--ww-border-strong)', margin: '0 2px' }}>/</span>{' '}
+            </span>
             <span>{navItems.find((n) => n.id === currentTab)?.label || 'Overview'}</span>
           </div>
           <div className="db-topbar-actions" ref={topbarRef}>

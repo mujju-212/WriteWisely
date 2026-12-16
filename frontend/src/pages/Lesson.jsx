@@ -26,17 +26,17 @@ function ProgressStepper({ step, completed }) {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{
                 width: 38, height: 38, borderRadius: '50%',
-                background: done ? '#16A34A' : active ? WW : '#E5E7EB',
-                color: done || active ? '#fff' : '#9CA3AF',
+                background: done ? '#16A34A' : active ? WW : 'var(--ww-surface-subtle)',
+                color: done ? '#fff' : active ? 'var(--ww-ground)' : 'var(--ww-ink-muted)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 boxShadow: active ? `0 0 0 5px ${WW_LIGHT}` : 'none',
                 transition: 'all 0.3s',
               }}>
                 {done ? <Check style={{ width: 16, height: 16 }} /> : <Icon style={{ width: 16, height: 16 }} />}
               </div>
-              <span style={{ fontSize: '0.72rem', marginTop: 4, fontWeight: active ? 800 : 600, color: done ? '#16A34A' : active ? WW : '#9CA3AF' }}>{s.label}</span>
+              <span style={{ fontSize: '0.72rem', marginTop: 4, fontWeight: active ? 800 : 600, color: done ? '#16A34A' : active ? WW : 'var(--ww-ink-muted)' }}>{s.label}</span>
             </div>
-            {i < 2 && <div style={{ width: 60, height: 2, background: done ? '#16A34A' : '#E5E7EB', marginBottom: 20, marginLeft: 4, marginRight: 4, transition: 'background 0.4s' }} />}
+            {i < 2 && <div style={{ width: 60, height: 2, background: done ? '#16A34A' : 'var(--ww-border)', marginBottom: 20, marginLeft: 4, marginRight: 4, transition: 'background 0.4s' }} />}
           </React.Fragment>
         );
       })}
@@ -295,8 +295,8 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
                 return (
                   <button key={idx} type="button" disabled={!!result}
                     onClick={() => setAnswers((p) => ({ ...p, [q.id]: idx }))}
-                    style={{ textAlign: 'left', padding: '9px 14px', borderRadius: 9, border: `2px solid ${isCorrect ? '#86EFAC' : isWrong ? '#FCA5A5' : isSel ? WW : '#E5E7EB'}`, background: isCorrect ? '#F0FDF4' : isWrong ? '#FFF1F2' : isSel ? WW_LIGHT : '#fff', color: isCorrect ? '#15803D' : isWrong ? '#DC2626' : isSel ? WW : '#374151', fontWeight: isSel || isCorrect ? 600 : 400, cursor: result ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.865rem', fontFamily: 'inherit', transition: 'all 0.15s' }}>
-                    <div style={{ width: 22, height: 22, borderRadius: '50%', background: isCorrect ? '#16A34A' : isWrong ? '#EF4444' : isSel ? WW : '#F3F4F6', color: isCorrect || isWrong || isSel ? '#fff' : '#6B7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, flexShrink: 0 }}>
+                    style={{ textAlign: 'left', padding: '9px 14px', borderRadius: 9, border: `2px solid ${isCorrect ? 'var(--ww-ok-border)' : isWrong ? 'var(--ww-danger-border)' : isSel ? WW : 'var(--ww-border)'}`, background: isCorrect ? 'var(--ww-ok-soft)' : isWrong ? 'var(--ww-danger-soft)' : isSel ? WW_LIGHT : 'var(--ww-surface-elevated)', color: isCorrect ? 'var(--ww-ok)' : isWrong ? 'var(--ww-danger)' : 'var(--ww-ink)', fontWeight: isSel || isCorrect ? 600 : 400, cursor: result ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.865rem', fontFamily: 'inherit', transition: 'all 0.15s' }}>
+                    <div style={{ width: 22, height: 22, borderRadius: '50%', background: isCorrect ? '#16A34A' : isWrong ? '#EF4444' : isSel ? WW : 'var(--ww-surface-subtle)', color: isCorrect || isWrong ? '#fff' : isSel ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, flexShrink: 0 }}>
                       {isCorrect ? <Check style={{ width: 11, height: 11 }} /> : isWrong ? <X style={{ width: 11, height: 11 }} /> : String.fromCharCode(65 + idx)}
                     </div>
                     {opt}
@@ -305,7 +305,7 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
               })}
             </div>
             {result && fb?.explanation && (
-              <div style={{ marginTop: 8, padding: '7px 12px', background: '#F8F7FF', borderRadius: 7, fontSize: '0.78rem', color: 'var(--ww-text-secondary)', fontStyle: 'italic' }}>
+              <div style={{ marginTop: 8, padding: '7px 12px', background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 7, fontSize: '0.78rem', color: 'var(--ww-ink-secondary)', fontStyle: 'italic' }}>
                 <Lightbulb style={{ width: 12, height: 12, marginRight: 5, verticalAlign: 'text-bottom' }} />
                 {fb.explanation}
               </div>
@@ -316,9 +316,9 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
 
       {result ? (
         <div style={{ marginTop: 4 }}>
-          <div style={{ background: result.passed ? '#F0FDF4' : '#FFF1F2', border: `1.5px solid ${result.passed ? '#86EFAC' : '#FCA5A5'}`, borderRadius: 12, padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div style={{ background: result.passed ? 'var(--ww-ok-soft)' : 'var(--ww-danger-soft)', border: `1.5px solid ${result.passed ? 'var(--ww-ok-border)' : 'var(--ww-danger-border)'}`, borderRadius: 12, padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
-              <p style={{ fontWeight: 800, color: result.passed ? '#15803D' : '#DC2626', fontSize: '1rem', marginBottom: 2 }}>
+              <p style={{ fontWeight: 800, color: result.passed ? 'var(--ww-ok)' : 'var(--ww-danger)', fontSize: '1rem', marginBottom: 2 }}>
                 <i className={result.passed ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'} style={{ marginRight: 6 }}></i>
                 {result.passed ? 'Passed!' : 'Not quite!'}
               </p>
@@ -338,7 +338,7 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
         </div>
       ) : (
         <button onClick={handleSubmit} disabled={!allAnswered || submitting}
-          style={{ width: '100%', padding: '13px', background: allAnswered ? WW : '#E5E7EB', color: allAnswered ? '#fff' : '#9CA3AF', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: allAnswered && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s', marginTop: 4 }}>
+          style={{ width: '100%', padding: '13px', background: allAnswered ? WW : 'var(--ww-surface-subtle)', color: allAnswered ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: allAnswered && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s', marginTop: 4 }}>
           {submitting ? <><Loader2 style={{ width: 15, height: 15, animation: 'spin 0.7s linear infinite' }} /> Submitting...</> : allAnswered ? 'Submit Quiz →' : `Answer all ${questions.length} questions to submit`}
         </button>
       )}
@@ -426,7 +426,7 @@ function AssignmentSection({ lesson, progress, levelId, onComplete, onLevelCompl
             {text.length} characters {text.length < 20 ? `(${20 - text.length} more needed)` : 'Ready to submit'}
           </p>
           <button onClick={handleSubmit} disabled={text.length < 20 || submitting}
-            style={{ width: '100%', padding: '13px', background: text.length >= 20 ? WW : '#E5E7EB', color: text.length >= 20 ? '#fff' : '#9CA3AF', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: text.length >= 20 && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s' }}>
+            style={{ width: '100%', padding: '13px', background: text.length >= 20 ? WW : 'var(--ww-surface-subtle)', color: text.length >= 20 ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: text.length >= 20 && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s' }}>
             {submitting ? <><Loader2 style={{ width: 15, height: 15, animation: 'spin 0.7s linear infinite' }} /> Grading with AI...</> : 'Submit Assignment →'}
           </button>
         </>
@@ -466,7 +466,7 @@ function AssignmentSection({ lesson, progress, levelId, onComplete, onLevelCompl
 }
 
 /* ─── Main Lesson Component ─── */
-export default function Lesson({ levelId, onBack }) {
+export default function Lesson({ levelId, onBack, onProgressUpdate }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -504,21 +504,24 @@ export default function Lesson({ levelId, onBack }) {
 
   const completeLesson = async () => {
     setSaving(true);
-    await markLessonRead(levelId).catch(() => {});
+    const res = await markLessonRead(levelId).catch(() => null);
     setSaving(false);
     setCompleted((p) => p.includes(0) ? p : [...p, 0]);
+    onProgressUpdate?.(res);
     setStep(1);
   };
 
   const completeQuiz = (res) => {
+    onProgressUpdate?.(res);
     if (res?.passed) {
       setCompleted((p) => p.includes(1) ? p : [...p, 1]);
       setTimeout(() => setStep(2), 900);
     }
   };
 
-  const completeAssignment = () => {
+  const completeAssignment = (res) => {
     setCompleted((p) => p.includes(2) ? p : [...p, 2]);
+    onProgressUpdate?.(res);
   };
 
   if (loading) {
@@ -585,7 +588,7 @@ export default function Lesson({ levelId, onBack }) {
           const isActive = step === i;
           return (
             <button key={i} disabled={!unlocked} onClick={() => unlocked && setStep(i)}
-              style={{ flex: 1, padding: '9px 4px', borderRadius: 10, border: `1.5px solid ${isActive ? WW : '#E5E7EB'}`, background: isActive ? WW_LIGHT : '#fff', color: isActive ? WW : unlocked ? '#374151' : '#9CA3AF', fontWeight: isActive ? 800 : 600, fontSize: '0.82rem', cursor: unlocked ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, fontFamily: 'inherit', transition: 'all 0.2s' }}>
+              style={{ flex: 1, padding: '9px 4px', borderRadius: 10, border: `1.5px solid ${isActive ? WW : 'var(--ww-border)'}`, background: isActive ? WW_LIGHT : 'var(--ww-surface-elevated)', color: isActive ? WW : unlocked ? 'var(--ww-ink-secondary)' : 'var(--ww-ink-muted)', fontWeight: isActive ? 800 : 600, fontSize: '0.82rem', cursor: unlocked ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, fontFamily: 'inherit', transition: 'all 0.2s' }}>
               {!unlocked && <Lock style={{ width: 11, height: 11 }} />} {label}
             </button>
           );

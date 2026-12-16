@@ -257,11 +257,11 @@ export default function WritingLab() {
   // Debounced Hints-Only live check (strictly disabled on unaided tasks)
   useEffect(() => {
     if (!activeTask || isUnaided) {
-      setLiveHints([]);
+      setLiveHints((prev) => (prev.length ? [] : prev));
       return;
     }
     if (draftText.trim().length < 20) {
-      setLiveHints([]);
+      setLiveHints((prev) => (prev.length ? [] : prev));
       return;
     }
     clearTimeout(hintTimerRef.current);
@@ -387,6 +387,18 @@ export default function WritingLab() {
     return computeWordDiff(parentDraft.text, draftText);
   }, [parentDraft, draftText]);
 
+  const criterionFeedback = result?.criterion_feedback || {};
+  const highlightedDim = activeDim || pinnedDim;
+  const activeQuote = highlightedDim ? criterionFeedback[highlightedDim]?.evidence_quote : '';
+  const annotatedSegments = useMemo(
+    () => buildAnnotatedSegments(draftText, activeQuote),
+    [draftText, activeQuote]
+  );
+  const hasQuoteMatch = useMemo(
+    () => annotatedSegments.some((seg) => seg.type === 'mark'),
+    [annotatedSegments]
+  );
+
   // ─── Task Catalog View ────────────────────────────────────
   if (!activeTask) {
     return (
@@ -510,17 +522,6 @@ export default function WritingLab() {
     ? formatDelta(result.overall_score, parentDraft.overall_score)
     : null;
   const rubricScores = result?.rubric_scores || result?.category_scores || {};
-  const criterionFeedback = result?.criterion_feedback || {};
-  const highlightedDim = activeDim || pinnedDim;
-  const activeQuote = highlightedDim ? criterionFeedback[highlightedDim]?.evidence_quote : '';
-  const annotatedSegments = useMemo(
-    () => buildAnnotatedSegments(draftText, activeQuote),
-    [draftText, activeQuote]
-  );
-  const hasQuoteMatch = useMemo(
-    () => annotatedSegments.some((seg) => seg.type === 'mark'),
-    [annotatedSegments]
-  );
   const activeFeedbackRecord = result || taskDetail?.history?.[0] || null;
   const instructorOverride =
     activeFeedbackRecord?.review_status === 'instructor_verified' &&
