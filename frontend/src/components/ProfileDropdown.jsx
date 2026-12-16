@@ -177,7 +177,7 @@ function ProfileDropdown({
               </div>
               <div style={{ background: palette.statBg, borderRadius: 10, padding: '0.5rem', textAlign: 'center', border: `1px solid ${palette.panelBorder}` }}>
                 <p style={{ margin: 0, fontSize: '0.7rem', color: palette.textMuted }}>Streak</p>
-                <p style={{ margin: '3px 0 0', fontSize: '0.82rem', fontWeight: 700, color: palette.textStrong }}><i className="fa-solid fa-fire" style={{ marginRight: 5, color: '#FB923C' }} />{stats.streak} days</p>
+                <p style={{ margin: '3px 0 0', fontSize: '0.82rem', fontWeight: 700, color: palette.textStrong }}><i className="fa-solid fa-fire" style={{ marginRight: 5, color: '#FB923C' }} />{stats.streak} {stats.streak === 1 ? 'day' : 'days'}</p>
               </div>
               <div style={{ background: palette.statBg, borderRadius: 10, padding: '0.5rem', textAlign: 'center', border: `1px solid ${palette.panelBorder}` }}>
                 <p style={{ margin: 0, fontSize: '0.7rem', color: palette.textMuted }}>Accuracy</p>

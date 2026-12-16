@@ -253,7 +253,7 @@ async def get_dashboard(user=Depends(get_current_user)):
 
     # Practice today
     for p in practice_today_docs[:3]:
-        label = p.get("task_type", "Practice").title()
+        label = str(p.get("task_type", "Practice")).replace("_", " ").title()
         if _is_scored_practice(p):
             text = f"{label} Practice · Score {p['overall_score']}/10"
         else:
@@ -325,9 +325,9 @@ async def get_dashboard(user=Depends(get_current_user)):
     }
 
     # ── 6. Weak Areas ─────────────────────────────────────
-    top_errors = await db.error_patterns.find(
+    raw_errors = await db.error_patterns.find(
         {"user_id": user_id}
-    ).sort("frequency", -1).limit(3).to_list(length=3)
+    ).sort("frequency", -1).to_list(length=100)
 
     SUGGESTIONS = {
         "spelling":     "Try the Spelling practice tasks",
@@ -336,23 +336,37 @@ async def get_dashboard(user=Depends(get_current_user)):
         "homophone":    "Try the Homophones practice task",
         "word_choice":  "Review vocabulary in Learning Hub",
     }
-    EXAMPLES = {
-        "spelling":    "recieve → receive",
-        "grammar":     "subject-verb agreement",
-        "punctuation": "comma usage",
-        "homophone":   "their / there / they're",
-        "word_choice": "affect / effect",
+    NEUTRAL_EXAMPLES = {
+        "spelling":    "Spelling consistency",
+        "grammar":     "Subject-verb & tense",
+        "punctuation": "Punctuation placement",
+        "homophone":   "Homophone accuracy",
+        "word_choice": "Word choice & clarity",
     }
 
+    grouped_errors = {}
+    for e in raw_errors:
+        err_type = str(e.get("error_type") or "spelling").strip().lower()
+        freq = int(e.get("frequency") or 1)
+        orig = (e.get("original_word") or e.get("example_word") or "").strip()
+        corr = (e.get("corrected_word") or e.get("correction") or "").strip()
+        real_example = f"{orig} → {corr}" if (orig and corr and orig.lower() != corr.lower()) else (orig or "")
+        if err_type not in grouped_errors:
+            grouped_errors[err_type] = {"count": 0, "example": real_example}
+        grouped_errors[err_type]["count"] += freq
+        if not grouped_errors[err_type]["example"] and real_example:
+            grouped_errors[err_type]["example"] = real_example
+
+    top_grouped = sorted(grouped_errors.items(), key=lambda kv: kv[1]["count"], reverse=True)[:3]
+
     weak_areas = []
-    for e in top_errors:
-        err_type = e.get("error_type", "spelling")
-        freq = e.get("frequency", 1)
+    for err_type, info in top_grouped:
+        freq = info["count"]
         weak_areas.append({
             "type": err_type.replace("_", " ").title(),
             "count": freq,
             "severity": "high" if freq >= 5 else "medium",
-            "example": EXAMPLES.get(err_type, e.get("original_word", "")),
+            "example": info["example"] or NEUTRAL_EXAMPLES.get(err_type, "Recurring writing pattern"),
             "suggestion": SUGGESTIONS.get(err_type, "Keep practicing!")
         })
 

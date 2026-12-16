@@ -252,8 +252,10 @@ export default function InstructorConsole() {
 
       {toast && (
         <div className="wl-banner wl-banner-info">
-          <CheckCircle2 size={15} style={{ display: 'inline', marginRight: '0.4rem' }} />
-          {toast}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
+            <span>{toast}</span>
+          </div>
         </div>
       )}
       {error && <div className="wl-banner wl-banner-warn">{error}</div>}
@@ -292,9 +294,18 @@ export default function InstructorConsole() {
             <div className="ic-kpi-val">
               {summary.baseline_unaided_avg ?? '—'} <span style={{ color: 'var(--ww-accent-bright)' }}>→</span> {summary.transfer_unaided_avg ?? '—'}
             </div>
-            <div className="ic-kpi-bar">
-              <div className="ic-kpi-bar-fill" style={{ width: summary.transfer_unaided_avg ? `${Math.min(100, summary.transfer_unaided_avg * 10)}%` : '18%' }} />
-            </div>
+            {summary.transfer_unaided_avg != null || summary.baseline_unaided_avg != null ? (
+              <div className="ic-kpi-bar">
+                <div
+                  className="ic-kpi-bar-fill"
+                  style={{ width: `${Math.min(100, (summary.transfer_unaided_avg ?? summary.baseline_unaided_avg ?? 0) * 10)}%` }}
+                />
+              </div>
+            ) : (
+              <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
+                Awaiting scored Baseline &amp; Transfer
+              </div>
+            )}
           </div>
           <div className="ic-kpi">
             <div className="ic-kpi-head">
@@ -629,7 +640,9 @@ export default function InstructorConsole() {
               />
               {importResult && (
                 <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.75rem' }}>
-                  Imported: <strong>{importResult.imported_count}</strong> · Welcome emails sent: <strong>{importResult.emails_sent ?? 0}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
+                  <span>
+                    Imported: <strong>{importResult.imported_count}</strong> · Welcome emails sent: <strong>{importResult.emails_sent ?? 0}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
+                  </span>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>

@@ -252,12 +252,12 @@ function OtpInput({ value, setValue, disabled }) {
           style={{
             width: 48, height: 52, textAlign: 'center', fontSize: '1.4rem',
             fontWeight: 700, color: 'var(--ww-ink)',
-            border: `2px solid ${digit ? WW_PRIMARY : 'var(--ww-border-strong)'}`,
-            borderRadius: 12, background: digit ? 'var(--ww-accent-soft)' : 'var(--ww-surface)',
+            border: `2px solid ${digit ? WW_PRIMARY : 'rgba(148, 163, 184, 0.45)'}`,
+            borderRadius: 12, background: digit ? 'var(--ww-accent-soft)' : 'var(--ww-surface-subtle)',
             outline: 'none', transition: 'all 0.2s ease', fontFamily: 'inherit',
           }}
           onFocus={(e) => { e.target.style.boxShadow = `0 0 0 3px ${WW_PRIMARY_LIGHT}`; e.target.style.borderColor = WW_PRIMARY; }}
-          onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = digit ? WW_PRIMARY : 'var(--ww-border-strong)'; }}
+          onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = digit ? WW_PRIMARY : 'rgba(148, 163, 184, 0.45)'; }}
         />
       ))}
     </div>
@@ -329,10 +329,7 @@ export function LoginPage({ setCurrentPage, setAuthData, onAuthenticated }) {
     <AuthLayout>
       {/* Mobile logo */}
       <div className="md:hidden flex items-center gap-2 mb-8">
-        <div style={{ width: 34, height: 34, background: WW_PRIMARY, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <BookOpen className="w-4 h-4 text-white" />
-        </div>
-        <span className="text-xl font-bold" style={{ color: '#1F2937' }}>WriteWisely</span>
+        <BrandLogo size={34} />
       </div>
 
       <div className="mb-8">
@@ -1240,7 +1237,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
   )
 }
 
-export function SignupOtpPage({ setCurrentPage, authData, setAuthData }) {
+export function SignupOtpPage({ setCurrentPage, authData, setAuthData, onAuthenticated }) {
   return (
     <OtpPageBase
       title="Verify your email"
@@ -1259,6 +1256,11 @@ export function SignupOtpPage({ setCurrentPage, authData, setAuthData }) {
           localStorage.setItem('ww_user', JSON.stringify(data.user))
         }
         setAuthData((prev) => ({ ...prev, otp }))
+        const role = String(data?.user?.role || '').toLowerCase()
+        if (data?.user?.is_instructor || role === 'teacher' || role === 'instructor' || role === 'admin') {
+          onAuthenticated?.()
+          return
+        }
         setCurrentPage('signup-quiz')
       }}
       onResend={async () => {

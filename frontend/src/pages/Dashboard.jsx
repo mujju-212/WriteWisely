@@ -179,8 +179,8 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
 
   /* ══════════ SECTION 1 — GREETING ══════════ */
   const renderGreeting = () => (
-    <div className="ww-card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-      <div>
+    <div className="ww-card ww-greeting-card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+      <div style={{ minWidth: 0 }}>
         <p style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>
           Welcome Back
         </p>
@@ -192,17 +192,17 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 6 }}>
           {loading ? <Skel w={280} h={14} /> : (
             g.streak > 0
-              ? <>You're on a <strong style={{ color: 'var(--ww-ink-muted)' }}>{g.streak}-day streak</strong> · {
-                  g.streak < 7 ? `${7 - g.streak} more days for Week Warrior!` : 'Amazing consistency!'
+              ? <>You're on a <strong style={{ color: 'var(--ww-ink)' }}>{g.streak}-day streak</strong> · {
+                  g.streak < 7 ? `${7 - g.streak} more ${7 - g.streak === 1 ? 'day' : 'days'} for Week Warrior!` : 'Amazing consistency!'
                 }</>
               : 'Start your streak — complete a lesson today!'
           )}
         </p>
       </div>
-      <div style={{ background: 'var(--ww-warn-soft)', border: '1px solid var(--ww-warn-border)', borderRadius: 14, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-        <i className="fa-solid fa-fire" style={{ fontSize: '1.4rem', color: 'var(--ww-ink)' }}></i>
+      <div className="ww-streak-pill" style={{ background: 'var(--ww-warn-soft)', border: '1px solid var(--ww-warn-border)', borderRadius: 14, padding: '0.9rem 1.2rem', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <i className="fa-solid fa-fire" style={{ fontSize: '1.4rem', color: '#FB923C' }}></i>
         <div>
-          <p style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--ww-ink-muted)', lineHeight: 1, margin: 0 }}>
+          <p style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--ww-ink)', lineHeight: 1, margin: 0 }}>
             {loading ? '—' : g.streak}
           </p>
           <p style={{ fontSize: '0.7rem', color: '#FB923C', fontWeight: 600, margin: 0 }}>Day Streak</p>
@@ -243,11 +243,11 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
     },
     {
       iconBg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-fire', label: 'Current Streak',
-      value: loading ? null : `${streak.current} days`,
+      value: loading ? null : `${streak.current} ${streak.current === 1 ? 'day' : 'days'}`,
       pill: streak.current > 0 ? 'orange' : 'muted',
       pillLabel: streak.current > 0 ? 'Active' : 'Not started',
       showArrow: false,
-      sub: loading ? null : `Best: ${streak.best} days`
+      sub: loading ? null : `Best: ${streak.best} ${streak.best === 1 ? 'day' : 'days'}`
     },
     {
       iconBg: '#F3E8FF', iconClass: 'fa-solid fa-file-pen', label: 'Words Written',
@@ -913,7 +913,7 @@ function ChatViewComp({
       <div className="db-chat-main">
         <div className="db-chat-topbar">
           <div style={{display:'flex',alignItems:'center',gap:'0.75rem'}}>
-            <div style={{width:36,height:36,background:'var(--primary)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'white'}}><i className="fa-solid fa-robot"></i></div>
+            <div style={{width:36,height:36,background:'var(--ww-surface-subtle)',border:'1px solid var(--ww-border-strong)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ww-ink)'}}><i className="fa-solid fa-robot"></i></div>
             <span style={{fontWeight:600,color:'var(--text-dark)'}}>AI Assistant</span>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:'0.5rem'}}>

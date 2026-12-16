@@ -2348,3 +2348,24 @@ html.dark .pw-filter-btn.active {
   border-color: var(--ww-danger-border);
   color: var(--ww-danger);
 }
+
+
+/* Round-2 QA Fixes: Mobile glow seam, dark-mode checkboxes, disabled button state */
+html.dark {
+  color-scheme: dark;
+}
+html.dark input[type="checkbox"] {
+  accent-color: #FAFAFA;
+  color-scheme: dark;
+}
+.wl-btn:disabled,
+.wl-btn[disabled] {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+@media (max-width: 900px) {
+  html.dark .db-main::before,
+  html:not(.dark) .db-main::before {
+    left: 0 !important;
+  }
+}
