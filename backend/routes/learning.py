@@ -237,10 +237,15 @@ async def get_recommended_drills(limit: int = 5, user=Depends(get_current_user))
         if len(drills) >= cap:
             break
         if candidate not in completed_levels:
+            reason_text = (
+                f"Current milestone — Level {candidate} in your learning path."
+                if candidate == current_level
+                else f"Upcoming Level {candidate} drill building on Level {current_level}."
+            )
             _add(
                 candidate,
                 "next_level",
-                f"Next step in your Level {current_level} learning path.",
+                reason_text,
                 "low",
             )
 

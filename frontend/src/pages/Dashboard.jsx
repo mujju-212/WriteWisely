@@ -212,41 +212,53 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   );
 
   /* ══════════ SECTION 2 — STAT CARDS ══════════ */
+  const hasPositiveLevelChange = Boolean(level.change && !/no change|0/i.test(String(level.change)));
+  const hasCreditsThisWeek = Boolean(credits.total > 0 && credits.change && !/\+0/.test(String(credits.change)));
+  const hasAnyActivity = (words.total || 0) > 0 || (credits.total || 0) > 0 || (week.practice || 0) > 0 || (week.lessons || 0) > 0;
+
   const statCards = [
     {
       iconBg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-chart-line', label: 'Current Level',
       value: loading ? null : `${level.current} / 30`,
-      pill: 'green', pillLabel: level.change || 'Learning',
-      sub: loading ? null : `Level ${level.current} · Keep going!`
+      pill: hasPositiveLevelChange ? 'green' : 'muted',
+      pillLabel: hasPositiveLevelChange ? level.change : `Level ${level.current}`,
+      showArrow: hasPositiveLevelChange,
+      sub: loading ? null : (hasAnyActivity ? `Level ${level.current} · Keep going!` : 'Start Level 1 to build momentum')
     },
     {
       iconBg: '#FEF9C3', iconClass: 'fa-solid fa-coins', label: 'Total Credits',
       value: loading ? null : (typeof credits.total === 'number' ? credits.total.toLocaleString() : credits.total),
-      pill: 'green', pillLabel: credits.change || '+0 this week',
+      pill: hasCreditsThisWeek ? 'green' : 'muted',
+      pillLabel: hasCreditsThisWeek ? credits.change : '0 this week',
+      showArrow: hasCreditsThisWeek,
       sub: loading ? null : (credits.rank || 'Beginner Writer')
     },
     {
       iconBg: '#DCFCE7', iconClass: 'fa-solid fa-bullseye', label: 'Overall Accuracy',
-      value: loading ? null : `${acc.percentage}%`,
-      pill: 'green', pillLabel: acc.percentage >= 70 ? 'Great!' : 'Improving',
-      sub: loading ? null : (acc.percentage >= 80 ? 'Excellent work!' : 'Keep practicing!')
+      value: loading ? null : (acc.percentage > 0 ? `${acc.percentage}%` : '—'),
+      pill: acc.percentage >= 70 ? 'green' : 'muted',
+      pillLabel: acc.percentage >= 70 ? 'Great!' : acc.percentage > 0 ? 'Building' : 'No attempts yet',
+      showArrow: acc.percentage >= 70,
+      sub: loading ? null : (acc.percentage >= 80 ? 'Excellent work!' : acc.percentage > 0 ? 'Keep practicing!' : 'Complete a quiz or brief to track')
     },
     {
       iconBg: 'var(--ww-surface-subtle)', iconClass: 'fa-solid fa-fire', label: 'Current Streak',
       value: loading ? null : `${streak.current} days`,
-      pill: 'orange', pillLabel: 'Active',
+      pill: streak.current > 0 ? 'orange' : 'muted',
+      pillLabel: streak.current > 0 ? 'Active' : 'Not started',
+      showArrow: false,
       sub: loading ? null : `Best: ${streak.best} days`
     },
     {
       iconBg: '#F3E8FF', iconClass: 'fa-solid fa-file-pen', label: 'Words Written',
       value: loading ? null : words.total.toLocaleString(),
-      pill: 'muted', pillLabel: 'Total',
+      pill: 'muted', pillLabel: 'Total', showArrow: false,
       sub: loading ? null : 'Across all activities'
     },
     {
       iconBg: '#CCFBF1', iconClass: 'fa-solid fa-clock', label: 'Time Today',
       value: loading ? null : `${time.total} min`,
-      pill: 'muted', pillLabel: 'Today',
+      pill: 'muted', pillLabel: 'Today', showArrow: false,
       sub: loading ? null : `Learning ${time.learning}m · Practice ${time.practice}m · Project ${time.project}m`
     },
   ];
@@ -259,7 +271,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
               <div className="ww-stat-icon">
                 <i className={c.iconClass} style={{ color: 'var(--text-dark)' }}></i>
             </div>
-            <span className={`ww-pill-${c.pill}`}>↑ {c.pillLabel}</span>
+            <span className={`ww-pill-${c.pill}`}>{c.showArrow ? '↑ ' : ''}{c.pillLabel}</span>
           </div>
           {loading ? <Skel w={80} h={24} r={6} /> : (
             <p style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-dark)', margin: 0 }}>{c.value}</p>
@@ -408,11 +420,19 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
           <Skel h={80} r={10} /><Skel h={80} r={10} />
         </div>
       ) : weak.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '1.5rem', background: 'var(--ww-ok-soft)', borderRadius: 12 }}>
-          <p style={{ fontSize: '1.3rem', color: '#16A34A' }}><i className="fa-solid fa-circle-check"></i></p>
-          <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#16A34A' }}>No weak areas!</p>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Keep up the great work</p>
-        </div>
+        hasAnyActivity ? (
+          <div style={{ textAlign: 'center', padding: '1.5rem', background: 'var(--ww-ok-soft)', borderRadius: 12 }}>
+            <p style={{ fontSize: '1.3rem', color: '#16A34A' }}><i className="fa-solid fa-circle-check"></i></p>
+            <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#16A34A' }}>No weak areas!</p>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Keep up the great work</p>
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '1.5rem', background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', borderRadius: 12 }}>
+            <p style={{ fontSize: '1.2rem', color: 'var(--ww-ink-muted)', margin: '0 0 6px' }}><i className="fa-regular fa-compass"></i></p>
+            <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ww-ink)', margin: '0 0 4px' }}>No writing insights yet</p>
+            <p style={{ fontSize: '0.8rem', color: 'var(--ww-ink-muted)', margin: 0 }}>Complete a Writing Lab brief or practice task to surface focus areas.</p>
+          </div>
+        )
       ) : weak.map((area, i) => (
         <div key={i} style={{ background: 'var(--ww-surface-subtle)', borderRadius: 12, padding: '0.875rem', marginBottom: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>

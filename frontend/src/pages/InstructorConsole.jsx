@@ -306,15 +306,21 @@ export default function InstructorConsole() {
             <div className="ic-kpi-val" style={{ color: summary.unscored_queue_count > 0 ? 'var(--ww-warn)' : 'var(--ww-ok)' }}>
               {summary.unscored_queue_count}
             </div>
-            <div className="ic-kpi-bar">
-              <div
-                className="ic-kpi-bar-fill"
-                style={{
-                  width: summary.unscored_queue_count > 0 ? '65%' : '100%',
-                  background: summary.unscored_queue_count > 0 ? 'var(--ww-warn)' : 'var(--ww-ok)',
-                }}
-              />
-            </div>
+            {summary.unscored_queue_count > 0 ? (
+              <div className="ic-kpi-bar">
+                <div
+                  className="ic-kpi-bar-fill"
+                  style={{
+                    width: `${Math.min(100, Math.max(15, summary.unscored_queue_count * 15))}%`,
+                    background: 'var(--ww-warn)',
+                  }}
+                />
+              </div>
+            ) : (
+              <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
+                Queue clear — no pending reviews
+              </div>
+            )}
           </div>
           <div className="ic-kpi">
             <div className="ic-kpi-head">
@@ -354,21 +360,21 @@ export default function InstructorConsole() {
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'interventions' ? 'active' : ''}`}
-          onClick={() => { setTab('interventions'); setError(''); }}
+          onClick={() => { setTab('interventions'); setError(''); setToast(''); }}
         >
           Intervention list ({interventions.filter((i) => i.needs_attention).length})
         </button>
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'queue' ? 'active' : ''}`}
-          onClick={() => { setTab('queue'); setError(''); }}
+          onClick={() => { setTab('queue'); setError(''); setToast(''); }}
         >
           Review &amp; override queue ({queue.length})
         </button>
         <button
           type="button"
           className={`wl-filter-btn ${tab === 'calibration' ? 'active' : ''}`}
-          onClick={() => { setTab('calibration'); setError(''); }}
+          onClick={() => { setTab('calibration'); setError(''); setToast(''); }}
         >
           Calibration samples ({samples.length})
         </button>

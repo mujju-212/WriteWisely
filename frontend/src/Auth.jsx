@@ -441,12 +441,28 @@ export function LoginPage({ setCurrentPage, setAuthData, onAuthenticated }) {
         <div style={{ flex: 1, height: 1, background: '#E5E7EB' }} />
       </div>
 
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', color: '#6B7280' }}>
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', color: 'var(--ww-ink-muted)' }}>
         Don't have an account?{' '}
-        <button type="button" style={{ color: WW_PRIMARY, fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', marginLeft: 4 }} onClick={() => setCurrentPage('signup-details')}>
+        <button type="button" style={{ color: WW_PRIMARY, fontWeight: 700, background: 'transparent', border: 'none', cursor: 'pointer', marginLeft: 4, padding: 0 }} onClick={() => setCurrentPage('signup-details')}>
           Create one now
         </button>
       </p>
+
+      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--ww-border)', textAlign: 'center' }}>
+        <p style={{ fontSize: '0.8rem', color: 'var(--ww-ink-muted)', margin: 0 }}>
+          Invited by a cohort trainer?{' '}
+          <button
+            type="button"
+            style={{ color: WW_PRIMARY, fontWeight: 600, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+            onClick={() => {
+              if (email.trim()) setAuthData?.((prev) => ({ ...prev, email: email.trim() }))
+              setCurrentPage('setup-account')
+            }}
+          >
+            Have an invite / setup code?
+          </button>
+        </p>
+      </div>
     </AuthLayout>
   )
 }
@@ -1620,6 +1636,180 @@ export function SignupResultPage({ authData, setAuthData, onAuthenticated }) {
   )
 }
 
+export function SetupAccountPage({ setCurrentPage, authData, onAuthenticated }) {
+  const [email, setEmail] = useState(authData?.email || '')
+  const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [showPass, setShowPass] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  const rules = {
+    length: password.length >= 8,
+    number: /\d/.test(password),
+    capital: /[A-Z]/.test(password),
+  }
+
+  const handleSetup = async (e) => {
+    e.preventDefault()
+    setError('')
+    const cleanEmail = email.trim()
+    const cleanCode = code.replace(/\D/g, '')
+    if (!validateEmail(cleanEmail)) {
+      setError('Please enter your invited email address.')
+      return
+    }
+    if (cleanCode.length !== 6) {
+      setError('Please enter the 6-digit setup code from your welcome email.')
+      return
+    }
+    if (!rules.length || !rules.number || !rules.capital) {
+      setError('Password must be at least 8 characters with 1 number and 1 capital letter.')
+      return
+    }
+    if (password !== confirm) {
+      setError('Passwords do not match.')
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      await postJson('/verify-reset-otp', { email: cleanEmail, otp: cleanCode })
+      await postJson('/reset-password', { email: cleanEmail, otp: cleanCode, new_password: password })
+      const loginData = await postJson('/login', { email: cleanEmail, password })
+      if (loginData?.token && loginData?.user) {
+        localStorage.setItem('ww_token', loginData.token)
+        localStorage.setItem('ww_user', JSON.stringify(loginData.user))
+        onAuthenticated?.()
+        return
+      }
+      setCurrentPage('login')
+    } catch (err) {
+      setError(err.message || 'Unable to verify setup code. Check your code or request a new one.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <AuthLayout>
+      <button
+        type="button"
+        className="flex items-center gap-2 mb-6 cursor-pointer bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink-secondary)] transition-all duration-200"
+        onClick={() => setCurrentPage('login')}
+      >
+        <ArrowLeft className="w-4.5 h-4.5" />
+        <span className="text-sm">Back to Login</span>
+      </button>
+
+      <div className="w-14 h-14 bg-[var(--ww-accent-soft)] rounded-2xl flex items-center justify-center mx-auto mb-5">
+        <ShieldCheck className="w-7 h-7 text-[var(--ww-ink)]" />
+      </div>
+
+      <h2 className="text-2xl font-bold text-[var(--ww-ink)] text-center mb-1.5">Set up your cohort account</h2>
+      <p className="text-center text-[var(--ww-ink-muted)] text-sm mb-6">
+        Enter the 6-digit welcome setup code from your cohort trainer email to create your password.
+      </p>
+
+      <form noValidate onSubmit={handleSetup} className="flex flex-col gap-3.5">
+        <div>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Invited Email Address</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@college.edu"
+            className="w-full px-4 py-3 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">6-Digit Setup Code</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="e.g. 219413"
+            className="w-full px-4 py-3 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm tracking-widest font-mono focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Create Password</label>
+          <div className="relative">
+            <input
+              type={showPass ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 chars, 1 number, 1 uppercase"
+              className="w-full px-4 py-3 pr-11 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm focus:outline-none"
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] cursor-pointer"
+              onClick={() => setShowPass((p) => !p)}
+            >
+              {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">Confirm Password</label>
+          <div className="relative">
+            <input
+              type={showConfirm ? 'text' : 'password'}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="Re-enter your password"
+              className="w-full px-4 py-3 pr-11 rounded-xl border border-[var(--ww-border-strong)] bg-[var(--ww-surface)] text-[var(--ww-ink)] text-sm focus:outline-none"
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-3 bg-transparent border-0 p-0 text-[var(--ww-ink-muted)] hover:text-[var(--ww-ink)] cursor-pointer"
+              onClick={() => setShowConfirm((p) => !p)}
+            >
+              {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            style={{
+              background: 'var(--ww-danger-soft)',
+              border: '1px solid var(--ww-danger-border)',
+              color: 'var(--ww-danger)',
+              borderRadius: 10,
+              padding: '10px 12px',
+              fontSize: '0.82rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full mt-2 py-3 px-6 db-btn-primary font-semibold text-sm rounded-xl flex items-center justify-center gap-2 disabled:opacity-70"
+        >
+          {isLoading ? 'Activating account...' : 'Set Password & Sign In →'}
+        </button>
+      </form>
+    </AuthLayout>
+  )
+}
+
 export function AuthApp({ onAuthenticated }) {
   const [currentPage, setCurrentPage] = useState('login')
   const [animKey, setAnimKey] = useState(0)
@@ -1648,6 +1838,7 @@ export function AuthApp({ onAuthenticated }) {
   const renderPage = () => {
     switch (currentPage) {
       case 'login': return <LoginPage {...props} />
+      case 'setup-account': return <SetupAccountPage {...props} />
       case 'forgot-email': return <ForgotEmailPage {...props} />
       case 'forgot-otp': return <ForgotOtpPage {...props} />
       case 'forgot-password': return <ForgotNewPasswordPage {...props} />
