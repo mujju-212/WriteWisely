@@ -242,7 +242,7 @@ function LessonSection({ lesson, progress, levelId, onComplete, loading }) {
 }
 
 /* ─── Quiz Section ─── */
-function QuizSection({ questions, progress, levelId, onComplete }) {
+function QuizSection({ questions, progress, levelId, onComplete, onProceed }) {
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -255,8 +255,15 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
     const res = await submitQuiz(levelId, formatted).catch(() => null);
     setResult(res);
     setSubmitting(false);
-    if (res?.passed) setTimeout(() => onComplete(res), 900);
+    if (res?.passed) onComplete?.(res);
   };
+
+  const missedNums = result?.results
+    ? questions
+        .map((q, idx) => ({ num: idx + 1, fb: result.results.find((r) => r.question_id === q.id) }))
+        .filter((x) => x.fb && !x.fb.is_correct)
+        .map((x) => `Q${x.num}`)
+    : [];
 
   return (
     <div>
@@ -322,14 +329,23 @@ function QuizSection({ questions, progress, levelId, onComplete }) {
                 <i className={result.passed ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'} style={{ marginRight: 6 }}></i>
                 {result.passed ? 'Passed!' : 'Not quite!'}
               </p>
-              <p style={{ fontSize: '0.82rem', color: 'var(--ww-text-muted)' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--ww-text-muted)', margin: 0 }}>
                 Score: {result.score}/{result.total} ({result.percentage}%)
-                {result.passed ? ' · Proceed to Step 3 (Assignment) to complete this level.' : ''}
+                {missedNums.length > 0
+                  ? ` · Review missed: ${missedNums.join(', ')} (highlighted above with explanations).`
+                  : result.passed
+                  ? ' · Perfect score! Ready for Step 3 (Assignment).'
+                  : ''}
               </p>
             </div>
             {result.credits_earned > 0 && <span style={{ fontSize: '1rem', fontWeight: 800, color: '#D97706' }}><i className="fa-solid fa-coins" style={{ marginRight: 5 }}></i>+{result.credits_earned}</span>}
           </div>
-          {!result.passed && (
+          {result.passed ? (
+            <button onClick={() => onProceed?.()}
+              style={{ width: '100%', padding: '12px', background: WW, color: 'var(--ww-ground)', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', fontSize: '0.875rem' }}>
+              Continue to Step 3: Assignment →
+            </button>
+          ) : (
             <button onClick={() => { setAnswers({}); setResult(null); }}
               style={{ width: '100%', padding: '11px', background: 'var(--ww-surface)', color: WW, border: `2px solid ${WW}`, borderRadius: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', fontSize: '0.875rem' }}>
               <RefreshCw style={{ width: 14, height: 14 }} /> Retry Quiz
@@ -515,7 +531,6 @@ export default function Lesson({ levelId, onBack, onProgressUpdate }) {
     onProgressUpdate?.(res);
     if (res?.passed) {
       setCompleted((p) => p.includes(1) ? p : [...p, 1]);
-      setTimeout(() => setStep(2), 900);
     }
   };
 
@@ -598,7 +613,7 @@ export default function Lesson({ levelId, onBack, onProgressUpdate }) {
       {/* Section Content */}
       <div style={{ background: 'var(--ww-surface)', border: '1.5px solid var(--ww-border)', borderRadius: 18, padding: '1.5rem', boxShadow: '0 2px 12px rgba(91,95,222,0.05)' }}>
         {step === 0 && <LessonSection lesson={lesson} progress={progress} levelId={levelId} onComplete={completeLesson} loading={saving} />}
-        {step === 1 && <QuizSection questions={quizQuestions} progress={progress} levelId={levelId} onComplete={completeQuiz} />}
+        {step === 1 && <QuizSection questions={quizQuestions} progress={progress} levelId={levelId} onComplete={completeQuiz} onProceed={() => setStep(2)} />}
         {step === 2 && <AssignmentSection lesson={lesson} progress={progress} levelId={levelId} onComplete={completeAssignment} onLevelComplete={onBack} />}
       </div>
     </div>

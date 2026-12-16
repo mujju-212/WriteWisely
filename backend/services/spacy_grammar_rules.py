@@ -214,6 +214,11 @@ def _check_double_words(doc, text: str) -> List[Dict]:
     tokens = [t for t in doc if not t.is_punct and not t.is_space]
 
     for i in range(len(tokens) - 1):
+        if not tokens[i].is_alpha or not tokens[i + 1].is_alpha:
+            continue
+        between = text[tokens[i].idx + len(tokens[i].text) : tokens[i + 1].idx]
+        if "\n" in between:
+            continue
         if tokens[i].text.lower() == tokens[i + 1].text.lower():
             word = tokens[i + 1].text
             results.append(_make_error(

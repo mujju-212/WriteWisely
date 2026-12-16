@@ -261,6 +261,24 @@ export default function InstructorConsole() {
       {error && <div className="wl-banner wl-banner-warn">{error}</div>}
 
       {/* Cohort KPI Strip */}
+      {summary && (summary.enrolled_learners || 0) === 0 && (
+        <div className="wl-banner wl-banner-info" style={{ marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div>
+              <strong>Pilot Quick-Start:</strong> 1. Import your batch roster → 2. Learners redeem their 6-digit setup code on Login → 3. Track Baseline (PL1_A) &amp; Transfer (PL7_B) uplift here.
+            </div>
+            <button
+              type="button"
+              className="wl-btn wl-btn-primary"
+              style={{ padding: '0.4rem 0.85rem', fontSize: '0.82rem' }}
+              onClick={() => { setShowImportModal(true); setImportResult(null); }}
+            >
+              <Upload size={14} /> Import Batch Now
+            </button>
+          </div>
+        </div>
+      )}
+
       {summary && (
         <div className="ic-kpis">
           <div className="ic-kpi">
@@ -688,8 +706,14 @@ export default function InstructorConsole() {
 
             {selected.evaluation_error && (
               <div className="wl-banner wl-banner-warn" style={{ marginBottom: '0.85rem' }}>
-                <AlertTriangle size={14} style={{ display: 'inline', marginRight: '0.35rem' }} />
-                Automated evaluation note: {selected.evaluation_error}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                  <span>
+                    {selected.evaluation_error === 'no_allowed_provider_configured'
+                      ? 'Pending manual review — automated scoring is currently paused.'
+                      : `Evaluation note: ${String(selected.evaluation_error).replace(/_/g, ' ')}`}
+                  </span>
+                </div>
               </div>
             )}
 

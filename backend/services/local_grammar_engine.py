@@ -91,6 +91,29 @@ TECH_ACRONYM_WHITELIST = frozenset({
     "repo", "prod", "devops", "oauth", "grpc", "graphql", "redis", "kafka",
     "docker", "kubernetes", "k8s", "aws", "gcp", "azure", "iam", "vpc",
     "qa", "rca", "pr", "prs", "mvp", "poc", "slas", "p0", "p1", "p2",
+    # US & UK spelling equivalents (accept both so Indian/US/UK learners are never falsely flagged)
+    "neighbor", "neighbour", "neighbors", "neighbours", "neighborhood", "neighbourhood",
+    "color", "colour", "colors", "colours", "favor", "favour", "favorable", "favourable",
+    "behavior", "behaviour", "analyze", "analyse", "analyzed", "analysed",
+    "organize", "organise", "organized", "organised", "center", "centre",
+    "program", "programme", "license", "licence", "defense", "defence",
+    "catalog", "catalogue", "dialog", "dialogue", "canceled", "cancelled",
+    "traveling", "travelling", "modeling", "modelling", "apologize", "apologise",
+    "realize", "realise", "summarize", "summarise", "prioritize", "prioritise", "optimize", "optimise",
+    # Common Indian cities, campus & workplace names
+    "bengaluru", "bangalore", "hyderabad", "chennai", "mumbai", "pune", "kolkata",
+    "noida", "gurugram", "gurgaon", "delhi", "kochi", "jaipur", "ahmedabad", "hkbk",
+    "karthik", "rohan", "ananya", "aarav", "diya", "meera", "priya", "vikram",
+    "sneha", "arjun", "aditya", "rahul", "pooja", "sharma", "nair", "kulkarni",
+    "shetty", "rao", "patel", "gupta", "verma", "reddy", "iyer", "menon",
+    # Modern engineering & workplace vocabulary
+    "backend", "frontend", "fullstack", "validator", "validators", "middleware",
+    "endpoint", "endpoints", "payload", "payloads", "schema", "schemas",
+    "standup", "sprint", "sprints", "hotfix", "rollout", "rollback", "downtime", "uptime",
+    "timesheet", "checklist", "handover", "deliverable", "deliverables",
+    "stakeholder", "stakeholders", "workstream", "changelog", "codebase",
+    "workflow", "workflows", "bugfix", "triaged", "unblocked", "repro",
+    "staging", "preprod", "localhost", "unscored", "rubric", "deploy", "deployed", "deployment",
 })
 
 WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")

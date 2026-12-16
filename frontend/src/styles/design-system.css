@@ -437,6 +437,7 @@ html:not(.dark) .db-topbar {
 }
 
 .wl-filter-btn {
+  white-space: nowrap;
   padding: 7px 14px;
   border-radius: 8px;
   border: 1px solid transparent;

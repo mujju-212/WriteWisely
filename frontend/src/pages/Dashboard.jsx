@@ -444,7 +444,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
               background: area.severity === 'high' ? '#FEE2E2' : 'var(--ww-surface-subtle)',
               color: area.severity === 'high' ? '#DC2626' : '#EA580C',
               borderRadius: 8, fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', flexShrink: 0, marginLeft: 8
-            }}>{area.count} errors</span>
+            }}>{area.count} {area.count === 1 ? 'error' : 'errors'}</span>
           </div>
           <p style={{ fontSize: '0.78rem', color: 'var(--primary)', fontWeight: 500, margin: '0 0 8px' }}>
             <i className="fa-regular fa-lightbulb" style={{ marginRight: 4 }}></i>{area.suggestion}
@@ -542,9 +542,11 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
           <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-dark)', margin: '0 0 2px' }}>Accuracy Trend</h2>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>Last 7 days</p>
         </div>
-        {!loading && acc.percentage > 0 && (
+        {!loading && (chart.some((d) => d.accuracy > 0) ? (
           <span className="ww-pill-green"><i className="fa-solid fa-arrow-trend-up" style={{ marginRight: 4 }}></i>Improving</span>
-        )}
+        ) : (
+          <span className="ww-pill-muted">No trend yet</span>
+        ))}
       </div>
       {loading ? <Skel h={140} r={10} /> : (
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 140, paddingBottom: 4 }}>
@@ -1531,6 +1533,8 @@ function Dashboard({ onLogout }) {
 
   const [currentTab, setCurrentTab] = useState(() => {
     const saved = localStorage.getItem('ww_active_tab') || 'dashboard';
+    const isStaff = ['instructor', 'admin'].includes((storedUser?.app_role || '').toLowerCase());
+    if (saved === 'instructor' && !isStaff) return 'lab';
     return DASHBOARD_TABS.has(saved) ? saved : 'dashboard';
   });
   const [credits, setCredits] = useState(() => Number(storedProfile.total_credits || storedUser.credits || 0));
@@ -2487,7 +2491,7 @@ function Dashboard({ onLogout }) {
         </React.Suspense>
       );
     }
-    if (currentTab === 'instructor') {
+    if (currentTab === 'instructor' && (_storedRole === 'instructor' || _storedRole === 'admin')) {
       return (
         <React.Suspense fallback={<div className="wl-panel">Loading Instructor Console...</div>}>
           <InstructorConsole />

@@ -162,12 +162,34 @@ async def get_dashboard(user=Depends(get_current_user)):
     minutes_project = 0
     minutes_total = round(minutes_learning + minutes_practice + minutes_project, 1)
 
-    # Credits earned this week
+    # Credits earned this week (practice + learning lessons/quizzes/assignments)
     practice_week = await db.practice_records.find({
         "user_id": user_id,
         "submitted_at": {"$gte": week_ago}
     }).to_list(length=100)
-    credits_this_week = sum(p.get("credits_earned", 0) for p in practice_week)
+    learning_week_for_credits = await db.learning_progress.find({
+        "user_id": user_id,
+        "$or": [
+            {"started_at": {"$gte": week_ago}},
+            {"completed_at": {"$gte": week_ago}},
+            {"updated_at": {"$gte": week_ago}},
+        ]
+    }).to_list(length=50)
+    learning_credits_week = 0
+    for lp in learning_week_for_credits:
+        if lp.get("credits_earned"):
+            learning_credits_week += int(lp.get("credits_earned", 0))
+        else:
+            if lp.get("lesson_read") or lp.get("read_sections"):
+                learning_credits_week += 10
+            if lp.get("quiz_completed"):
+                learning_credits_week += 15
+            if lp.get("assignment_submitted"):
+                learning_credits_week += 15
+    credits_this_week = sum(p.get("credits_earned", 0) for p in practice_week) + learning_credits_week
+    total_profile_credits = int(profile.get("total_credits", 0) or 0)
+    if credits_this_week > total_profile_credits and total_profile_credits > 0:
+        credits_this_week = total_profile_credits
 
     stats = {
         "level": {
@@ -211,26 +233,39 @@ async def get_dashboard(user=Depends(get_current_user)):
             "level_number": {"$lte": max_content_level}
         }, sort=[("level_number", -1), ("started_at", -1)])
 
-    if not in_progress:
-        in_progress = await db.learning_progress.find_one({
-            "user_id": user_id,
-            "level_number": {"$lte": max_content_level}
-        }, sort=[("level_number", -1), ("started_at", -1)])
-
     continue_learning = None
     if in_progress:
         lesson_level = min(in_progress.get("level_number", 1), max_content_level)
         lesson_doc = await db.lessons.find_one({"level_id": lesson_level})
-        # Calculate progress within lesson
-        total_sections = len(in_progress.get("read_sections", [])) + 3  # approx
-        read = len([s for s in in_progress.get("read_sections", []) if s])
-        progress_pct = min(int((read / max(total_sections, 1)) * 100), 95)
-
+        step_done = (1 if in_progress.get("lesson_read") else 0) + (1 if in_progress.get("quiz_completed") else 0) + (1 if in_progress.get("assignment_submitted") else 0)
+        progress_pct = min(int((step_done / 3) * 100), 95)
+        next_label = "Assignment" if in_progress.get("quiz_completed") else ("Quiz" if in_progress.get("lesson_read") else "Lesson")
+        topic_name = in_progress.get("topic") or (lesson_doc.get("title") if lesson_doc else f"Level {lesson_level}")
         continue_learning = {
             "level": lesson_level,
-            "topic": in_progress.get("topic", lesson_doc.get("title", "Current Lesson") if lesson_doc else "Current Lesson"),
-            "next_up": "Quiz on " + in_progress.get("topic", "this topic"),
+            "topic": topic_name,
+            "next_up": f"{next_label} on {topic_name}",
             "progress": progress_pct
+        }
+    else:
+        next_level = min(display_level, max_content_level)
+        lesson_doc = await db.lessons.find_one({"level_id": next_level})
+        topic_name = lesson_doc.get("title") if lesson_doc else None
+        if not topic_name:
+            try:
+                import json as _json
+                from pathlib import Path as _Path
+                lp_file = _Path(__file__).resolve().parent.parent / "data" / "lessons" / f"level_{next_level:02d}.json"
+                if lp_file.exists():
+                    topic_name = _json.loads(lp_file.read_text(encoding="utf-8")).get("title")
+            except Exception:
+                topic_name = None
+        topic_name = topic_name or f"Level {next_level} Lesson"
+        continue_learning = {
+            "level": next_level,
+            "topic": topic_name,
+            "next_up": f"Read Lesson & Pass Quiz",
+            "progress": 0
         }
 
     # ── 4. Today's Activity Feed ───────────────────────────
@@ -350,6 +385,8 @@ async def get_dashboard(user=Depends(get_current_user)):
         freq = int(e.get("frequency") or 1)
         orig = (e.get("original_word") or e.get("example_word") or "").strip()
         corr = (e.get("corrected_word") or e.get("correction") or "").strip()
+        if orig and not any(ch.isalpha() for ch in orig):
+            orig = ""
         real_example = f"{orig} → {corr}" if (orig and corr and orig.lower() != corr.lower()) else (orig or "")
         if err_type not in grouped_errors:
             grouped_errors[err_type] = {"count": 0, "example": real_example}

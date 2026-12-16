@@ -115,6 +115,16 @@ function ModeBadge({ mode, pairRole }) {
   return <span className="wl-badge wl-badge-hints">Practice · Hints-Only</span>;
 }
 
+function formatFallbackReason(reason) {
+  if (!reason) return '';
+  const map = {
+    no_allowed_provider_configured: 'Automated scoring paused — queued for instructor review',
+    llm_timeout: 'Automated scorer timed out — queued for instructor review',
+    provider_error: 'Automated scorer unavailable — queued for instructor review',
+  };
+  return map[reason] || String(reason).replace(/_/g, ' ');
+}
+
 export default function WritingLab() {
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState('all');
@@ -469,6 +479,26 @@ export default function WritingLab() {
           <span className="wl-meta-mono">{filteredTasks.length} brief{filteredTasks.length === 1 ? '' : 's'} available</span>
         </div>
 
+        {tasks.length > 0 && tasks.filter((t) => (t.times_done || 0) > 0 || t.lab_status !== 'not_started').length === 0 && (
+          <div className="wl-banner wl-banner-info" style={{ marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div>
+                <strong>Start here:</strong> Begin with <strong>PL1_A (Unaided Baseline)</strong> so WriteWisely can benchmark your writing and unlock personalized drills.
+              </div>
+              {tasks.find((t) => t.task_id === 'PL1_A') && (
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-primary"
+                  style={{ padding: '0.4rem 0.85rem', fontSize: '0.82rem' }}
+                  onClick={() => openTask(tasks.find((t) => t.task_id === 'PL1_A'))}
+                >
+                  Start Baseline (PL1_A) →
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {error && <div className="wl-banner wl-banner-warn">{error}</div>}
 
         {loading ? (
@@ -740,7 +770,7 @@ export default function WritingLab() {
             </span>
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              {parentDraft && (
+              {parentDraft && (draftText.trim() !== (parentDraft.text || '').trim() || (result && result.practice_id !== parentDraft.practice_id)) && (
                 <button
                   type="button"
                   className="wl-btn wl-btn-secondary"
@@ -928,7 +958,7 @@ export default function WritingLab() {
               </p>
               <div className="wl-mono" style={{ marginTop: '0.6rem', fontSize: '0.76rem' }}>
                 Status: {result.review_status} · Rubric: {result.rubric_version}
-                {result.evaluation_error ? ` · Reason: ${result.evaluation_error}` : ''}
+                {result.evaluation_error ? ` · ${formatFallbackReason(result.evaluation_error)}` : ''}
               </div>
             </div>
           ) : (

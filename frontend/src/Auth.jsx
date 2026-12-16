@@ -94,7 +94,7 @@ function AuthLayout({ children }) {
             {[
               { icon: ShieldCheck, title: 'Unaided Baseline → Transfer', desc: 'Live AI hints disabled on assessments for verifiable gains.' },
               { icon: Layers, title: '5-Dimension Evidence Rubric', desc: 'Purpose, Accuracy, Clarity, Tone & Next Action with quotes.' },
-              { icon: TrendingUp, title: 'Zero-Hallucination Integrity', desc: 'Unscored fallback queue — never fabricates placeholder scores.' },
+              { icon: TrendingUp, title: 'Verified Feedback Integrity', desc: 'Every draft is rubric-checked or queued for instructor review — never fake scores.' },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="ww-auth-feat">
                 <div style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--ww-accent-soft)', border: '1px solid var(--ww-accent-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
