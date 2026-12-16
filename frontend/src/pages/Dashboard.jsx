@@ -26,6 +26,7 @@ import {
   sendChatMessage,
   uploadChatDocument,
   fetchDashboard as fetchDashboardData,
+  getRecommendedDrills,
   fetchUserProfile,
   updateUserProfile,
   changeUserPassword,
@@ -79,8 +80,19 @@ const ACTIVITY_MAP = {
   info:     { bg: '#F1F5F9', iconClass: 'fa-solid fa-circle-info', color: '#64748B' },
 };
 
-function DashboardViewComp({ setCurrentTab }) {
+function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   const { data, loading } = useDashboard();
+  const [drills, setDrills] = useState([]);
+  const [drillsLoading, setDrillsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getRecommendedDrills(4)
+      .then((res) => { if (active) setDrills(res?.drills || []); })
+      .catch(() => { if (active) setDrills([]); })
+      .finally(() => { if (active) setDrillsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   /* ── Fallback dummy so the card grid still renders on error/no-token ── */
   const g  = data?.greeting      || { name: '—', streak: 0, best_streak: 0 };
@@ -425,6 +437,82 @@ function DashboardViewComp({ setCurrentTab }) {
     </div>
   );
 
+  /* ══════════ SECTION 5c — RECOMMENDED NEXT DRILLS ══════════ */
+  const renderRecommendedDrills = () => (
+    <div className="ww-card" style={{ padding: '1.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div>
+          <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-dark)', margin: 0 }}>
+            Recommended Next Drills
+          </h2>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+            Targeted lessons from your Writing Lab rubric &amp; error patterns
+          </p>
+        </div>
+        <button
+          className="ww-btn-secondary"
+          style={{ fontSize: '0.75rem', padding: '5px 10px' }}
+          onClick={() => setCurrentTab('lab')}
+        >
+          Writing Lab →
+        </button>
+      </div>
+      {drillsLoading ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <Skel h={58} r={10} /><Skel h={58} r={10} />
+        </div>
+      ) : drills.length === 0 ? (
+        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+          Complete a Writing Lab submission to unlock personalized drill recommendations.
+        </p>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+          {drills.map((d) => {
+            const pillClass = d.priority === 'high' ? 'ww-pill-orange' : d.priority === 'medium' ? 'ww-pill-muted' : 'ww-pill-green';
+            const srcLabel = d.source === 'rubric_weakness' ? 'Rubric' : d.source === 'error_pattern' ? 'Error pattern' : 'Next level';
+            return (
+              <div
+                key={d.level_id}
+                style={{
+                  background: 'var(--ww-surface-subtle)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 12,
+                  padding: '0.875rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <span className={pillClass}>L{d.level_id} · {srcLabel}</span>
+                    {!d.unlocked && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Locked</span>}
+                  </div>
+                  <p style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-dark)', margin: '0 0 2px' }}>{d.title}</p>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{d.reason}</p>
+                </div>
+                <button
+                  className="ww-btn-primary"
+                  style={{ fontSize: '0.75rem', padding: '5px 12px', alignSelf: 'flex-start' }}
+                  onClick={() => {
+                    if (d.unlocked && onOpenLesson) {
+                      onOpenLesson(d.level_id);
+                    } else {
+                      setCurrentTab('lab');
+                    }
+                  }}
+                >
+                  {d.unlocked ? 'Open Lesson →' : 'Practice in Lab →'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
   /* ══════════ SECTION 6 — ACCURACY CHART ══════════ */
   const chartMax = 100;
   const renderChart = () => (
@@ -543,6 +631,7 @@ function DashboardViewComp({ setCurrentTab }) {
         {renderThisWeek()}
         {renderWeakAreas()}
       </div>
+      {renderRecommendedDrills()}
       {renderChart()}
       {renderBadges()}
     </div>
@@ -2410,7 +2499,15 @@ function Dashboard({ onLogout }) {
     }
     if(currentTab==='learning' && showLearningPath) return <AllLevelsViewComp setShowLearningPath={setShowLearningPath} addPoints={addPoints}/>;
     switch(currentTab) {
-      case 'dashboard': return <DashboardViewComp setCurrentTab={setCurrentTab}/>;
+      case 'dashboard': return (
+        <DashboardViewComp
+          setCurrentTab={setCurrentTab}
+          onOpenLesson={(id) => {
+            setLearningLevelId(id);
+            setCurrentTab('learning');
+          }}
+        />
+      );
       case 'learning': return <LearningViewComp setCurrentTab={setCurrentTab} completedModules={completedModules} handleOpenModule={handleOpenModule} handleStartQuiz={handleStartQuiz} setShowLearningPath={setShowLearningPath} practiceText={practiceText} handlePracticeTextChange={handlePracticeTextChange} handlePracticeKeyDown={handlePracticeKeyDown} textAlignment={textAlignment} setTextAlignment={setTextAlignment} isBold={isBold} setIsBold={setIsBold} isItalic={isItalic} setIsItalic={setIsItalic} isUnderline={isUnderline} setIsUnderline={setIsUnderline} showSuggestions={showSuggestions} suggestions={suggestions}/>;
       case 'chat':
         return (
@@ -2485,7 +2582,15 @@ function Dashboard({ onLogout }) {
             onLogout={handleProfileLogout}
           />
         );
-      default: return <DashboardViewComp setCurrentTab={setCurrentTab}/>;
+      default: return (
+        <DashboardViewComp
+          setCurrentTab={setCurrentTab}
+          onOpenLesson={(id) => {
+            setLearningLevelId(id);
+            setCurrentTab('learning');
+          }}
+        />
+      );
     }
   };
 

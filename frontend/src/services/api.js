@@ -68,6 +68,12 @@ export const deleteUserAccount = (password) =>
     body: JSON.stringify({ password }),
   });
 
+export const confirmPilotConsent = (payload) =>
+  api('/auth/confirm-consent', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
 // ─── Analytics ────────────────────────────────────────────
 export const fetchDashboard = () => api('/analytics/dashboard');
 export const fetchAnalytics = (period = 'weekly') =>
@@ -84,6 +90,9 @@ export const submitQuiz = (levelId, answers) =>
   api(`/learning/quiz/${levelId}`, { method: 'POST', body: JSON.stringify({ answers }) });
 export const submitAssignment = (levelId, text) =>
   api(`/learning/assignment/${levelId}`, { method: 'POST', body: JSON.stringify({ text }) });
+
+export const getRecommendedDrills = (limit = 5) =>
+  api(`/learning/recommended-drills?limit=${encodeURIComponent(limit)}`);
 
 // ─── Practice & Placement Writing Lab ─────────────────────
 export const fetchPracticeTemplates = () => api('/practice/templates');

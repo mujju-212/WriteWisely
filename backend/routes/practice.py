@@ -107,6 +107,30 @@ def _serialize_instructor_override(rec: dict) -> Optional[dict]:
     }
 
 
+def _sanitize_originality_telemetry(raw) -> Optional[dict]:
+    if raw is None:
+        return None
+    data = raw.model_dump() if hasattr(raw, "model_dump") else dict(raw)
+    paste_count = max(0, min(int(data.get("paste_count", 0) or 0), 5000))
+    large_paste_count = max(0, min(int(data.get("large_paste_count", 0) or 0), paste_count))
+    pasted_chars = max(0, min(int(data.get("pasted_chars", 0) or 0), 100000))
+    typed_chars = max(0, min(int(data.get("typed_chars", 0) or 0), 100000))
+    total_chars = typed_chars + pasted_chars
+    typed_ratio_pct = round((typed_chars / total_chars) * 100.0, 1) if total_chars > 0 else 100.0
+    active_typing_seconds = max(0, min(int(data.get("active_typing_seconds", 0) or 0), 86400))
+    tab_blur_count = max(0, min(int(data.get("tab_blur_count", 0) or 0), 5000))
+    return {
+        "paste_count": paste_count,
+        "large_paste_count": large_paste_count,
+        "pasted_chars": pasted_chars,
+        "typed_chars": typed_chars,
+        "typed_ratio_pct": typed_ratio_pct,
+        "active_typing_seconds": active_typing_seconds,
+        "tab_blur_count": tab_blur_count,
+        "flagged": typed_ratio_pct < 70.0 or large_paste_count >= 1,
+    }
+
+
 def _type_icon(task_type: str) -> str:
     icons = {
         "email": "email",
@@ -238,6 +262,7 @@ async def get_template(task_id: str, user=Depends(get_current_user)):
                 "submitted_at": r.get("submitted_at"),
                 "mode": r.get("task_mode") or r.get("mode"),
                 "instructor_override": _serialize_instructor_override(r),
+                "originality_telemetry": r.get("originality_telemetry"),
             }
             for r in records[:10]
         ],
@@ -456,6 +481,7 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         )
         credits = credits_breakdown["total"]
 
+    originality_telemetry = _sanitize_originality_telemetry(data.originality_telemetry)
     record = {
         "user_id": user_id,
         "cohort_id": cohort_id,
@@ -487,6 +513,7 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         "errors_found": total_errors,
         "credits_earned": credits,
         "fallback_used": not is_scored,
+        "originality_telemetry": originality_telemetry,
     }
 
     insert_result = await db.practice_records.insert_one(record)
@@ -565,6 +592,7 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         "newly_earned_badges": newly_earned_badges,
         "fallback_used": not is_scored,
         "evaluation_error": analysis.get("evaluation_error"),
+        "originality_telemetry": originality_telemetry,
     }
 
 

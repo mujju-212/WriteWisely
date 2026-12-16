@@ -81,6 +81,19 @@ function formatDelta(current, baseline) {
   return { diff, label };
 }
 
+function buildAnnotatedSegments(text, quote) {
+  if (!text) return [{ type: 'text', value: '' }];
+  const cleanQuote = (quote || '').trim().replace(/^["“”']+|["“”']+$/g, '');
+  if (!cleanQuote) return [{ type: 'text', value: text }];
+  const idx = text.toLowerCase().indexOf(cleanQuote.toLowerCase());
+  if (idx === -1) return [{ type: 'text', value: text }];
+  return [
+    { type: 'text', value: text.slice(0, idx) },
+    { type: 'mark', value: text.slice(idx, idx + cleanQuote.length) },
+    { type: 'text', value: text.slice(idx + cleanQuote.length) },
+  ];
+}
+
 function StatusBadge({ status }) {
   if (status === 'revision_completed') {
     return <span className="wl-badge wl-badge-ok"><span className="wl-badge-dot" />Completed</span>;
@@ -123,9 +136,34 @@ export default function WritingLab() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(600);
   const [checklist, setChecklist] = useState({});
+  const [activeDim, setActiveDim] = useState(null);
+  const [pinnedDim, setPinnedDim] = useState(null);
+  const [viewMode, setViewMode] = useState('edit');
 
   const hintTimerRef = useRef(null);
   const deepLinkHandledRef = useRef(false);
+  const lastPasteRef = useRef(0);
+  const origRef = useRef({
+    paste_count: 0,
+    large_paste_count: 0,
+    pasted_chars: 0,
+    typed_chars: 0,
+    active_typing_seconds: 0,
+    tab_blur_count: 0,
+    lastKeyTs: 0,
+  });
+  const resetTelemetry = () => {
+    lastPasteRef.current = 0;
+    origRef.current = {
+      paste_count: 0,
+      large_paste_count: 0,
+      pasted_chars: 0,
+      typed_chars: 0,
+      active_typing_seconds: 0,
+      tab_blur_count: 0,
+      lastKeyTs: 0,
+    };
+  };
 
   const loadTasks = async () => {
     setLoading(true);
@@ -188,6 +226,10 @@ export default function WritingLab() {
     setTimerRunning(false);
     setSecondsLeft(600);
     setChecklist({});
+    resetTelemetry();
+    setActiveDim(null);
+    setPinnedDim(null);
+    setViewMode('edit');
     try {
       const detail = await getPracticeTemplate(task.task_id);
       setTaskDetail(detail);
@@ -237,11 +279,64 @@ export default function WritingLab() {
     return () => clearTimeout(hintTimerRef.current);
   }, [draftText, activeTask, isUnaided]);
 
+  useEffect(() => {
+    if (!activeTask) return undefined;
+    const onBlur = () => {
+      origRef.current.tab_blur_count += 1;
+    };
+    const onVis = () => {
+      if (document.hidden) origRef.current.tab_blur_count += 1;
+    };
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [activeTask]);
+
+  const handleDraftPaste = (e) => {
+    const pasted = e.clipboardData?.getData('text') || '';
+    const len = pasted.length;
+    if (len > 0) {
+      origRef.current.paste_count += 1;
+      origRef.current.pasted_chars += len;
+      if (len >= 40) origRef.current.large_paste_count += 1;
+      lastPasteRef.current = len;
+    }
+  };
+
+  const handleDraftChange = (e) => {
+    const nextVal = e.target.value;
+    const delta = nextVal.length - draftText.length;
+    const now = Date.now();
+    if (delta > 0) {
+      if (lastPasteRef.current > 0) {
+        const remaining = Math.max(0, delta - lastPasteRef.current);
+        origRef.current.typed_chars += remaining;
+        lastPasteRef.current = 0;
+      } else {
+        origRef.current.typed_chars += delta;
+      }
+      if (origRef.current.lastKeyTs > 0) {
+        const gapSec = (now - origRef.current.lastKeyTs) / 1000;
+        if (gapSec > 0 && gapSec <= 5) {
+          origRef.current.active_typing_seconds += gapSec;
+        }
+      }
+      origRef.current.lastKeyTs = now;
+    }
+    setDraftText(nextVal);
+  };
+
   const handleSubmit = async (asRevision = false) => {
     if (!activeTask || wordCount === 0) return;
     setSubmitting(true);
     setError('');
     try {
+      const t = origRef.current;
+      const totalChars = t.typed_chars + t.pasted_chars;
+      const typedRatioPct = totalChars > 0 ? Number(((t.typed_chars / totalChars) * 100).toFixed(1)) : 100.0;
       const payload = {
         task_id: activeTask.task_id,
         text: draftText,
@@ -249,9 +344,21 @@ export default function WritingLab() {
         attempt_number: asRevision ? (taskDetail?.times_done || 1) + 1 : 1,
         attempt_stage: asRevision ? 'revision' : 'draft',
         parent_submission_id: asRevision && parentDraft ? parentDraft.practice_id : null,
+        originality_telemetry: {
+          paste_count: t.paste_count,
+          large_paste_count: t.large_paste_count,
+          pasted_chars: t.pasted_chars,
+          typed_chars: t.typed_chars,
+          typed_ratio_pct: typedRatioPct,
+          active_typing_seconds: Math.round(t.active_typing_seconds),
+          tab_blur_count: t.tab_blur_count,
+        },
       };
       const res = await submitPracticeLab(payload);
       setResult(res);
+      if (res?.review_status !== 'unscored') {
+        setViewMode('annotated');
+      }
       if (!asRevision) {
         setParentDraft({
           practice_id: res.practice_id,
@@ -404,6 +511,16 @@ export default function WritingLab() {
     : null;
   const rubricScores = result?.rubric_scores || result?.category_scores || {};
   const criterionFeedback = result?.criterion_feedback || {};
+  const highlightedDim = activeDim || pinnedDim;
+  const activeQuote = highlightedDim ? criterionFeedback[highlightedDim]?.evidence_quote : '';
+  const annotatedSegments = useMemo(
+    () => buildAnnotatedSegments(draftText, activeQuote),
+    [draftText, activeQuote]
+  );
+  const hasQuoteMatch = useMemo(
+    () => annotatedSegments.some((seg) => seg.type === 'mark'),
+    [annotatedSegments]
+  );
   const activeFeedbackRecord = result || taskDetail?.history?.[0] || null;
   const instructorOverride =
     activeFeedbackRecord?.review_status === 'instructor_verified' &&
@@ -513,17 +630,57 @@ export default function WritingLab() {
             )}
           </div>
 
-          <textarea
-            className="wl-textarea"
-            value={draftText}
-            onChange={(e) => setDraftText(e.target.value)}
-            spellCheck={!isUnaided}
-            placeholder={
-              isUnaided
-                ? 'Write your message independently here...'
-                : 'Draft your workplace message here. Hints will appear below without rewriting your sentences...'
-            }
-          />
+          {result && !isUnscored && (
+            <div className="wl-view-toggle">
+              <button
+                type="button"
+                className={`wl-filter-btn ${viewMode === 'edit' ? 'active' : ''}`}
+                onClick={() => setViewMode('edit')}
+              >
+                Edit Draft
+              </button>
+              <button
+                type="button"
+                className={`wl-filter-btn ${viewMode === 'annotated' ? 'active' : ''}`}
+                onClick={() => setViewMode('annotated')}
+              >
+                Annotated Draft
+              </button>
+              {viewMode === 'annotated' && highlightedDim && !hasQuoteMatch && activeQuote && (
+                <span className="wl-meta-mono" style={{ marginLeft: 'auto', color: 'var(--ww-warn)' }}>
+                  Exact quote not found in current draft text
+                </span>
+              )}
+            </div>
+          )}
+
+          {result && !isUnscored && viewMode === 'annotated' ? (
+            <div className="wl-annotated-draft" role="region" aria-label="Annotated submitted draft">
+              {annotatedSegments.map((seg, idx) =>
+                seg.type === 'mark' ? (
+                  <mark key={idx} className="wl-evidence-mark">
+                    <span className="wl-evidence-tag">{RUBRIC_LABELS[highlightedDim]}</span>
+                    {seg.value}
+                  </mark>
+                ) : (
+                  <React.Fragment key={idx}>{seg.value}</React.Fragment>
+                )
+              )}
+            </div>
+          ) : (
+            <textarea
+              className="wl-textarea"
+              value={draftText}
+              onChange={handleDraftChange}
+              onPaste={handleDraftPaste}
+              spellCheck={!isUnaided}
+              placeholder={
+                isUnaided
+                  ? 'Write your message independently here...'
+                  : 'Draft your workplace message here. Hints will appear below without rewriting your sentences...'
+              }
+            />
+          )}
 
           <div className="wl-wordbar-wrap">
             <div className="wl-wordbar-track">
@@ -782,8 +939,29 @@ export default function WritingLab() {
                   ? formatDelta(score, parentDraft?.rubric_scores?.[dim])
                   : null;
                 if (score === undefined && !cf.feedback) return null;
+                const isSelectedDim = highlightedDim === dim;
+                const hasQuote = Boolean(cf.evidence_quote);
                 return (
-                  <div key={dim} className="wl-criterion">
+                  <div
+                    key={dim}
+                    className={`wl-criterion ${hasQuote ? 'is-interactive' : ''} ${isSelectedDim ? 'is-active' : ''}`}
+                    onMouseEnter={() => hasQuote && setActiveDim(dim)}
+                    onMouseLeave={() => setActiveDim(null)}
+                    onClick={() => {
+                      if (!hasQuote) return;
+                      setPinnedDim((prev) => (prev === dim ? null : dim));
+                      setViewMode('annotated');
+                    }}
+                    role={hasQuote ? 'button' : undefined}
+                    tabIndex={hasQuote ? 0 : undefined}
+                    onKeyDown={(e) => {
+                      if (hasQuote && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setPinnedDim((prev) => (prev === dim ? null : dim));
+                        setViewMode('annotated');
+                      }
+                    }}
+                  >
                     <div className="wl-criterion-head">
                       <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{RUBRIC_LABELS[dim]}</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>

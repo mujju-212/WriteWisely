@@ -31,6 +31,12 @@ from middleware.auth_middleware import ensure_cohort_access, require_instructor
 from models.schemas import InstructorOverrideRequest
 from models.user import UserProfile, UserSettings
 from config import hash_password
+from services.email_service import (
+    generate_otp,
+    save_otp,
+    send_pilot_nudge_email,
+    send_pilot_welcome_email,
+)
 from services.placement_evaluator import RUBRIC_DIMENSIONS, RUBRIC_VERSION
 
 router = APIRouter()
@@ -380,6 +386,12 @@ def _effective_score(record: dict) -> Optional[float]:
     return float(record["overall_score"])
 
 
+def _is_originality_flagged(tel: Optional[dict]) -> bool:
+    if not isinstance(tel, dict):
+        return False
+    return (tel.get("typed_ratio_pct", 100.0) < 70.0) or (tel.get("large_paste_count", 0) >= 1)
+
+
 @router.get("/cohort-summary")
 async def get_cohort_summary(
     cohort_id: Optional[str] = Query(default=None),
@@ -499,6 +511,17 @@ async def get_interventions(
         if r["user_id"] in by_user:
             by_user[r["user_id"]].append(r)
 
+    progress_by_user: dict[str, list[dict]] = {uid: [] for uid in learner_ids}
+    if learner_ids:
+        prog_docs = await db.learning_progress.find(
+            {"user_id": {"$in": learner_ids}},
+            {"user_id": 1, "level_number": 1, "quiz_scores": 1},
+        ).to_list(length=5000)
+        for p in prog_docs:
+            uid_p = p.get("user_id")
+            if uid_p in progress_by_user:
+                progress_by_user[uid_p].append(p)
+
     interventions = []
     for u in learners:
         uid = str(u["_id"])
@@ -513,6 +536,7 @@ async def get_interventions(
 
         flags = []
         priority = 3
+        flagged_orig = 0
         if not u_recs:
             flags.append("Not started")
             priority = 1
@@ -526,6 +550,32 @@ async def get_interventions(
             if len(revisions) == 0:
                 flags.append("No revision submitted yet")
                 priority = min(priority, 2)
+            flagged_orig = sum(1 for r in u_recs if _is_originality_flagged(r.get("originality_telemetry")))
+            if flagged_orig:
+                flags.append(f"Originality signal ({flagged_orig} flagged)")
+                priority = min(priority, 2)
+
+        # Stuck learner detection: >=3 consecutive scored practice < 6.0 OR >=3 quiz attempts < 60%
+        consec_low_practice = 0
+        max_consec_low_practice = 0
+        for r in scored:
+            eff = _effective_score(r)
+            if eff is not None and eff < 6.0:
+                consec_low_practice += 1
+                max_consec_low_practice = max(max_consec_low_practice, consec_low_practice)
+            else:
+                consec_low_practice = 0
+
+        low_quiz_count = 0
+        for p in progress_by_user.get(uid, []):
+            for q in p.get("quiz_scores", []) or []:
+                total_q = q.get("total", 0)
+                if total_q > 0 and (q.get("score", 0) / total_q) < 0.60:
+                    low_quiz_count += 1
+
+        if max_consec_low_practice >= 3 or low_quiz_count >= 3:
+            flags.append("Stuck (3+ low attempts)")
+            priority = min(priority, 1)
 
         interventions.append({
             "learner_id": uid,
@@ -538,6 +588,7 @@ async def get_interventions(
             "flags": flags or ["On track"],
             "needs_attention": len(flags) > 0,
             "priority": priority,
+            "originality_flagged_count": flagged_orig,
             "last_submission_at": (
                 u_recs[0]["submitted_at"].isoformat()
                 if u_recs and hasattr(u_recs[0].get("submitted_at"), "isoformat")
@@ -602,6 +653,7 @@ async def get_unscored_queue(
             "model_name": d.get("model_name"),
             "provider": d.get("provider"),
             "evaluation_error": d.get("evaluation_error"),
+            "originality_telemetry": d.get("originality_telemetry"),
             "override_reason": d.get("override_reason"),
             "instructor_comment": (d.get("instructor_override") or {}).get("comment", ""),
             "submitted_at": d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else None,
@@ -747,6 +799,14 @@ async def export_cohort_csv(
         "overridden_by",
         "overridden_at",
         "submitted_at",
+        "orig_typed_ratio_pct",
+        "orig_active_typing_seconds",
+        "orig_paste_count",
+        "orig_large_paste_count",
+        "orig_pasted_chars",
+        "orig_typed_chars",
+        "orig_tab_blur_count",
+        "orig_flagged",
     ])
 
     for d in docs:
@@ -787,6 +847,20 @@ async def export_cohort_csv(
             ov.get("overridden_by") or d.get("overridden_by") or "",
             ov_at_str,
             d["submitted_at"].isoformat() if hasattr(d.get("submitted_at"), "isoformat") else "",
+            (d.get("originality_telemetry") or {}).get("typed_ratio_pct", ""),
+            (d.get("originality_telemetry") or {}).get("active_typing_seconds", ""),
+            (d.get("originality_telemetry") or {}).get("paste_count", ""),
+            (d.get("originality_telemetry") or {}).get("large_paste_count", ""),
+            (d.get("originality_telemetry") or {}).get("pasted_chars", ""),
+            (d.get("originality_telemetry") or {}).get("typed_chars", ""),
+            (d.get("originality_telemetry") or {}).get("tab_blur_count", ""),
+            (
+                "yes"
+                if _is_originality_flagged(d.get("originality_telemetry"))
+                else "no"
+            )
+            if d.get("originality_telemetry")
+            else "",
         ])
 
     buf.seek(0)
@@ -812,6 +886,7 @@ class RosterImportRequest(BaseModel):
 class NudgeLearnerRequest(BaseModel):
     cohort_id: Optional[str] = None
     message: Optional[str] = Field(default=None, max_length=400)
+    send_email: bool = False
 
 
 @router.post("/roster/import")
@@ -866,6 +941,7 @@ async def import_cohort_roster(
     seat_limit = PILOT_MAX_SEATS_PER_COHORT
 
     imported: list[dict] = []
+    emails_sent = 0
     for name, email in unique_candidates:
         existing = await db.users.find_one({"email": email}, {"_id": 1, "cohort_id": 1})
         if existing:
@@ -885,10 +961,11 @@ async def import_cohort_roster(
             "role": "student",
             "app_role": "learner",
             "cohort_id": scoped_cohort,
-            "age_confirmed_18_plus": True,
-            "pilot_consent": True,
+            "age_confirmed_18_plus": False,
+            "pilot_consent": False,
             "consent_version": "pilot_v1",
-            "consented_at": now_ts,
+            "consented_at": None,
+            "must_reset_password": True,
             "email_verified": True,
             "provisioned_by_instructor": True,
             "created_at": now_ts,
@@ -897,11 +974,16 @@ async def import_cohort_roster(
             "settings": UserSettings().model_dump(),
         }
         res = await db.users.insert_one(user_doc)
+        setup_otp = generate_otp()
+        await save_otp(email, setup_otp, "reset")
+        if await send_pilot_welcome_email(email, name, scoped_cohort, setup_otp):
+            emails_sent += 1
         imported.append({"learner_id": str(res.inserted_id), "name": name, "email": email})
 
     return {
         "cohort_id": scoped_cohort,
         "imported_count": len(imported),
+        "emails_sent": emails_sent,
         "skipped_count": len(skipped),
         "seat_limit": seat_limit,
         "seats_used": current_seats + len(imported),
@@ -965,11 +1047,20 @@ async def nudge_cohort_learner(
         "created_at": now,
     }
     res = await db.notifications.insert_one(notif_doc)
+    email_sent = False
+    if payload and payload.send_email and learner.get("email"):
+        email_sent = await send_pilot_nudge_email(
+            to_email=learner["email"],
+            name=learner.get("name", "Learner"),
+            message=body_text,
+            trainer_name=user.get("name") or user.get("email") or "Your Trainer",
+        )
     return {
         "status": "sent",
         "notification_id": str(res.inserted_id),
         "learner_id": learner_id,
         "learner_name": learner.get("name", ""),
+        "email_sent": email_sent,
         "cooldown_hours": 24,
         "created_at": now.isoformat(),
     }
@@ -1001,6 +1092,7 @@ async def export_cohort_pdf(
     needs_coaching = sum(1 for r in rows if r.get("avg_score") is not None and r["avg_score"] < 6.0)
     not_yet_scored = sum(1 for r in rows if r.get("avg_score") is None)
     total_learners = max(len(rows), 1)
+    orig_flagged_learners = sum(1 for r in rows if (r.get("originality_flagged_count") or 0) > 0)
 
     alias_map = _blind_alias_map([r["learner_id"] for r in rows]) if blind else {}
 
@@ -1129,7 +1221,9 @@ async def export_cohort_pdf(
             f"Note: Unscored or failed evaluations ({summary.get('unscored_queue_count', 0)} queued) are strictly excluded "
             f"from score averages. Total cohort AI spend: ₹{cost_tel.get('total_cost_inr', 0.0)} "
             f"across {cost_tel.get('evaluated_count', 0)} evaluated drafts. Draft TTL policy: "
-            f"{summary.get('retention_policy_days', 0)} days.",
+            f"{summary.get('retention_policy_days', 0)} days. "
+            f"Originality signal flags: {orig_flagged_learners} learner(s) had >=1 submission "
+            f"with <70% typed ratio or large paste (>=40 chars).",
             sub_style,
         )
     )

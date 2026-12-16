@@ -53,6 +53,12 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=8, max_length=128)
 
 
+class ConfirmConsentRequest(BaseModel):
+    age_confirmed_18_plus: bool
+    pilot_consent: bool
+    consent_version: str = Field(default="pilot_v1", max_length=32)
+
+
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str = Field(..., min_length=8, max_length=128)

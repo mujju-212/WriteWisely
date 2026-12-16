@@ -14,6 +14,28 @@ import {
 
 const DIMS = ['purpose', 'accuracy', 'clarity', 'tone', 'next_action'];
 
+function formatActiveTime(sec = 0) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}m ${String(rem).padStart(2, '0')}s`;
+}
+
+function OriginalityBadge({ telemetry }) {
+  if (!telemetry) {
+    return <span className="wl-meta-mono" style={{ fontSize: '0.74rem' }}>—</span>;
+  }
+  const typedPct = Math.round(telemetry.typed_ratio_pct ?? 100);
+  const largePastes = telemetry.large_paste_count ?? 0;
+  const isWarn = typedPct < 70 || largePastes >= 1;
+  return (
+    <span className={`wl-badge ic-orig-badge ${isWarn ? 'wl-badge-warn' : 'wl-badge-ok'}`}>
+      <span className="wl-badge-dot" />
+      {typedPct}% typed · {formatActiveTime(telemetry.active_typing_seconds)} · {largePastes} large paste{largePastes === 1 ? '' : 's'}
+    </span>
+  );
+}
+
 export default function InstructorConsole() {
   const [tab, setTab] = useState('interventions');
   const [summary, setSummary] = useState(null);
@@ -42,6 +64,7 @@ export default function InstructorConsole() {
   // P1: Calibration filter, Quiet Nudge, Bulk Roster Import state
   const [calTaskFilter, setCalTaskFilter] = useState('');
   const [nudgingId, setNudgingId] = useState('');
+  const [nudgeSendEmail, setNudgeSendEmail] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [importCsvText, setImportCsvText] = useState('');
   const [importing, setImporting] = useState(false);
@@ -156,8 +179,11 @@ export default function InstructorConsole() {
     setNudgingId(row.learner_id);
     setError('');
     try {
-      await nudgeCohortLearner(row.learner_id, {});
-      setToast(`Quiet reminder sent to ${row.name} (24h cooldown active).`);
+      const res = await nudgeCohortLearner(row.learner_id, { send_email: nudgeSendEmail });
+      const suffix = nudgeSendEmail
+        ? (res?.email_sent ? ' + email sent' : ' (email unavailable)')
+        : '';
+      setToast(`Quiet reminder sent to ${row.name}${suffix} (24h cooldown active).`);
       setTimeout(() => setToast(''), 3500);
     } catch (err) {
       setError(err.message || 'Unable to send reminder.');
@@ -175,7 +201,7 @@ export default function InstructorConsole() {
     try {
       const res = await importCohortRoster({ csv_text: importCsvText });
       setImportResult(res);
-      setToast(`Imported ${res.imported_count} learner(s) (${res.seats_used}/${res.seat_limit} seats used).`);
+      setToast(`Imported ${res.imported_count} learner(s) · ${res.emails_sent ?? 0} welcome email(s) sent (${res.seats_used}/${res.seat_limit} seats used).`);
       setTimeout(() => setToast(''), 4000);
       await loadAll();
     } catch (err) {
@@ -306,7 +332,7 @@ export default function InstructorConsole() {
             </div>
             <div className="ic-kpi-val">
               {summary.cost_telemetry?.median_cost_inr != null
-                ? `₹${summary.cost_telemetry.median_inr}`
+                ? `₹${summary.cost_telemetry.median_cost_inr ?? summary.cost_telemetry.median_inr ?? 0}`
                 : '₹0.00'}
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--ww-ink-muted)', marginTop: '0.35rem' }}>
@@ -344,7 +370,19 @@ export default function InstructorConsole() {
       {loading ? (
         <div className="wl-panel">Loading cohort data...</div>
       ) : tab === 'interventions' ? (
-        <div className="ic-table-wrap">
+        <div>
+          <div style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <input
+              id="nudge-send-email"
+              type="checkbox"
+              checked={nudgeSendEmail}
+              onChange={(e) => setNudgeSendEmail(e.target.checked)}
+            />
+            <label htmlFor="nudge-send-email" style={{ fontSize: '0.875rem', color: 'var(--ww-ink-secondary)' }}>
+              Also send email reminder
+            </label>
+          </div>
+          <div className="ic-table-wrap">
           <table className="ic-table">
             <thead>
               <tr>
@@ -408,6 +446,7 @@ export default function InstructorConsole() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
       ) : tab === 'queue' ? (
         <div>
@@ -433,6 +472,7 @@ export default function InstructorConsole() {
                   <th>Learner</th>
                   <th>Task & Stage</th>
                   <th>Status</th>
+                  <th>Originality Signal</th>
                   <th>Score</th>
                   <th>Action</th>
                 </tr>
@@ -440,7 +480,7 @@ export default function InstructorConsole() {
               <tbody>
                 {queue.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ color: 'var(--ww-ink-muted)' }}>
+                    <td colSpan={6} style={{ color: 'var(--ww-ink-muted)' }}>
                       No submissions waiting in the review queue.
                     </td>
                   </tr>
@@ -461,6 +501,9 @@ export default function InstructorConsole() {
                         <span className={`wl-badge ${item.review_status === 'unscored' ? 'wl-badge-warn' : 'wl-badge-ok'}`}>
                           {item.review_status}
                         </span>
+                      </td>
+                      <td>
+                        <OriginalityBadge telemetry={item.originality_telemetry} />
                       </td>
                       <td className="wl-meta-mono">{item.overall_score != null ? `${item.overall_score}/10` : 'Unscored'}</td>
                       <td>
@@ -558,7 +601,7 @@ export default function InstructorConsole() {
               />
               {importResult && (
                 <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.75rem' }}>
-                  Imported: <strong>{importResult.imported_count}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
+                  Imported: <strong>{importResult.imported_count}</strong> · Welcome emails sent: <strong>{importResult.emails_sent ?? 0}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
@@ -586,9 +629,17 @@ export default function InstructorConsole() {
             </div>
 
             <div className="wl-prompt-box" style={{ marginBottom: '0.85rem' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ww-ink-muted)', marginBottom: '0.25rem' }}>
-                Learner Submission ({selected.word_count} words)
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.25rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ww-ink-muted)' }}>
+                  Learner Submission ({selected.word_count} words)
+                </span>
+                <OriginalityBadge telemetry={selected.originality_telemetry} />
               </div>
+              {selected.originality_telemetry && (selected.originality_telemetry.paste_count > 0 || selected.originality_telemetry.tab_blur_count > 0) && (
+                <div className="wl-meta-mono" style={{ fontSize: '0.74rem', marginBottom: '0.4rem' }}>
+                  {selected.originality_telemetry.paste_count} paste(s) · {selected.originality_telemetry.tab_blur_count} tab switch(es)
+                </div>
+              )}
               <p style={{ fontSize: '0.92rem', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                 {selected.submitted_text}
               </p>

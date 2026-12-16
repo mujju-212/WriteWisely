@@ -10,6 +10,7 @@ Security improvements:
 
 import hashlib
 import hmac
+import html as html_lib
 import logging
 import secrets
 from datetime import datetime, timedelta
@@ -178,3 +179,133 @@ async def send_otp_email(email: str, otp: str, purpose: str = "signup") -> bool:
     except Exception as exc:
         logger.warning("OTP email send failed (%s) for %s", type(exc).__name__, _redact_email(email))
         return _console_otp_fallback(email, otp, "exception")
+
+
+async def _post_mailersend(
+    to_email: str,
+    to_name: str,
+    subject: str,
+    body_text: str,
+    html_body: str,
+) -> tuple[bool, str]:
+    """Shared MailerSend POST helper. Returns (ok, failure_reason)."""
+    if not MAILERSEND_API_KEY:
+        return False, "missing_api_key"
+    if not SENDER_EMAIL:
+        return False, "missing_sender_email"
+
+    payload = {
+        "from": {"email": SENDER_EMAIL, "name": SENDER_NAME},
+        "to": [{"email": to_email, "name": to_name or to_email.split("@")[0]}],
+        "subject": subject,
+        "text": body_text,
+        "html": html_body,
+    }
+    headers = {
+        "Authorization": f"Bearer {MAILERSEND_API_KEY}",
+        "Content-Type": "application/json",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(MAILERSEND_URL, json=payload, headers=headers)
+            if response.status_code in (200, 202):
+                return True, ""
+            if ALLOW_OTP_DEV_FALLBACK and response.status_code == 422 and "MS42225" in (response.text or ""):
+                return False, "mailersend_trial_limit"
+            return False, f"mailersend_status_{response.status_code}"
+    except Exception as exc:
+        logger.warning("Email send failed (%s) for %s", type(exc).__name__, _redact_email(to_email))
+        return False, "exception"
+
+
+async def send_pilot_welcome_email(
+    to_email: str,
+    name: str,
+    cohort_id: str,
+    setup_otp: str,
+) -> bool:
+    """Send onboarding welcome email with one-time setup OTP to bulk-imported pilot learners."""
+    safe_name = html_lib.escape((name or "Learner").strip())
+    safe_cohort = html_lib.escape((cohort_id or "default-pilot").strip())
+    subject = f"Welcome to WriteWisely — Set up your account ({cohort_id})"
+    body_text = (
+        f"Hi {name or 'Learner'},\n\n"
+        f"Your trainer has enrolled you in the WriteWisely Placement Writing Lab cohort '{cohort_id}'.\n"
+        f"Use this one-time setup code to set your password and complete first-login consent: {setup_otp}\n\n"
+        f"This code expires in 10 minutes (max {MAX_OTP_ATTEMPTS} attempts)."
+    )
+    html_body = f"""
+    <html>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px; background: #F7F8FA;">
+        <div style="max-width: 520px; margin: 0 auto; background: #FFFFFF; padding: 32px;
+                    border-radius: 8px; border: 1px solid #E2E8F0;">
+            <h2 style="color: #0F172A; margin-top: 0;">Welcome to WriteWisely</h2>
+            <p style="color: #334155; font-size: 15px; line-height: 1.5;">
+                Hi {safe_name}, your trainer has enrolled you in cohort <strong>{safe_cohort}</strong>
+                for the Placement Writing Lab.
+            </p>
+            <p style="color: #334155; font-size: 14px; line-height: 1.5;">
+                Use this one-time setup code to set your password and confirm pilot consent on first login:
+            </p>
+            <div style="text-align: center; margin: 24px 0;">
+                <span style="font-size: 28px; font-weight: 700; letter-spacing: 6px;
+                             color: #1D4ED8; background: #EFF6FF; padding: 14px 28px;
+                             border-radius: 6px; border: 1px solid #BFDBFE;">{html_lib.escape(setup_otp)}</span>
+            </div>
+            <p style="color: #64748B; font-size: 13px;">
+                This code expires in <strong>10 minutes</strong> (max {MAX_OTP_ATTEMPTS} attempts).
+            </p>
+        </div>
+    </body>
+    </html>
+    """
+    ok, reason = await _post_mailersend(to_email, name, subject, body_text, html_body)
+    if ok:
+        logger.info("Pilot welcome email sent to %s (cohort=%s)", _redact_email(to_email), cohort_id)
+        return True
+    return _console_otp_fallback(to_email, setup_otp, f"welcome_{reason}")
+
+
+async def send_pilot_nudge_email(
+    to_email: str,
+    name: str,
+    message: str,
+    trainer_name: str,
+) -> bool:
+    """Send a quiet placement writing reminder email to a cohort learner."""
+    safe_name = html_lib.escape((name or "Learner").strip())
+    safe_trainer = html_lib.escape((trainer_name or "Your Trainer").strip())
+    safe_msg = html_lib.escape((message or "").strip())
+    subject = "WriteWisely — Placement Writing Lab Reminder"
+    body_text = (
+        f"Hi {name or 'Learner'},\n\n"
+        f"{message}\n\n"
+        f"— {trainer_name or 'Your Placement Writing Lab Trainer'}"
+    )
+    html_body = f"""
+    <html>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px; background: #F7F8FA;">
+        <div style="max-width: 520px; margin: 0 auto; background: #FFFFFF; padding: 32px;
+                    border-radius: 8px; border: 1px solid #E2E8F0;">
+            <h2 style="color: #0F172A; margin-top: 0;">Placement Writing Lab Reminder</h2>
+            <p style="color: #334155; font-size: 15px; line-height: 1.5;">Hi {safe_name},</p>
+            <p style="color: #334155; font-size: 15px; line-height: 1.6;">{safe_msg}</p>
+            <p style="color: #64748B; font-size: 13px; margin-top: 24px;">
+                — {safe_trainer}
+            </p>
+        </div>
+    </body>
+    </html>
+    """
+    ok, reason = await _post_mailersend(to_email, name, subject, body_text, html_body)
+    if ok:
+        logger.info("Pilot nudge email sent to %s", _redact_email(to_email))
+        return True
+    if ALLOW_OTP_DEV_FALLBACK:
+        logger.warning(
+            "[DEV EMAIL] nudge reason=%s email=%s trainer=%s",
+            reason, _redact_email(to_email), trainer_name,
+        )
+        return True
+    logger.warning("Pilot nudge email skipped/failed (%s) for %s", reason, _redact_email(to_email))
+    return False

@@ -49,6 +49,16 @@ class LevelInfo(BaseModel):
 
 # ─── Practice & Placement Writing Lab Models ─────────────────
 
+class OriginalityTelemetry(BaseModel):
+    paste_count: int = Field(default=0, ge=0, le=5000)
+    large_paste_count: int = Field(default=0, ge=0, le=5000)
+    pasted_chars: int = Field(default=0, ge=0, le=100000)
+    typed_chars: int = Field(default=0, ge=0, le=100000)
+    typed_ratio_pct: float = Field(default=100.0, ge=0.0, le=100.0)
+    active_typing_seconds: int = Field(default=0, ge=0, le=86400)
+    tab_blur_count: int = Field(default=0, ge=0, le=5000)
+
+
 class SubmitPracticeRequest(BaseModel):
     task_id: str
     text: str = Field(..., min_length=10, max_length=12000)
@@ -59,6 +69,7 @@ class SubmitPracticeRequest(BaseModel):
     attempt_number: int = Field(default=1, ge=1)
     parent_submission_id: Optional[str] = Field(default=None, max_length=64)
     attempt_stage: str = Field(default="draft", pattern="^(draft|revision)$")
+    originality_telemetry: Optional[OriginalityTelemetry] = None
 
 
 class InstructorOverrideRequest(BaseModel):

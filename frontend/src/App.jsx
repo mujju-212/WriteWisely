@@ -6,7 +6,7 @@ import {
   isInstructorUser,
   sanitizeNextPath,
 } from './utils/authRedirect';
-import { getMe } from './services/api';
+import { confirmPilotConsent, getMe } from './services/api';
 
 const AuthApp = lazy(() => import('./Auth'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -35,6 +35,11 @@ export default function App() {
     () => Boolean(localStorage.getItem('ww_token'))
   );
   const [verifying, setVerifying] = useState(() => Boolean(localStorage.getItem('ww_token')));
+  const [needsConsent, setNeedsConsent] = useState(() => Boolean(getStoredUser()?.needs_consent));
+  const [ageChecked, setAgeChecked] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [consentError, setConsentError] = useState('');
 
   // Validate stored session on mount so expired tokens don't flash protected views
   useEffect(() => {
@@ -49,6 +54,7 @@ export default function App() {
         if (!active) return;
         if (res?.user) {
           localStorage.setItem('ww_user', JSON.stringify(res.user));
+          setNeedsConsent(Boolean(res.user.needs_consent));
         }
         const params = new URLSearchParams(window.location.search);
         const deepLinkTaskId = params.get('task_id')?.trim();
@@ -94,7 +100,31 @@ export default function App() {
     } else if (!localStorage.getItem('ww_active_tab')) {
       localStorage.setItem('ww_active_tab', 'lab');
     }
+    setNeedsConsent(Boolean(user?.needs_consent));
     setIsAuthenticated(true);
+  };
+
+  const handleConfirmConsent = async (e) => {
+    e.preventDefault();
+    setConsentError('');
+    setConsentBusy(true);
+    try {
+      const res = await confirmPilotConsent({
+        age_confirmed_18_plus: ageChecked,
+        pilot_consent: consentChecked,
+        consent_version: 'pilot_v1',
+      });
+      if (res?.user) {
+        localStorage.setItem('ww_user', JSON.stringify(res.user));
+        setNeedsConsent(Boolean(res.user.needs_consent));
+      } else {
+        setNeedsConsent(false);
+      }
+    } catch (err) {
+      setConsentError(err.message || 'Unable to save consent.');
+    } finally {
+      setConsentBusy(false);
+    }
   };
 
   const handleLogout = () => {
@@ -108,7 +138,35 @@ export default function App() {
         <LoadingShell />
       ) : (
         <Suspense fallback={<LoadingShell />}>
-          {isAuthenticated ? (
+          {isAuthenticated && needsConsent ? (
+            <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', background: 'var(--ww-ground, #FAFAFA)' }}>
+              <form onSubmit={handleConfirmConsent} className="ww-card" style={{ maxWidth: 460, width: '100%', padding: '1.75rem' }}>
+                <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.15rem', fontWeight: 700, color: 'var(--ww-ink, #111113)' }}>
+                  Confirm Pilot Privacy &amp; 18+ Eligibility
+                </h2>
+                <p style={{ margin: '0 0 1rem', fontSize: '0.86rem', color: 'var(--ww-ink-muted, #52525B)', lineHeight: 1.5 }}>
+                  Your account was provisioned by your cohort trainer. Before accessing the Placement Writing Lab, please confirm your eligibility and DPDP privacy notice.
+                </p>
+                {consentError && (
+                  <div className="wl-banner wl-banner-warn" style={{ marginBottom: '0.85rem' }}>{consentError}</div>
+                )}
+                <label style={{ display: 'flex', gap: '0.55rem', alignItems: 'flex-start', fontSize: '0.86rem', marginBottom: '0.75rem', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={ageChecked} onChange={(e) => setAgeChecked(e.target.checked)} />
+                  <span>I confirm that I am 18 years of age or older.</span>
+                </label>
+                <label style={{ display: 'flex', gap: '0.55rem', alignItems: 'flex-start', fontSize: '0.86rem', marginBottom: '1.25rem', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} />
+                  <span>I acknowledge the WriteWisely Placement Lab pilot privacy notice (DPDP Act compliant; drafts are never used for model training and can be exported or deleted anytime).</span>
+                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
+                  <button type="button" className="ww-btn ww-btn-secondary" onClick={handleLogout}>Sign Out</button>
+                  <button type="submit" className="ww-btn ww-btn-primary" disabled={consentBusy || !ageChecked || !consentChecked}>
+                    {consentBusy ? 'Saving...' : 'Confirm & Continue'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : isAuthenticated ? (
             <Dashboard onLogout={handleLogout} />
           ) : (
             <AuthApp onAuthenticated={handleAuthenticated} />

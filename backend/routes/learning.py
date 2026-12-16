@@ -40,6 +40,53 @@ async def _ensure_level_unlocked(db, user: dict, level_id: int) -> dict | None:
     return None
 
 
+RUBRIC_DRILL_MAP = {
+    "clarity": [(13, "Active voice & direct phrasing"), (12, "Modifiers & sentence clarity"), (22, "Conciseness & plain English"), (24, "Parallel structure")],
+    "accuracy": [(26, "Evidence calibration & analytical precision"), (14, "Commonly confused words"), (3, "Core grammar accuracy")],
+    "tone": [(21, "Diplomatic workplace tone"), (19, "Professional global English"), (5, "Formal vs informal register")],
+    "purpose": [(18, "Prepositions & clear intent"), (27, "Executive & business structure")],
+    "next_action": [(19, "Clear requests & workplace English"), (27, "Actionable business closing")],
+}
+
+ERROR_PATTERN_DRILL_MAP = {
+    "spelling": 1,
+    "punctuation": 2,
+    "grammar": 3,
+    "sentence_structure": 4,
+    "capitalization": 6,
+    "apostrophe": 7,
+    "article": 8,
+    "tense": 9,
+    "homophone": 10,
+    "word_choice": 14,
+    "passive": 13,
+    "modifier": 12,
+    "parallel": 24,
+    "conciseness": 22,
+}
+
+
+def _load_lesson_title(level_id: int) -> str:
+    path = LESSONS_DIR / f"level_{level_id:02d}.json"
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f).get("title", f"Level {level_id}")
+        except Exception:
+            pass
+    return f"Level {level_id}"
+
+
+def _is_scored_practice(rec: dict) -> bool:
+    if rec.get("review_status") == "unscored":
+        return False
+    if not isinstance(rec.get("overall_score"), (int, float)):
+        return False
+    if rec.get("fallback_used") is True and rec.get("review_status") != "instructor_verified":
+        return False
+    return True
+
+
 # ─── Get All Levels ───────────────────────────────────────────
 @router.get("/levels")
 async def get_all_levels(user=Depends(get_current_user)):
@@ -98,6 +145,113 @@ async def get_all_levels(user=Depends(get_current_user)):
         levels.append(level_data)
     
     return {"levels": levels}
+
+
+@router.get("/recommended-drills")
+async def get_recommended_drills(limit: int = 5, user=Depends(get_current_user)):
+    """Return 3-5 personalized micro-drills from rubric weaknesses, error patterns, and next level."""
+    db = get_db()
+    user_id = user["id"]
+    current_level = int(user.get("profile", {}).get("current_level", 1))
+    cap = max(3, min(limit, 5))
+
+    progress_docs = await db.learning_progress.find({"user_id": user_id}).to_list(length=30)
+    started_levels = {p.get("level_number") for p in progress_docs if p.get("level_number")}
+    completed_levels = {p.get("level_number") for p in progress_docs if p.get("status") == "completed"}
+
+    practice_docs = await db.practice_records.find(
+        {"user_id": user_id}
+    ).sort("submitted_at", -1).to_list(length=10)
+    scored = [p for p in practice_docs if _is_scored_practice(p)]
+
+    drills: list[dict] = []
+    seen_levels: set[int] = set()
+
+    def _add(level_id: int, source: str, reason: str, priority: str):
+        if level_id in seen_levels or not (1 <= level_id <= 30):
+            return
+        if not (LESSONS_DIR / f"level_{level_id:02d}.json").exists():
+            return
+        seen_levels.add(level_id)
+        drills.append({
+            "level_id": level_id,
+            "title": _load_lesson_title(level_id),
+            "source": source,
+            "reason": reason,
+            "priority": priority,
+            "unlocked": level_id <= current_level or level_id in started_levels,
+            "completed": level_id in completed_levels,
+        })
+
+    if scored:
+        latest = scored[0]
+        rubric = (
+            (latest.get("instructor_override") or {}).get("rubric_scores")
+            or latest.get("rubric_scores")
+            or {}
+        )
+        weak_dims = sorted(
+            [(dim, float(val)) for dim, val in rubric.items() if dim in RUBRIC_DRILL_MAP and isinstance(val, (int, float))],
+            key=lambda x: x[1],
+        )
+        for dim, score in weak_dims[:3]:
+            if score >= 8.0:
+                continue
+            priority = "high" if score < 6.0 else "medium"
+            for level_id, focus in RUBRIC_DRILL_MAP[dim]:
+                if level_id not in seen_levels:
+                    _add(
+                        level_id,
+                        "rubric_weakness",
+                        f"Recent {dim.replace('_', ' ')} score was {score:.1f}/10 — practice {focus}.",
+                        priority,
+                    )
+                    break
+
+    top_errors = await db.error_patterns.find(
+        {"user_id": user_id}
+    ).sort("frequency", -1).limit(5).to_list(length=5)
+    for err in top_errors:
+        if len(drills) >= cap:
+            break
+        raw_type = str(err.get("error_type", "")).lower().replace("-", "_").replace(" ", "_")
+        freq = int(err.get("frequency", 1))
+        matched_level = ERROR_PATTERN_DRILL_MAP.get(raw_type)
+        if matched_level is None:
+            for key, lid in ERROR_PATTERN_DRILL_MAP.items():
+                if key in raw_type:
+                    matched_level = lid
+                    break
+        if matched_level:
+            priority = "high" if freq >= 5 else "medium"
+            _add(
+                matched_level,
+                "error_pattern",
+                f"Recurring {raw_type.replace('_', ' ')} pattern ({freq}x in your writing).",
+                priority,
+            )
+
+    for candidate in [current_level, *range(1, 31)]:
+        if len(drills) >= 3 and candidate != current_level:
+            break
+        if len(drills) >= cap:
+            break
+        if candidate not in completed_levels:
+            _add(
+                candidate,
+                "next_level",
+                f"Next step in your Level {current_level} learning path.",
+                "low",
+            )
+
+    priority_rank = {"high": 0, "medium": 1, "low": 2}
+    drills.sort(key=lambda d: (priority_rank.get(d["priority"], 3), d["level_id"]))
+
+    return {
+        "current_level": current_level,
+        "count": len(drills[:cap]),
+        "drills": drills[:cap],
+    }
 
 
 # ─── Get Single Lesson ────────────────────────────────────────

@@ -2154,3 +2154,78 @@ html.dark .pw-filter-btn.active {
   color: var(--ww-ok);
   font-weight: 600;
 }
+
+
+/* Track 1: Originality Signal badge tuning */
+.ic-orig-badge {
+  font-family: var(--ww-font-mono);
+  font-size: 0.69rem;
+}
+
+/* Track 4: Interactive Rubric Criterion + Inline Evidence Highlighting */
+.wl-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+  width: 100%;
+}
+
+.wl-annotated-draft {
+  width: 100%;
+  min-height: 220px;
+  padding: 16px;
+  border-radius: var(--ww-radius-md);
+  border: 1px solid var(--ww-border-strong);
+  background: var(--ww-ground);
+  color: var(--ww-ink);
+  font-family: var(--ww-font-sans);
+  font-size: 0.94rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wl-evidence-mark {
+  position: relative;
+  display: inline;
+  background: var(--ww-warn-soft);
+  color: var(--ww-ink);
+  border-bottom: 2px solid var(--ww-warn);
+  border-radius: 3px;
+  padding: 1px 3px;
+}
+
+.wl-evidence-tag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--ww-warn);
+  color: #FFFFFF;
+  font-family: var(--ww-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.wl-criterion {
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--ww-surface-subtle);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.wl-criterion.is-interactive {
+  cursor: pointer;
+}
+
+.wl-criterion.is-interactive:hover,
+.wl-criterion.is-active {
+  border-color: var(--ww-warn-border);
+  background: var(--ww-warn-soft);
+}

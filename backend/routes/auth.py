@@ -24,6 +24,7 @@ from services.secrets_manager import constant_time_compare, sanitize_redirect_ur
 from models.user import (
     SignupRequest, LoginRequest, OtpVerifyRequest, ResendOtpRequest,
     ForgotPasswordRequest, ResetPasswordRequest, ChangePasswordRequest,
+    ConfirmConsentRequest,
     UpdateProfileRequest, DeleteAccountRequest, SubmitAssessmentRequest,
     UserProfile, UserSettings,
 )
@@ -240,9 +241,11 @@ async def forgot_password(data: ForgotPasswordRequest):
 
 @router.post("/verify-reset-otp")
 async def verify_reset_otp(data: OtpVerifyRequest):
-    """Verify forgot-password OTP before allowing password reset."""
+    """Verify forgot-password or bulk-import setup OTP before allowing password reset."""
     email = _normalize_email(data.email)
     is_valid = await verify_otp_db(email, data.otp, "forgot_password")
+    if not is_valid:
+        is_valid = await verify_otp_db(email, data.otp, "reset")
     if not is_valid:
         raise HTTPException(status_code=400, detail="Invalid or expired OTP")
     await save_otp(email, data.otp, "forgot_password_verified")
@@ -261,16 +264,57 @@ async def reset_password(data: ResetPasswordRequest):
 
     await db.users.update_one(
         {"email": email},
-        {"$set": {"password_hash": hash_password(data.new_password), "active_session_id": None}},
+        {
+            "$set": {
+                "password_hash": hash_password(data.new_password),
+                "active_session_id": None,
+                "must_reset_password": False,
+            }
+        },
     )
 
     return {"message": "Password reset successful! Please login with your new password."}
 
 
+# ─── Confirm DPDP / Pilot Consent (First-Login Gate) ─────────
+@router.post("/confirm-consent")
+async def confirm_consent(data: ConfirmConsentRequest, user=Depends(get_current_user)):
+    if not data.age_confirmed_18_plus:
+        raise HTTPException(
+            status_code=400,
+            detail="WriteWisely Placement Lab is currently available to adult learners (18+) only.",
+        )
+    if not data.pilot_consent:
+        raise HTTPException(
+            status_code=400,
+            detail="Please acknowledge the pilot privacy notice to continue.",
+        )
+    db = get_db()
+    now = datetime.utcnow()
+    await db.users.update_one(
+        {"_id": ObjectId(user["id"])},
+        {
+            "$set": {
+                "age_confirmed_18_plus": True,
+                "pilot_consent": True,
+                "consent_version": data.consent_version,
+                "consented_at": now,
+            }
+        },
+    )
+    updated_user = await db.users.find_one({"_id": ObjectId(user["id"])})
+    return {
+        "user": _format_user(updated_user),
+        "message": "Consent recorded successfully.",
+    }
+
+
 # ─── Get Profile ──────────────────────────────────────────────
 @router.get("/profile")
 async def get_profile(user=Depends(get_current_user)):
-    return {"user": user}
+    db = get_db()
+    full_user = await db.users.find_one({"_id": ObjectId(user["id"])})
+    return {"user": _format_user(full_user)} if full_user else {"user": user}
 
 
 # ─── Update Profile ───────────────────────────────────────────
@@ -420,6 +464,8 @@ async def delete_account(data: DeleteAccountRequest, user=Depends(get_current_us
 def _format_user(user_doc: dict) -> dict:
     """Format MongoDB user document for API response (never exposes password_hash)."""
     created = user_doc.get("created_at", datetime.utcnow())
+    age_ok = bool(user_doc.get("age_confirmed_18_plus", False))
+    consent_ok = bool(user_doc.get("pilot_consent", False))
     return {
         "id": str(user_doc["_id"]),
         "name": user_doc["name"],
@@ -428,7 +474,11 @@ def _format_user(user_doc: dict) -> dict:
         "role": user_doc.get("role", "student"),
         "app_role": user_doc.get("app_role", "learner"),
         "cohort_id": user_doc.get("cohort_id", "default-pilot"),
-        "age_confirmed_18_plus": bool(user_doc.get("age_confirmed_18_plus", False)),
+        "age_confirmed_18_plus": age_ok,
+        "pilot_consent": consent_ok,
+        "consent_version": user_doc.get("consent_version"),
+        "needs_consent": not (age_ok and consent_ok),
+        "must_reset_password": bool(user_doc.get("must_reset_password", False)),
         "email_verified": user_doc.get("email_verified", False),
         "profile": user_doc.get("profile", {}),
         "settings": user_doc.get("settings", {}),
