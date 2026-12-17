@@ -161,6 +161,7 @@ export default function PracticeEditor({ taskId, onBack, onNavigate }) {
         attempt_number: (task.history?.length || 0) + 1,
       });
       setResults(res);
+      window.dispatchEvent(new CustomEvent('ww:credits-updated'));
       // Scroll to results
       setTimeout(() => {
         document.getElementById('pw-results')?.scrollIntoView({ behavior: 'smooth' });
@@ -495,7 +496,8 @@ function AfterEditor({ text, onTextChange, wordCount, onSubmit, submitting, canS
 
 /* ─── Results View ────────────────────────────────────────────── */
 function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatterns }) {
-  const score = results.overall_score || 0;
+  const isScored = results.review_status !== 'unscored' && results.overall_score != null;
+  const score = isScored ? Number(results.overall_score) : 0;
   const cats = results.category_scores || {};
   const errors = results.errors || [];
   const credits = results.credits_earned || 0;
@@ -509,8 +511,8 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
   return (
     <div id="pw-results" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeInUp 0.5s ease' }}>
       {/* ── Header ── */}
-      <div style={{ background: 'var(--ww-surface)', border: '1px solid var(--ww-border)', borderRadius: 16, padding: '1.5rem', color: '#fff' }}>
-        <p style={{ margin: '0 0 4px', fontSize: '0.75rem', fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <div style={{ background: 'var(--ww-surface)', border: '1px solid var(--ww-border)', borderRadius: 16, padding: '1.5rem', color: 'var(--ww-ink)' }}>
+        <p style={{ margin: '0 0 4px', fontSize: '0.75rem', fontWeight: 600, color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           <i className="fa-solid fa-chart-column" style={{ marginRight: 6 }}></i>
           Practice Results
         </p>
@@ -524,13 +526,13 @@ function ResultsView({ results, task, originalText, onRetry, onNewTask, onPatter
           <p style={{ margin: '0 0 0.75rem', fontWeight: 700, color: '#1E293B', fontSize: '0.9rem' }}>Overall Score</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
             <div style={{ width: 70, height: 70, borderRadius: '50%', background: scoreBg, border: `3px solid ${scoreColor}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <span style={{ fontSize: '1.4rem', fontWeight: 800, color: scoreColor }}>{score}</span>
+              <span style={{ fontSize: isScored ? '1.4rem' : '0.85rem', fontWeight: 800, color: isScored ? scoreColor : 'var(--ww-ink-muted)' }}>{isScored ? score : '—'}</span>
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ height: 10, background: '#F1F5F9', borderRadius: 999, overflow: 'hidden' }}>
-                <div style={{ height: '100%', borderRadius: 999, background: scoreColor, width: `${score * 10}%`, transition: 'width 1s ease' }} />
+                <div style={{ height: '100%', borderRadius: 999, background: isScored ? scoreColor : '#94A3B8', width: `${isScored ? score * 10 : 0}%`, transition: 'width 1s ease' }} />
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>{score * 10}%</p>
+              <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>{isScored ? `${score * 10}%` : 'Pending instructor review'}</p>
             </div>
           </div>
           {/* Category bars */}

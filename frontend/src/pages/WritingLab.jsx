@@ -545,7 +545,7 @@ export default function WritingLab() {
 
                 <div className="wl-card-foot">
                   <span className="wl-meta-mono">
-                    {task.min_words}–{task.max_words || 140} words
+                    {task.min_words ? `${task.min_words}–${task.max_words || 140} words` : `Up to ${task.max_words || 140} words`}
                   </span>
                   <span className="wl-card-cta">
                     {task.locked
@@ -603,7 +603,7 @@ export default function WritingLab() {
           </div>
         </div>
         <div className="wl-mono" style={{ color: 'var(--ww-ink-muted)' }}>
-          Rubric {activeTask.rubric_version || 'pl_v1.0'} · Target {activeTask.min_words}–{activeTask.max_words || 130} words
+          Rubric {activeTask.rubric_version || 'pl_v1.0'} · Target {activeTask.min_words ? `${activeTask.min_words}–${activeTask.max_words || 130} words` : `up to ${activeTask.max_words || 130} words`}
         </div>
       </div>
 
@@ -723,6 +723,9 @@ export default function WritingLab() {
           ) : (
             <textarea
               className="wl-textarea"
+              aria-label="Draft response editor"
+              rows={9}
+              style={{ minHeight: '210px' }}
               value={draftText}
               onChange={handleDraftChange}
               onPaste={handleDraftPaste}

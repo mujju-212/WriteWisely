@@ -216,8 +216,18 @@ export default function Projects() {
   };
 
   /* ── Back to list ─────────────────────────────────────────── */
-  const handleBack = () => {
-    clearTimeout(autoSaveRef.current);
+  const handleBack = async () => {
+    if (autoSaveRef.current) {
+      clearTimeout(autoSaveRef.current);
+      autoSaveRef.current = null;
+      if (openProject?.id) {
+        try {
+          await updateProject(openProject.id, { title: editorTitle, content: editorContent });
+        } catch (err) {
+          console.error('Failed to flush pending save on back:', err);
+        }
+      }
+    }
     setOpenProject(null);
     setEditorContent('');
     setEditorTitle('');
@@ -725,7 +735,7 @@ function ProjectEditor({
                 Live Suggestions
               </p>
               <p style={{ margin: '0 0 0.9rem', fontSize: '0.72rem', color: 'var(--ww-ink-muted)', lineHeight: 1.5 }}>
-                Suggestions update while you type. Click Apply to fix quickly.
+                Suggestions update live as you write so you can catch spelling and grammar issues.
               </p>
 
               {checking && (

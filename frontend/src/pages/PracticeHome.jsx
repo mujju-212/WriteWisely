@@ -192,7 +192,7 @@ export default function PracticeHome({ onNavigate }) {
                 </p>
               </div>
               <div style={{ textAlign: 'right', fontFamily: 'var(--ww-font-mono)' }}>
-                <span style={{ fontWeight: 600, color: 'var(--ww-ink)', fontSize: '0.85rem' }}>{item.overall_score}/10</span>
+                <span style={{ fontWeight: 600, color: 'var(--ww-ink)', fontSize: '0.85rem' }}>{item.overall_score != null ? `${item.overall_score}/10` : 'Unscored'}</span>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ww-ink-muted)' }}>+{item.credits_earned} pts</span>
               </div>
             </div>
@@ -263,7 +263,7 @@ function TaskCard({ task, onStart }) {
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--ww-border)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.75rem', color: 'var(--ww-ink-muted)', fontFamily: 'var(--ww-font-mono)' }}>
-          <span>{task.credits} pts</span>
+          {Number(task.credits ?? task.points ?? 0) > 0 && <span>{task.credits ?? task.points} pts</span>}
           {task.last_score !== null && task.last_score !== undefined && (
             <span>· {task.last_score}/10</span>
           )}

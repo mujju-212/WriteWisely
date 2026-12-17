@@ -247,15 +247,22 @@ function QuizSection({ questions, progress, levelId, onComplete, onProceed }) {
   const [result, setResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const alreadyDone = progress?.quiz_completed;
+  const [submitError, setSubmitError] = useState('');
   const allAnswered = questions.length > 0 && Object.keys(answers).length === questions.length;
 
   const handleSubmit = async () => {
     setSubmitting(true);
-    const formatted = Object.entries(answers).map(([qId, selected]) => ({ question_id: qId, selected }));
-    const res = await submitQuiz(levelId, formatted).catch(() => null);
-    setResult(res);
-    setSubmitting(false);
-    if (res?.passed) onComplete?.(res);
+    setSubmitError('');
+    try {
+      const formatted = Object.entries(answers).map(([qId, selected]) => ({ question_id: qId, selected }));
+      const res = await submitQuiz(levelId, formatted);
+      setResult(res);
+      if (res?.passed) onComplete?.(res);
+    } catch (err) {
+      setSubmitError(err?.message || 'Could not submit your quiz right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const missedNums = result?.results
@@ -353,10 +360,17 @@ function QuizSection({ questions, progress, levelId, onComplete, onProceed }) {
           )}
         </div>
       ) : (
-        <button onClick={handleSubmit} disabled={!allAnswered || submitting}
+        <>
+          {submitError && (
+            <div role="alert" style={{ background: 'var(--ww-danger-soft)', border: '1px solid var(--ww-danger-border)', color: 'var(--ww-danger)', borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem', fontWeight: 600, marginBottom: 10 }}>
+              {submitError}
+            </div>
+          )}
+          <button onClick={handleSubmit} disabled={!allAnswered || submitting}
           style={{ width: '100%', padding: '13px', background: allAnswered ? WW : 'var(--ww-surface-subtle)', color: allAnswered ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: allAnswered && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s', marginTop: 4 }}>
           {submitting ? <><Loader2 style={{ width: 15, height: 15, animation: 'spin 0.7s linear infinite' }} /> Submitting...</> : allAnswered ? 'Submit Quiz →' : `Answer all ${questions.length} questions to submit`}
-        </button>
+          </button>
+        </>
       )}
     </div>
   );
@@ -367,6 +381,7 @@ function AssignmentSection({ lesson, progress, levelId, onComplete, onLevelCompl
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const alreadySubmitted = progress?.assignment_submitted;
 
   // Build a prompt from the actual assignment structure
@@ -377,10 +392,16 @@ function AssignmentSection({ lesson, progress, levelId, onComplete, onLevelCompl
   const handleSubmit = async () => {
     if (text.trim().length < 20) return;
     setSubmitting(true);
-    const res = await submitAssignment(levelId, text).catch(() => null);
-    setResult(res);
-    setSubmitting(false);
-    if (res) onComplete(res);
+    setSubmitError('');
+    try {
+      const res = await submitAssignment(levelId, text);
+      setResult(res);
+      if (res) onComplete(res);
+    } catch (err) {
+      setSubmitError(err?.message || 'Could not submit your assignment right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (alreadySubmitted && !result) {
@@ -434,13 +455,18 @@ function AssignmentSection({ lesson, progress, levelId, onComplete, onLevelCompl
             onChange={(e) => setText(e.target.value)}
             placeholder="Write your answers here..."
             rows={6}
-            style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: `1.5px solid ${text.length >= 20 ? WW : '#E5E7EB'}`, fontSize: '0.875rem', fontFamily: 'inherit', color: 'var(--ww-text)', resize: 'vertical', outline: 'none', transition: 'border-color 0.2s', lineHeight: 1.7, boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: `1.5px solid ${text.length >= 20 ? WW : 'var(--ww-border)'}`, background: 'var(--ww-surface)', fontSize: '0.875rem', fontFamily: 'inherit', color: 'var(--ww-text)', resize: 'vertical', outline: 'none', transition: 'border-color 0.2s', lineHeight: 1.7, boxSizing: 'border-box' }}
             onFocus={(e) => { e.target.style.borderColor = WW; e.target.style.boxShadow = `0 0 0 3px ${WW_LIGHT}`; }}
-            onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = text.length >= 20 ? WW : '#E5E7EB'; }}
+            onBlur={(e) => { e.target.style.boxShadow = 'none'; e.target.style.borderColor = text.length >= 20 ? WW : 'var(--ww-border)'; }}
           />
-          <p style={{ fontSize: '0.72rem', color: text.length >= 20 ? '#16A34A' : '#9CA3AF', marginTop: 4, marginBottom: 12 }}>
+          <p style={{ fontSize: '0.72rem', color: text.length >= 20 ? '#16A34A' : 'var(--ww-text-muted)', marginTop: 4, marginBottom: 12 }}>
             {text.length} characters {text.length < 20 ? `(${20 - text.length} more needed)` : 'Ready to submit'}
           </p>
+          {submitError && (
+            <div role="alert" style={{ background: 'var(--ww-danger-soft)', border: '1px solid var(--ww-danger-border)', color: 'var(--ww-danger)', borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem', fontWeight: 600, marginBottom: 10 }}>
+              {submitError}
+            </div>
+          )}
           <button onClick={handleSubmit} disabled={text.length < 20 || submitting}
             style={{ width: '100%', padding: '13px', background: text.length >= 20 ? WW : 'var(--ww-surface-subtle)', color: text.length >= 20 ? 'var(--ww-ground)' : 'var(--ww-ink-muted)', border: 'none', borderRadius: 12, fontSize: '0.9rem', fontWeight: 700, cursor: text.length >= 20 && !submitting ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', transition: 'all 0.2s' }}>
             {submitting ? <><Loader2 style={{ width: 15, height: 15, animation: 'spin 0.7s linear infinite' }} /> Grading with AI...</> : 'Submit Assignment →'}
@@ -489,6 +515,7 @@ export default function Lesson({ levelId, onBack, onProgressUpdate }) {
   const [step, setStep] = useState(0);
   const [completed, setCompleted] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -520,11 +547,17 @@ export default function Lesson({ levelId, onBack, onProgressUpdate }) {
 
   const completeLesson = async () => {
     setSaving(true);
-    const res = await markLessonRead(levelId).catch(() => null);
-    setSaving(false);
-    setCompleted((p) => p.includes(0) ? p : [...p, 0]);
-    onProgressUpdate?.(res);
-    setStep(1);
+    setActionError('');
+    try {
+      const res = await markLessonRead(levelId);
+      setCompleted((p) => p.includes(0) ? p : [...p, 0]);
+      onProgressUpdate?.(res);
+      setStep(1);
+    } catch (err) {
+      setActionError(err?.message || 'Could not save lesson progress right now. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const completeQuiz = (res) => {
