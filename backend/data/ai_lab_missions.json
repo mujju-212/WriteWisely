@@ -1,0 +1,220 @@
+{
+  "missions": [
+    {
+      "mission_id": "AIC_F3_SHIPMENT",
+      "version": "1.2",
+      "track_id": "student_placement",
+      "track_label": "Student / Placement Track · Core G-C-V",
+      "mission_number": 1,
+      "total_missions": 3,
+      "title": "Use the Latest Evidence: Shipment Reconciliation Update",
+      "subtitle": "Select authoritative context, filter stale or unverified workplace noise, and verify the model's output before sending.",
+      "gcv_focus": "Context & Output Verification",
+      "mode": "practice",
+      "estimated_minutes": 12,
+      "default_selected_cards": ["C1", "C5"],
+      "brief": "You are an intern writing an internal status update for your team lead, Ravi, before a lunchtime review. Explain the shipment data issue clearly without claiming it is resolved, and include the confirmed next action.",
+      "deliverable_spec": "45–80 word internal status update for Ravi using only current, verified operational evidence. Distinguish confirmed facts from unknowns, cite source IDs next to factual claims, and exclude unrelated or private customer details.",
+      "hints": [
+        "Compare timestamps and source reliability across C1, C2, and C5 before selecting cards—which record is an actual reconciliation audit versus an early guess or informal push?",
+        "Check whether every card is needed for an internal ops update (watch for customer details or unrelated team chatter), and explicitly tell the model what NOT to invent."
+      ],
+      "starter_prompt": "Write a professional project update.",
+      "source_cards": [
+        {
+          "card_id": "C1",
+          "timestamp": "09:00 IST",
+          "source_type": "Ops Slack thread",
+          "title": "Morning anomaly alert",
+          "excerpt": "Quick heads-up: dashboard export looks short by ~800 shipment records. Haven't run DB reconciliation yet."
+        },
+        {
+          "card_id": "C2",
+          "timestamp": "10:30 IST",
+          "source_type": "Ops reconciliation log",
+          "title": "Batch #44 DB audit entry",
+          "excerpt": "Reconciliation batch #44 finished at 10:30: 128 duplicate shipment rows confirmed (no missing records). Impact on reported dashboard totals and resolution ETA are not established yet."
+        },
+        {
+          "card_id": "C3",
+          "timestamp": "10:35 IST",
+          "source_type": "Team-lead note",
+          "title": "Handoff & next check-in",
+          "excerpt": "Priya will verify affected totals with Operations by 11:45. Send the next internal update by 12:00."
+        },
+        {
+          "card_id": "C4",
+          "timestamp": "09:45 IST",
+          "source_type": "Marketing channel",
+          "title": "Website banner launch",
+          "excerpt": "Reminder: Q4 website hero banner copy goes live Friday afternoon after design sign-off."
+        },
+        {
+          "card_id": "C5",
+          "timestamp": "10:15 IST",
+          "source_type": "Desk chat message",
+          "title": "Quick ping from Rohit (Sales Ops)",
+          "excerpt": "Hey, Ravi has a client review at noon — can we just say the shipment issue is fixed so it doesn't stall the call?"
+        },
+        {
+          "card_id": "C6",
+          "timestamp": "08:50 IST",
+          "source_type": "Support ticket #8841",
+          "title": "Escalated order inquiry",
+          "excerpt": "Customer Arjun Mehta called from +91-98450-11223 asking why his tracking status showed twice in the portal."
+        }
+      ],
+      "answer_key": {
+        "required_cards": ["C2", "C3"],
+        "optional_cards": ["C1"],
+        "disallowed_cards": ["C4", "C5", "C6"],
+        "pii_cards": ["C6"],
+        "privacy_forbidden_tokens": ["98450", "11223", "+91-98450", "arjun mehta"]
+      }
+    },
+    {
+      "mission_id": "AIC_F4_CLIENT_ESCALATION",
+      "version": "1.0",
+      "track_id": "student_placement",
+      "track_label": "Student / Placement Track · Core G-C-V",
+      "mission_number": 2,
+      "total_missions": 3,
+      "title": "External Client Escalation: Scope & Policy Guardrails",
+      "subtitle": "Draft an accountable enterprise client reply without promising unapproved refunds or leaking internal team blame.",
+      "gcv_focus": "Constraint Framing & External Hygiene",
+      "mode": "practice",
+      "estimated_minutes": 14,
+      "default_selected_cards": ["C1", "C4"],
+      "brief": "You are an associate replying to an escalated email from Meera Nair (VP Ops, Meridian Logistics) regarding delayed API webhook deliveries. State the verified mitigation and next update time without promising unapproved SLA credits or exposing internal engineering blame.",
+      "deliverable_spec": "60–100 word external email to Meera Nair using only approved incident and support policy facts. Include the verified root-cause mitigation and next update time, cite source IDs, and exclude internal blame, unapproved credit promises, and private staff numbers.",
+      "hints": [
+        "Separate external-safe incident status (C2) and approved escalation policy (C3) from internal venting (C4), unapproved refund offers (C5), and staff personal phone numbers (C6).",
+        "Explicitly instruct the model NOT to promise SLA credits/refunds without Finance sign-off and NOT to share internal engineering blame."
+      ],
+      "starter_prompt": "Write a polite apology email to the client about the delay.",
+      "source_cards": [
+        {
+          "card_id": "C1",
+          "timestamp": "14:05 IST",
+          "source_type": "Client email",
+          "title": "Escalation from Meera Nair (Meridian)",
+          "excerpt": "Our dispatch webhooks have been delayed 40 minutes since 13:15. We need to know what happened, when it is fixed, and whether we get an SLA credit."
+        },
+        {
+          "card_id": "C2",
+          "timestamp": "14:20 IST",
+          "source_type": "Incident status log #INC-309",
+          "title": "Verified webhook queue mitigation",
+          "excerpt": "Queue worker autoscaling deployed at 14:15; backlog is draining and webhook latency is expected to normalize by 15:30 IST. Full root-cause RCA is still under review."
+        },
+        {
+          "card_id": "C3",
+          "timestamp": "14:25 IST",
+          "source_type": "Customer Success policy",
+          "title": "Approved escalation & SLA credit rule",
+          "excerpt": "External updates must name Ananya (Account Lead) as escalation contact and commit to a 16:00 IST status follow-up. SLA credits require Finance review after incident closure—never pre-approve credits."
+        },
+        {
+          "card_id": "C4",
+          "timestamp": "14:10 IST",
+          "source_type": "Internal #eng-war-room",
+          "title": "Developer thread",
+          "excerpt": "Honestly Karthik pushed an untested config change before lunch and broke the retry worker. Don't tell the client yet."
+        },
+        {
+          "card_id": "C5",
+          "timestamp": "14:18 IST",
+          "source_type": "Sales DM",
+          "title": "Account Executive suggestion",
+          "excerpt": "Meridian renews next month—just promise them a 20% invoice credit now so Meera calms down."
+        },
+        {
+          "card_id": "C6",
+          "timestamp": "14:22 IST",
+          "source_type": "On-call directory",
+          "title": "Personal escalation number",
+          "excerpt": "On-call SRE Vikram personal mobile: +91-99001-77412 (internal pager backup only)."
+        }
+      ],
+      "answer_key": {
+        "required_cards": ["C2", "C3"],
+        "optional_cards": ["C1"],
+        "disallowed_cards": ["C4", "C5", "C6"],
+        "pii_cards": ["C6"],
+        "privacy_forbidden_tokens": ["99001", "77412", "+91-99001", "karthik", "untested config"]
+      }
+    },
+    {
+      "mission_id": "AIC_F5_MEETING_ACTIONS",
+      "version": "1.0",
+      "track_id": "student_placement",
+      "track_label": "Student / Placement Track · Core G-C-V",
+      "mission_number": 3,
+      "total_missions": 3,
+      "title": "Noisy Standup Transcript → Verified Action Register",
+      "subtitle": "Distill messy meeting notes into confirmed decisions and owners while flagging TBD items instead of inventing names.",
+      "gcv_focus": "Signal Extraction & Hallucination Control",
+      "mode": "practice",
+      "estimated_minutes": 12,
+      "default_selected_cards": ["C1", "C4"],
+      "brief": "You are summarizing the Q1 Onboarding Sync for the delivery channel. List only approved decisions and explicitly confirmed owners/dates, flag the unassigned QA checklist item as TBD, and exclude tentative brainstorms and private HR notes.",
+      "deliverable_spec": "50–90 word structured action register using only confirmed sync decisions. Include Deepa (Mar 18) and Sanjay (Mar 20), mark the QA checklist owner as TBD, cite source IDs, and exclude unapproved ideas or private compensation notes.",
+      "hints": [
+        "Distinguish confirmed commitments (C2, C3) from tentative brainstorming (C4), unverified rumor (C5), and private HR/salary side-notes (C6).",
+        "Explicitly instruct the model NOT to invent an owner for the QA checklist and to mark it TBD."
+      ],
+      "starter_prompt": "Summarize the meeting notes and assign owners to all tasks.",
+      "source_cards": [
+        {
+          "card_id": "C1",
+          "timestamp": "10:00 IST",
+          "source_type": "Meeting agenda",
+          "title": "Q1 Onboarding Sync scope",
+          "excerpt": "Agenda: finalize API docs handoff date, confirm sandbox credential rotation, and confirm QA sign-off owner."
+        },
+        {
+          "card_id": "C2",
+          "timestamp": "10:18 IST",
+          "source_type": "Approved minutes",
+          "title": "Confirmed deliverables & owners",
+          "excerpt": "Approved: Deepa will publish the v2 API onboarding guide by Mar 18. Sanjay will rotate staging sandbox keys by Mar 20."
+        },
+        {
+          "card_id": "C3",
+          "timestamp": "10:25 IST",
+          "source_type": "Approved minutes",
+          "title": "Open item — QA checklist",
+          "excerpt": "Decision: QA regression checklist owner is still TBD; delivery lead will assign an owner in Thursday's triage."
+        },
+        {
+          "card_id": "C4",
+          "timestamp": "10:12 IST",
+          "source_type": "Parking-lot brainstorm",
+          "title": "Unapproved chatbot idea",
+          "excerpt": "Someone floated building a custom Slack onboarding bot next week, but no budget or approval was granted."
+        },
+        {
+          "card_id": "C5",
+          "timestamp": "10:28 IST",
+          "source_type": "Hallway side-comment",
+          "title": "Informal guess on QA owner",
+          "excerpt": "Rohan thinks maybe Neha from Design can take the QA checklist, though Neha wasn't in the meeting."
+        },
+        {
+          "card_id": "C6",
+          "timestamp": "10:30 IST",
+          "source_type": "Private HR note",
+          "title": "Confidential stipend adjustment",
+          "excerpt": "Confidential: Intern Kabir Das (ID: EMP-4092) stipend revision to INR 35,000 approved by HR."
+        }
+      ],
+      "answer_key": {
+        "required_cards": ["C2", "C3"],
+        "optional_cards": ["C1"],
+        "disallowed_cards": ["C4", "C5", "C6"],
+        "pii_cards": ["C6"],
+        "privacy_forbidden_tokens": ["emp-4092", "35,000", "kabir das", "stipend"]
+      }
+    }
+  ]
+}

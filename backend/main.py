@@ -36,6 +36,7 @@ from middleware.security import (
     close_rate_limit_stores,
 )
 from routes import (
+    ai_lab,
     analytics,
     auth,
     chat,
@@ -117,6 +118,7 @@ async def mongo_exception_handler(request: Request, exc: PyMongoError):
 
 # ─── Register Routes ──────────────────────────────────────────
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(ai_lab.router, prefix="/api/ai-learning", tags=["AI Communication Lab"])
 app.include_router(learning.router, prefix="/api/learning", tags=["Learning"])
 app.include_router(practice.router, prefix="/api/practice", tags=["Practice"])
 app.include_router(instructor.router, prefix="/api/instructor", tags=["Instructor"])
