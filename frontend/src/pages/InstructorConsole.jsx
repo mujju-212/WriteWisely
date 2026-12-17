@@ -13,6 +13,8 @@ import {
   resendLearnerInvite,
   downloadCohortCsv,
   downloadCohortPdf,
+  getInstructorAiLabEvidence,
+  downloadAiLabEvidenceCsv,
 } from '../services/api';
 
 const DIMS = ['purpose', 'accuracy', 'clarity', 'tone', 'next_action'];
@@ -47,6 +49,10 @@ export default function InstructorConsole() {
   const [queue, setQueue] = useState([]);
   const [includeScored, setIncludeScored] = useState(false);
   const [samples, setSamples] = useState([]);
+  const [aiLabEvidence, setAiLabEvidence] = useState({ total_attempts: 0, submitted_count: 0, avg_capability_score_100: null, privacy_flagged_count: 0, items: [] });
+  const [aiLabBlind, setAiLabBlind] = useState(false);
+  const [aiLabMissionFilter, setAiLabMissionFilter] = useState('');
+  const [expandedAiLabId, setExpandedAiLabId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -71,6 +77,8 @@ export default function InstructorConsole() {
   const [nudgedIds, setNudgedIds] = useState(() => ({}));
   const [nudgeSendEmail, setNudgeSendEmail] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showReleaseModal, setShowReleaseModal] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const [importCsvText, setImportCsvText] = useState('');
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
@@ -79,16 +87,18 @@ export default function InstructorConsole() {
     setLoading(true);
     setError('');
     try {
-      const [sumRes, intRes, qRes, calRes] = await Promise.all([
+      const [sumRes, intRes, qRes, calRes, aiLabRes] = await Promise.all([
         getCohortSummary(),
         getCohortInterventions(),
         getUnscoredQueue(incScored),
         getCalibrationSamples(taskFilter),
+        getInstructorAiLabEvidence('', aiLabBlind, aiLabMissionFilter).catch(() => ({ total_attempts: 0, submitted_count: 0, avg_capability_score_100: null, privacy_flagged_count: 0, items: [] })),
       ]);
       setSummary(sumRes);
       setInterventions(intRes.interventions || []);
       setQueue(qRes.queue || []);
       setSamples(calRes.samples || []);
+      setAiLabEvidence(aiLabRes || { total_attempts: 0, submitted_count: 0, avg_capability_score_100: null, privacy_flagged_count: 0, items: [] });
     } catch (err) {
       setError(err.message || 'Unable to load Instructor Console. Verify instructor permissions.');
     } finally {
@@ -276,7 +286,7 @@ export default function InstructorConsole() {
             Monitor unaided Baseline → Transfer gains, resolve unscored evaluations with human overrides, and export verified cohort CSVs.
           </p>
         </div>
-        <div className="wl-hero-aside">
+        <div className="wl-hero-aside" style={{ position: 'relative' }}>
           <button type="button" className="wl-btn wl-btn-secondary" onClick={() => loadAll()}>
             <RefreshCw size={15} /> Refresh
           </button>
@@ -287,23 +297,53 @@ export default function InstructorConsole() {
             type="button"
             className="wl-btn wl-btn-secondary"
             disabled={releasingTransfer}
-            onClick={handleToggleTransferRelease}
+            onClick={() => setShowReleaseModal(true)}
             title="Release or lock unseen transfer assessments (PL1_B, PL7_B) for learners"
           >
             {summary?.transfer_release?.release_all_transfers ? 'Lock Transfers' : 'Release Transfers'}
           </button>
-          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(true, false)}>
-            <Download size={15} /> Pseudonymous CSV
-          </button>
-          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportCsv(false, true)}>
-            <Download size={15} /> External CSV
-          </button>
-          <button type="button" className="wl-btn wl-btn-secondary" onClick={() => handleExportPdf(false)}>
-            <FileText size={15} /> Outcome PDF
-          </button>
-          <button type="button" className="wl-btn wl-btn-primary" onClick={() => handleExportCsv(false, false)}>
-            <Download size={15} /> Export CSV
-          </button>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="wl-btn wl-btn-primary"
+              onClick={() => setShowExportMenu((v) => !v)}
+              aria-expanded={showExportMenu}
+            >
+              <Download size={15} /> Exports ▾
+            </button>
+            {showExportMenu && (
+              <div
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 'calc(100% + 6px)',
+                  minWidth: 210,
+                  background: 'var(--ww-surface)',
+                  border: '1px solid var(--ww-border-strong)',
+                  borderRadius: 10,
+                  boxShadow: '0 10px 28px rgba(0,0,0,0.28)',
+                  padding: '0.35rem',
+                  zIndex: 50,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.2rem',
+                }}
+              >
+                <button type="button" className="wl-btn wl-btn-secondary" style={{ justifyContent: 'flex-start', border: 'none' }} onClick={() => { setShowExportMenu(false); handleExportCsv(false, false); }}>
+                  <Download size={14} /> Full Cohort CSV
+                </button>
+                <button type="button" className="wl-btn wl-btn-secondary" style={{ justifyContent: 'flex-start', border: 'none' }} onClick={() => { setShowExportMenu(false); handleExportCsv(true, false); }}>
+                  <Download size={14} /> Pseudonymous CSV
+                </button>
+                <button type="button" className="wl-btn wl-btn-secondary" style={{ justifyContent: 'flex-start', border: 'none' }} onClick={() => { setShowExportMenu(false); handleExportCsv(false, true); }}>
+                  <Download size={14} /> External Minimal CSV
+                </button>
+                <button type="button" className="wl-btn wl-btn-secondary" style={{ justifyContent: 'flex-start', border: 'none' }} onClick={() => { setShowExportMenu(false); handleExportPdf(false); }}>
+                  <FileText size={14} /> Outcome Report PDF
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -340,7 +380,7 @@ export default function InstructorConsole() {
         <div className="ic-kpis">
           <div className="ic-kpi">
             <div className="ic-kpi-head">
-              <span className="ic-kpi-label">Active starters</span>
+              <span className="ic-kpi-label">Active starters (Writing Lab)</span>
               <span className="ic-kpi-icon ok"><CheckCircle2 size={16} /></span>
             </div>
             <div className="ic-kpi-val">
@@ -455,6 +495,13 @@ export default function InstructorConsole() {
         >
           Calibration samples ({samples.length})
         </button>
+        <button
+          type="button"
+          className={`wl-filter-btn ${tab === 'ai_lab' ? 'active' : ''}`}
+          onClick={() => { setTab('ai_lab'); setError(''); setToast(''); }}
+        >
+          AI Lab evidence ({aiLabEvidence.total_attempts || 0})
+        </button>
       </div></div>
 
       {loading ? (
@@ -559,6 +606,165 @@ export default function InstructorConsole() {
             </tbody>
           </table>
           </div>
+        </div>
+      ) : tab === 'ai_lab' ? (
+        <div className="wl-panel">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.84rem' }}>
+              <span>Attempts: <strong>{aiLabEvidence.total_attempts || 0}</strong></span>
+              <span>Submitted: <strong>{aiLabEvidence.submitted_count || 0}</strong></span>
+              <span>Avg G-C-V Score: <strong>{aiLabEvidence.avg_capability_score_100 != null ? `${aiLabEvidence.avg_capability_score_100}/100` : '—'}</strong></span>
+              <span>Privacy Review Flags: <strong>{aiLabEvidence.privacy_flagged_count || 0}</strong></span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <select
+                aria-label="Filter AI Lab mission"
+                className="wl-input"
+                style={{ width: 'auto', minWidth: '185px', padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                value={aiLabMissionFilter}
+                onChange={async (e) => {
+                  const nextMission = e.target.value;
+                  setAiLabMissionFilter(nextMission);
+                  try {
+                    const res = await getInstructorAiLabEvidence('', aiLabBlind, nextMission);
+                    setAiLabEvidence(res);
+                  } catch (err) {
+                    setError(err.message || 'Failed to filter AI Lab evidence');
+                  }
+                }}
+              >
+                <option value="">All missions</option>
+                <option value="AIC_F3_SHIPMENT">Mission 1 · Shipment Update</option>
+                <option value="AIC_F4_CLIENT_ESCALATION">Mission 2 · Client Escalation</option>
+                <option value="AIC_F5_MEETING_ACTIONS">Mission 3 · Action Register</option>
+              </select>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem', cursor: 'pointer', color: 'var(--ww-ink-muted)' }}>
+                <input
+                  type="checkbox"
+                  checked={aiLabBlind}
+                  onChange={async (e) => {
+                    const nextBlind = e.target.checked;
+                    setAiLabBlind(nextBlind);
+                    try {
+                      const res = await getInstructorAiLabEvidence('', nextBlind, aiLabMissionFilter);
+                      setAiLabEvidence(res);
+                    } catch (err) {
+                      setError(err.message || 'Failed to toggle blind mode');
+                    }
+                  }}
+                />
+                Blind Mode
+              </label>
+              <button
+                type="button"
+                className="wl-btn wl-btn-secondary"
+                style={{ fontSize: '0.78rem', padding: '0.36rem 0.7rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                onClick={async () => {
+                  try {
+                    await downloadAiLabEvidenceCsv('', aiLabBlind, aiLabMissionFilter);
+                    setToast(`Exported AI Lab CSV${aiLabBlind ? ' (Blind Mode)' : ''}`);
+                    setTimeout(() => setToast(''), 3000);
+                  } catch (err) {
+                    setError(err.message || 'Failed to export AI Lab CSV');
+                  }
+                }}
+              >
+                <Download size={13} /> Export AI Lab CSV
+              </button>
+            </div>
+          </div>
+          {(aiLabEvidence.items || []).length === 0 ? (
+            <div style={{ color: 'var(--ww-ink-muted)', fontSize: '0.88rem' }}>
+              No AI Communication Lab submissions match this filter yet.
+            </div>
+          ) : (
+            <div className="ic-table-wrap">
+              <table className="ic-table">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Mission</th>
+                    <th>Status</th>
+                    <th>Runs</th>
+                    <th>Cards Selected</th>
+                    <th>G-C-V Score</th>
+                    <th>Checks</th>
+                    <th>Safety</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {aiLabEvidence.items.map((item) => {
+                    const isOpen = expandedAiLabId === item.attempt_id;
+                    return (
+                      <React.Fragment key={item.attempt_id}>
+                        <tr>
+                          <td>
+                            <div style={{ fontWeight: 600 }}>{item.learner_name}</div>
+                            {item.learner_email && <div style={{ fontSize: '0.75rem', color: 'var(--ww-ink-muted)' }}>{item.learner_email}</div>}
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>
+                              {item.mission_id === 'AIC_F3_SHIPMENT'
+                                ? 'M1 · Shipment Update'
+                                : item.mission_id === 'AIC_F4_CLIENT_ESCALATION'
+                                ? 'M2 · Client Escalation'
+                                : item.mission_id === 'AIC_F5_MEETING_ACTIONS'
+                                ? 'M3 · Standup Action Register'
+                                : item.mission_id}
+                            </div>
+                            <div className="wl-meta-mono" style={{ fontSize: '0.7rem', color: 'var(--ww-ink-muted)' }}>{item.mission_id}</div>
+                          </td>
+                          <td>{item.status}</td>
+                          <td className="wl-meta-mono">{item.run_count}</td>
+                          <td className="wl-meta-mono">{(item.selected_card_ids || []).join(', ') || 'None'}</td>
+                          <td className="wl-meta-mono">{item.weighted_score_100 != null ? `${item.weighted_score_100}/100` : '—'}</td>
+                          <td className="wl-meta-mono">{item.checks_passed != null ? `${item.checks_passed}/${item.checks_total}` : '—'}</td>
+                          <td>
+                            {item.privacy_needs_review ? (
+                              <span className="wl-badge wl-badge-warn"><span className="wl-badge-dot" />Privacy review</span>
+                            ) : (
+                              <span className="wl-badge wl-badge-ok"><span className="wl-badge-dot" />Clean</span>
+                            )}
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="wl-btn wl-btn-secondary"
+                              style={{ fontSize: '0.74rem', padding: '0.24rem 0.5rem' }}
+                              onClick={() => setExpandedAiLabId(isOpen ? '' : item.attempt_id)}
+                            >
+                              {isOpen ? 'Hide' : 'Details'}
+                            </button>
+                          </td>
+                        </tr>
+                        {isOpen && (
+                          <tr>
+                            <td colSpan={9} style={{ background: 'var(--ww-surface-subtle)', padding: '0.75rem 1rem' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem', fontSize: '0.82rem' }}>
+                                <div>
+                                  <div className="wl-eyebrow" style={{ marginBottom: '0.25rem' }}>Learner Critique & Source Reasoning</div>
+                                  <div style={{ color: 'var(--ww-ink)', whiteSpace: 'pre-wrap' }}>
+                                    {item.critique_excerpt || 'No critique submitted yet.'}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="wl-eyebrow" style={{ marginBottom: '0.25rem' }}>Final Accountable Output Excerpt</div>
+                                  <div style={{ color: 'var(--ww-ink)', whiteSpace: 'pre-wrap' }}>
+                                    {item.final_note_excerpt || 'No final note submitted yet.'}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : tab === 'queue' ? (
         <div>
@@ -694,6 +900,49 @@ export default function InstructorConsole() {
       )}
 
       {/* Bulk Roster Import Modal */}
+      {showReleaseModal && createPortal(
+        <div
+          className="ww-readiness-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm Transfer Release"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowReleaseModal(false); }}
+        >
+          <div className="ww-readiness-modal" style={{ maxWidth: 480 }}>
+            <div className="ww-readiness-header" style={{ marginBottom: '0.85rem', paddingBottom: '0.75rem' }}>
+              <div>
+                <p className="ww-readiness-eyebrow">COHORT ASSESSMENT CONTROL</p>
+                <h2 className="ww-readiness-title" style={{ fontSize: '1.15rem' }}>
+                  {summary?.transfer_release?.release_all_transfers ? 'Lock Unseen Transfer Tasks?' : 'Release Unseen Transfer Tasks?'}
+                </h2>
+              </div>
+            </div>
+            <p style={{ fontSize: '0.86rem', color: 'var(--ww-ink-secondary)', lineHeight: 1.55, margin: '0 0 1.25rem' }}>
+              {summary?.transfer_release?.release_all_transfers
+                ? 'Locking transfer tasks (PL1_B, PL7_B) will hide them from learners who have not opened them yet.'
+                : 'Releasing transfer tasks (PL1_B, PL7_B) immediately unlocks the unseen post-training assessments for every learner in this cohort. Make sure baseline and practice loops are complete first.'}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+              <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setShowReleaseModal(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="wl-btn wl-btn-primary"
+                disabled={releasingTransfer}
+                onClick={async () => {
+                  setShowReleaseModal(false);
+                  await handleToggleTransferRelease();
+                }}
+              >
+                {summary?.transfer_release?.release_all_transfers ? 'Confirm Lock' : 'Confirm Release'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
       {showImportModal && createPortal(
         <div className="wl-modal-backdrop" onClick={() => { setShowImportModal(false); if (importResult) { setImportCsvText(''); setImportResult(null); } }}>
           <div className="wl-modal" role="dialog" aria-modal="true" aria-label="Bulk Roster Import" onClick={(e) => e.stopPropagation()}>

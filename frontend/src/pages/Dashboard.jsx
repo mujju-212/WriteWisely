@@ -1,10 +1,11 @@
 import {
   FlaskConical, LayoutDashboard, GraduationCap, PenTool, FolderKanban,
   MessageSquare, BarChart3, SlidersHorizontal, Users, Sun, Moon,
-  Coins, Flame, LogOut, PanelLeftClose, PanelLeftOpen, BookOpen, Menu, X
+  Coins, Flame, LogOut, PanelLeftClose, PanelLeftOpen, BookOpen, Menu, X, Sparkles
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import './Dashboard.css';
 import { useDashboard } from '../hooks/useDashboard';
 const LearningHome = React.lazy(() => import('./LearningHome'));
@@ -14,6 +15,7 @@ const PracticeEditor = React.lazy(() => import('./PracticeEditor'));
 const Projects = React.lazy(() => import('./Projects'));
 const Analytics = React.lazy(() => import('./Analytics'));
 const WritingLab = React.lazy(() => import('./WritingLab'));
+const AiCommunicationLab = React.lazy(() => import('./AiCommunicationLab'));
 const InstructorConsole = React.lazy(() => import('./InstructorConsole'));
 import {
   fetchChatConversations,
@@ -33,6 +35,7 @@ import {
   updateSettings,
   exportUserData,
   deleteUserAccount,
+  getAiLabReadinessSummary,
 } from '../services/api';
 import NotificationBell from '../components/NotificationBell';
 import ProfileDropdown from '../components/ProfileDropdown';
@@ -84,6 +87,24 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   const { data, loading } = useDashboard();
   const [drills, setDrills] = useState([]);
   const [drillsLoading, setDrillsLoading] = useState(true);
+  const [readinessOpen, setReadinessOpen] = useState(false);
+  const [readinessLoading, setReadinessLoading] = useState(false);
+  const [readinessData, setReadinessData] = useState(null);
+  const [readinessError, setReadinessError] = useState('');
+
+  const handleOpenReadiness = async () => {
+    setReadinessOpen(true);
+    setReadinessLoading(true);
+    setReadinessError('');
+    try {
+      const res = await getAiLabReadinessSummary();
+      setReadinessData(res);
+    } catch (err) {
+      setReadinessError(err?.message || 'Could not load readiness summary.');
+    } finally {
+      setReadinessLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -103,6 +124,15 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   const weak    = data?.weak_areas  || [];
   const chart   = data?.accuracy_chart || [];
   const badges  = data?.badges      || { recent: [], next: null };
+  const aiLab   = data?.ai_lab_summary || {
+    missions_completed: 0,
+    missions_total: 3,
+    avg_score_100: null,
+    latest_score_100: null,
+    total_runs: 0,
+    saved_patterns: 0,
+    privacy_clean_rate_pct: null,
+  };
 
   const level   = st.level    || { current: '—', total: 30, change: '' };
   const credits = st.credits  || { total: '—', rank: '', change: '' };
@@ -507,7 +537,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     <span className={pillClass}>L{d.level_id} · {srcLabel}</span>
-                    {!d.unlocked && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Locked</span>}
+                    {!d.unlocked && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Lab preview</span>}
                   </div>
                   <p style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-dark)', margin: '0 0 2px' }}>{d.title}</p>
                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{d.reason}</p>
@@ -643,10 +673,175 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
     </div>
   );
 
+  /* ══════════ SECTION 3b — AI COMMUNICATION LAB & READINESS PROOF ══════════ */
+  const renderAiLabCard = () => (
+    <div className="ww-card" style={{ padding: '1.35rem 1.5rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem' }}>
+      <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+        <p style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px' }}>
+          AI Communication Lab · G-C-V Evidence
+        </p>
+        <h2 style={{ fontSize: '1.08rem', fontWeight: 750, color: 'var(--text-dark)', margin: '0 0 6px' }}>
+          {aiLab.missions_completed} / {aiLab.missions_total} Missions Verified
+          {aiLab.avg_score_100 != null ? ` · Avg ${aiLab.avg_score_100}/100` : ''}
+        </h2>
+        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
+          Ground prompts in source cards, critique AI outputs, and verify privacy before shipping.
+          {aiLab.saved_patterns > 0 ? ` ${aiLab.saved_patterns} saved prompt ${aiLab.saved_patterns === 1 ? 'pattern' : 'patterns'}` : ''}
+          {aiLab.privacy_clean_rate_pct != null ? ` · ${aiLab.privacy_clean_rate_pct}% privacy-clean` : ''}
+        </p>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <button
+          type="button"
+          className="ww-btn-secondary"
+          onClick={handleOpenReadiness}
+          data-testid="open-readiness-proof-btn"
+        >
+          <i className="fa-solid fa-file-shield" aria-hidden="true" />
+          Export Readiness Proof
+        </button>
+        <button
+          type="button"
+          className="ww-btn-primary"
+          onClick={() => setCurrentTab('ai_lab')}
+        >
+          {aiLab.missions_completed > 0 ? 'Continue AI Comm Lab →' : 'Start Mission 1 →'}
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderReadinessModal = () => {
+    if (!readinessOpen) return null;
+    const wl = readinessData?.writing_lab;
+    const al = readinessData?.ai_communication_lab;
+    return createPortal(
+      <div
+        className="ww-readiness-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Communication Readiness Proof"
+        onClick={(e) => { if (e.target === e.currentTarget) setReadinessOpen(false); }}
+      >
+        <div className="ww-readiness-modal">
+          <div className="ww-readiness-header">
+            <div>
+              <p className="ww-readiness-eyebrow">WRITEWISELY · COMMUNICATION READINESS PROOF</p>
+              <h2 className="ww-readiness-title">
+                {readinessData?.learner?.name || g.name}
+              </h2>
+              <p className="ww-readiness-meta">
+                Cohort: {readinessData?.learner?.cohort_id || 'default-pilot'}
+                {readinessData?.generated_at ? ` · Generated ${new Date(readinessData.generated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
+              </p>
+            </div>
+            <div className="ww-readiness-actions no-print">
+              <button type="button" className="wl-btn wl-btn-primary" onClick={() => window.print()}>
+                Print / Save PDF
+              </button>
+              <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setReadinessOpen(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+
+          {readinessLoading ? (
+            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ww-ink-muted)' }}>
+              Compiling verified evidence...
+            </div>
+          ) : readinessError ? (
+            <div role="alert" style={{ padding: '1rem', borderRadius: 10, background: 'var(--ww-danger-soft)', color: 'var(--ww-danger)', fontSize: '0.85rem' }}>
+              {readinessError}
+            </div>
+          ) : (
+            <div className="ww-readiness-body">
+              <div className="ww-readiness-grid">
+                <div className="ww-readiness-section">
+                  <h3>Human Writing Lab (Unaided Writing)</h3>
+                  <div className="ww-readiness-kpis">
+                    <div>
+                      <span className="ww-readiness-kpi-label">Scored Briefs</span>
+                      <strong>{wl?.scored_submissions ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="ww-readiness-kpi-label">Avg Score</span>
+                      <strong>{wl?.avg_score_10 != null ? `${wl.avg_score_10}/10` : '—'}</strong>
+                    </div>
+                    <div>
+                      <span className="ww-readiness-kpi-label">Revisions</span>
+                      <strong>{wl?.revisions_completed ?? 0}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="ww-readiness-section">
+                  <h3>AI Communication Lab (G-C-V Workflow)</h3>
+                  <div className="ww-readiness-kpis">
+                    <div>
+                      <span className="ww-readiness-kpi-label">Missions Verified</span>
+                      <strong>{al?.missions_completed ?? 0} / {al?.missions_total ?? 3}</strong>
+                    </div>
+                    <div>
+                      <span className="ww-readiness-kpi-label">Avg G-C-V Score</span>
+                      <strong>{al?.avg_score_100 != null ? `${al.avg_score_100}/100` : '—'}</strong>
+                    </div>
+                    <div>
+                      <span className="ww-readiness-kpi-label">Saved Playbook</span>
+                      <strong>{al?.saved_patterns ?? 0}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ww-readiness-table-wrap">
+                <h3>Verified AI Communication Missions</h3>
+                <table className="ww-readiness-table">
+                  <thead>
+                    <tr>
+                      <th>Mission</th>
+                      <th>Status</th>
+                      <th>G-C-V Score</th>
+                      <th>Checks</th>
+                      <th>Privacy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(al?.missions || []).map((m) => (
+                      <tr key={m.mission_id}>
+                        <td>
+                          <strong>M{m.mission_number}: {m.title}</strong>
+                        </td>
+                        <td style={{ textTransform: 'capitalize' }}>{String(m.status || 'not_started').replace('_', ' ')}</td>
+                        <td>{m.weighted_score_100 != null ? `${m.weighted_score_100}/100` : '—'}</td>
+                        <td>{m.checks_total ? `${m.checks_passed}/${m.checks_total}` : '—'}</td>
+                        <td>
+                          {m.status !== 'submitted'
+                            ? '—'
+                            : m.privacy_needs_review
+                            ? 'Needs Review'
+                            : 'Clean'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="ww-readiness-footnote">
+                Scores are separated by design: Human Writing Lab measures unaided workplace writing; AI Communication Lab measures Ground-Critique-Verify workflow discipline.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
   return (
     <div className="db-animate" style={{ maxWidth: 1320, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {renderGreeting()}
       {renderStatCards()}
+      {renderAiLabCard()}
       {renderContinueLearning()}
       {renderActivity()}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -656,6 +851,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
       {renderRecommendedDrills()}
       {renderChart()}
       {renderBadges()}
+      {renderReadinessModal()}
     </div>
   );
 }
@@ -961,9 +1157,9 @@ function ChatViewComp({
         </div>
         <div className="db-chat-input-bar">
           <input ref={fileInputRef} type="file" style={{display:'none'}} onChange={handleFileUpload}/>
-          <button className="db-chat-attach-btn" onClick={openFilePicker} title="Upload File"><i className="fa-solid fa-paperclip"></i></button>
+          <button type="button" className="db-chat-attach-btn" onClick={openFilePicker} title="Upload File" aria-label="Attach file"><i className="fa-solid fa-paperclip"></i></button>
           <input type="text" className="db-chat-input" placeholder="Type here..." value={chatInput} onChange={(e)=>setChatInput(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&sendMessage()} />
-          <button className="db-chat-send-btn" onClick={sendMessage} disabled={isChatSending}><i className="fa-solid fa-paper-plane"></i></button>
+          <button type="button" className="db-chat-send-btn" onClick={sendMessage} disabled={isChatSending} aria-label="Send message"><i className="fa-solid fa-paper-plane"></i></button>
         </div>
       </div>
       <div className={'db-history-panel'+(showHistory?'':' db-history-hidden')}>
@@ -1491,7 +1687,7 @@ const FONT_SIZE_MAP = {
 };
 
 const DASHBOARD_TABS = new Set([
-  'lab',
+  'lab', 'ai-lab',
   'instructor',
   'dashboard',
   'learning',
@@ -1532,8 +1728,15 @@ function Dashboard({ onLogout }) {
   const initialSettings = normalizeSettings(storedUser?.settings, initialTheme);
 
   const [currentTab, setCurrentTab] = useState(() => {
-    const saved = localStorage.getItem('ww_active_tab') || 'dashboard';
     const isStaff = ['instructor', 'admin'].includes((storedUser?.app_role || '').toLowerCase());
+    const p = (window.location.pathname || '').toLowerCase();
+    if (p.startsWith('/instructor')) return isStaff ? 'instructor' : 'lab';
+    if (p.startsWith('/ai-lab')) return 'ai-lab';
+    if (p.startsWith('/lab')) return 'lab';
+    if (p.startsWith('/analytics')) return 'analytics';
+    if (p.startsWith('/projects')) return 'projects';
+    if (p.startsWith('/settings')) return 'settings';
+    const saved = localStorage.getItem('ww_active_tab') || 'dashboard';
     if (saved === 'instructor' && !isStaff) return 'lab';
     return DASHBOARD_TABS.has(saved) ? saved : 'dashboard';
   });
@@ -1794,6 +1997,9 @@ function Dashboard({ onLogout }) {
 
   useEffect(() => {
     refreshProfileStats();
+    const onCreditsUpdated = () => refreshProfileStats();
+    window.addEventListener('ww:credits-updated', onCreditsUpdated);
+    return () => window.removeEventListener('ww:credits-updated', onCreditsUpdated);
   }, [refreshProfileStats]);
 
   const normalizeHistoryMessages = (data) => {
@@ -2441,6 +2647,7 @@ function Dashboard({ onLogout }) {
 
   const navItems = [
     { id: 'lab', label: 'Writing Lab', Icon: FlaskConical, section: 'Core', badge: '9' },
+    { id: 'ai-lab', label: 'AI Communication', Icon: Sparkles, badge: 'Beta' },
     { id: 'dashboard', label: 'Overview', Icon: LayoutDashboard },
     { id: 'learning', label: 'Learning Hub', Icon: GraduationCap, section: 'Learn & Practice', badge: '30' },
     { id: 'practice', label: 'Practice Panel', Icon: PenTool },
@@ -2488,6 +2695,13 @@ function Dashboard({ onLogout }) {
       return (
         <React.Suspense fallback={<div className="wl-panel">Loading Placement Writing Lab...</div>}>
           <WritingLab />
+        </React.Suspense>
+      );
+    }
+    if (currentTab === 'ai-lab') {
+      return (
+        <React.Suspense fallback={<div className="wl-panel">Loading AI Communication Lab...</div>}>
+          <AiCommunicationLab />
         </React.Suspense>
       );
     }
@@ -2765,9 +2979,11 @@ function Dashboard({ onLogout }) {
               {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
-            <div className="db-credits-badge">
-              <Coins size={13} strokeWidth={1.75} /> {credits.toLocaleString()} Credits
-            </div>
+            {_storedRole !== 'instructor' && _storedRole !== 'admin' && (
+              <div className="db-credits-badge">
+                <Coins size={13} strokeWidth={1.75} /> {credits.toLocaleString()} Credits
+              </div>
+            )}
             <NotificationBell
               isOpen={openPanel === 'notifications'}
               onToggle={() => togglePanel('notifications')}

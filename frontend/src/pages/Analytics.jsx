@@ -4,7 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ReferenceLine, ResponsiveContainer
 } from 'recharts';
-import { fetchAnalyticsOverview } from '../services/api';
+import { fetchAnalyticsOverview, getAiLabMissions } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import './Dashboard.css';
 
@@ -289,7 +289,7 @@ function Certificate({ cards }) {
       }}>
         <div style={{
           background: 'var(--ww-surface)', border: '1px solid var(--ww-border)',
-          color: '#fff',
+          color: 'var(--ww-ink)',
           padding: '1rem 1.25rem',
           display: 'flex',
           justifyContent: 'space-between',
@@ -301,7 +301,7 @@ function Certificate({ cards }) {
             </div>
             <div style={{ fontSize: '1rem', fontWeight: 700, marginTop: 2 }}>WriteWisely Analytics</div>
           </div>
-          <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--ww-surface-subtle)', border: '1px solid var(--ww-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <i className="fa-solid fa-award" style={{ fontSize: '0.95rem' }} />
           </div>
         </div>
@@ -346,7 +346,7 @@ function Certificate({ cards }) {
           </div>
         </div>
       </div>
-      <button className="ww-btn-secondary" onClick={download} style={{ width: '100%', marginTop: 12, justifyContent: 'center' }}>
+      <button type="button" className="wl-btn wl-btn-primary" onClick={download} style={{ width: '100%', marginTop: 12, justifyContent: 'center' }}>
         <i className="fa-solid fa-download" style={{ marginRight: 8 }} />
         Download Certificate
       </button>
@@ -363,24 +363,28 @@ export default function Analytics() {
   const [period, setPeriod] = useState('weekly');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [cache, setCache] = useState({});
+  const cacheRef = useRef({});
+  const [aiLabMissions, setAiLabMissions] = useState([]);
 
   const load = useCallback(async (p) => {
-    if (cache[p]) { setData(cache[p]); setLoading(false); return; }
+    if (cacheRef.current[p]) { setData(cacheRef.current[p]); setLoading(false); return; }
     setLoading(true);
     try {
       const res = await fetchAnalyticsOverview(p);
       setData(res);
-      setCache(prev => ({ ...prev, [p]: res }));
+      cacheRef.current[p] = res;
     } catch (e) {
       console.error('Analytics fetch failed:', e);
       setData(null);
     } finally {
       setLoading(false);
     }
-  }, [cache]);
+  }, []);
 
-  useEffect(() => { load(period); }, [period]);
+  useEffect(() => { load(period); }, [period, load]);
+  useEffect(() => {
+    getAiLabMissions().then((res) => setAiLabMissions(res?.missions || [])).catch(() => {});
+  }, []);
 
   /* Destructure safely */
   const cards     = data?.overview_cards     || {};
@@ -506,6 +510,41 @@ export default function Analytics() {
               </div>
             ))}
           </div>
+
+          {/* ═══ SECTION 1b: AI Communication Lab (G-C-V) ═════ */}
+          {(() => {
+            const ai = data?.ai_lab_summary || { missions_completed: 0, missions_total: 3, avg_score_100: null, total_runs: 0, saved_patterns: 0, privacy_clean_rate_pct: null };
+            return (
+              <SectionCard
+                title="AI Communication Lab (G-C-V)"
+                iconClass="fa-solid fa-shield-halved"
+                subtitle="Tracked separately from unaided Human Writing Lab scores"
+              >
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.85rem' }}>
+                  {[
+                    { label: 'Missions Verified', value: `${ai.missions_completed} / ${ai.missions_total}` },
+                    { label: 'Avg G-C-V Score', value: ai.avg_score_100 != null ? `${ai.avg_score_100}/100` : '—' },
+                    { label: 'Simulation Runs', value: String(ai.total_runs ?? 0) },
+                    { label: 'Saved Playbook', value: String(ai.saved_patterns ?? 0) },
+                    { label: 'Privacy Clean Rate', value: ai.privacy_clean_rate_pct != null ? `${ai.privacy_clean_rate_pct}%` : '—' },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      style={{
+                        background: 'var(--ww-surface-subtle)',
+                        border: '1px solid var(--ww-border)',
+                        borderRadius: 12,
+                        padding: '0.85rem 1rem',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>{item.label}</div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-dark)' }}>{item.value}</div>
+                    </div>
+                  ))}
+                </div>
+              </SectionCard>
+            );
+          })()}
 
           {/* ═══ SECTION 2: Accuracy Trend ════════════════════ */}
           <SectionCard title="Accuracy Over Time" iconClass="fa-solid fa-chart-line" subtitle="Your accuracy and practice performance trend">
