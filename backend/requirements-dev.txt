@@ -1,0 +1,3 @@
+-r requirements.txt
+mongomock-motor>=0.0.21
+pytest>=8.0.0

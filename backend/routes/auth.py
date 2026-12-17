@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from bson import ObjectId
 from datetime import datetime
 import json
+import re
 from pathlib import Path
 
 from config import (
@@ -81,7 +82,13 @@ async def signup(data: SignupRequest):
         else:
             raise HTTPException(status_code=403, detail="Invalid instructor invite code.")
 
-    cohort_id = (data.cohort_id or "default-pilot").strip()[:64] or "default-pilot"
+    raw_cohort = (data.cohort_id or "default-pilot").strip()[:64] or "default-pilot"
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", raw_cohort):
+        raise HTTPException(
+            status_code=400,
+            detail="Cohort ID must contain only letters, numbers, dots, underscores, or hyphens.",
+        )
+    cohort_id = raw_cohort
 
     if app_role == "learner" and PILOT_MAX_SEATS_PER_COHORT > 0:
         cohort_learner_count = await db.users.count_documents({
@@ -144,6 +151,8 @@ async def verify_otp_endpoint(data: OtpVerifyRequest):
     )
 
     user = await db.users.find_one({"email": email})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
     app_role = user.get("app_role", "learner")
     cohort_id = user.get("cohort_id", "default-pilot")
     token = create_jwt_token(str(user["_id"]), session_id, app_role=app_role, cohort_id=cohort_id)
@@ -345,6 +354,8 @@ async def update_profile(data: UpdateProfileRequest, user=Depends(get_current_us
 async def change_password(data: ChangePasswordRequest, user=Depends(get_current_user)):
     db = get_db()
     full_user = await db.users.find_one({"_id": ObjectId(user["id"])})
+    if not full_user:
+        raise HTTPException(status_code=404, detail="User not found")
 
     if not verify_password(data.current_password, full_user["password_hash"]):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
@@ -361,7 +372,14 @@ async def change_password(data: ChangePasswordRequest, user=Depends(get_current_
 @router.get("/assessment-questions")
 async def get_assessment_questions():
     try:
-        return _load_assessment_questions()
+        data = _load_assessment_questions()
+        return {
+            **data,
+            "questions": [
+                {k: v for k, v in q.items() if k not in {"correct", "explanation"}}
+                for q in data.get("questions", [])
+            ],
+        }
     except FileNotFoundError:
         raise HTTPException(status_code=500, detail="Assessment questions not found")
 
@@ -436,6 +454,8 @@ async def delete_account(data: DeleteAccountRequest, user=Depends(get_current_us
     db = get_db()
 
     full_user = await db.users.find_one({"_id": ObjectId(user["id"])})
+    if not full_user:
+        raise HTTPException(status_code=404, detail="User not found")
     if not verify_password(data.password, full_user["password_hash"]):
         raise HTTPException(status_code=400, detail="Incorrect password")
 
@@ -445,6 +465,10 @@ async def delete_account(data: DeleteAccountRequest, user=Depends(get_current_us
     await db.learning_progress.delete_many({"user_id": user_id})
     await db.error_patterns.delete_many({"user_id": user_id})
     await db.practice_records.delete_many({"user_id": user_id})
+    user_projects = await db.projects.find({"user_id": user_id}, {"_id": 1}).to_list(length=500)
+    project_ids = [proj["_id"] for proj in user_projects]
+    if project_ids:
+        await db.project_versions.delete_many({"project_id": {"$in": project_ids}})
     await db.projects.delete_many({"user_id": user_id})
     await db.chat_history.delete_many({"user_id": user_id})
     await db.badges.delete_many({"user_id": user_id})
@@ -453,9 +477,21 @@ async def delete_account(data: DeleteAccountRequest, user=Depends(get_current_us
     await db.weekly_stats.delete_many({"user_id": user_id})
     await db.monthly_stats.delete_many({"user_id": user_id})
     await db.training_data.delete_many({"metadata.user_id": user_id})
-    await db.chat_conversations.delete_many({"user_id": ObjectId(user_id)})
-    await db.chat_messages.delete_many({"user_id": ObjectId(user_id)})
-    await db.mentor_interactions.delete_many({"user_id": ObjectId(user_id)})
+    id_variants = [user_id, ObjectId(user_id)]
+    await db.chat_conversations.delete_many({"user_id": {"$in": id_variants}})
+    await db.chat_messages.delete_many({"user_id": {"$in": id_variants}})
+    await db.chat_documents.delete_many({"user_id": {"$in": id_variants}})
+    await db.mentor_interactions.delete_many({"user_id": {"$in": id_variants}})
+    await db.provider_invocations.delete_many({"user_id": {"$in": id_variants}})
+    await db.ai_lab_attempts.delete_many({"user_id": {"$in": id_variants}})
+    await db.ai_lab_runs.delete_many({"user_id": {"$in": id_variants}})
+    await db.ai_lab_patterns.delete_many({"user_id": {"$in": id_variants}})
+    await db.learning_interests.delete_many({"user_id": {"$in": id_variants}})
+    await db.daily_goals.delete_many({"user_id": {"$in": id_variants}})
+    await db.user_streaks.delete_many({"user_id": {"$in": id_variants}})
+    await db.user_interactions.delete_many({"user_id": {"$in": id_variants}})
+    if full_user and full_user.get("email"):
+        await db.otp_store.delete_many({"email": full_user["email"]})
 
     return {"message": "Account and associated writing data deleted successfully."}
 

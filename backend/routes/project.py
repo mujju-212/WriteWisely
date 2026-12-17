@@ -159,8 +159,9 @@ async def continue_writing(project_id: str, user=Depends(get_current_user)):
         enhancer = ProjectAIEnhancer(db, llm_service)
         
         continuation = await enhancer.continue_writing(
-            text=project.get("content", ""),
-            doc_type=project.get("doc_type", "other")
+            project_id=project_id,
+            current_text=project.get("content", ""),
+            style=project.get("doc_type", "professional"),
         )
         
         return {"continuation": continuation}

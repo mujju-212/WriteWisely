@@ -35,6 +35,7 @@ from config import (
 from middleware.auth_middleware import get_current_user
 from models.schemas import SubmitPracticeRequest
 from services import analytics_service
+from services.budget_service import reserve_provider_budget
 from services.checker_service import check_text
 from services.pattern_service import (
     add_credits,
@@ -222,12 +223,29 @@ async def get_templates(
             locked = False if is_pl else (t_level_order > user_level_order)
 
         if locked and is_transfer:
-            item["lock_reason"] = "Locked until your instructor releases this unseen transfer brief."
-            item["prompt"] = ""
-            item["description"] = "Locked unseen transfer assessment — your instructor will release this brief after practice."
-        elif not item.get("description"):
-            prompt_first = item.get("prompt", "").split("\n")[0]
-            item["description"] = prompt_first[:130] + ("..." if len(prompt_first) > 130 else "")
+            # Strict allowlisted DTO — never expose scenario, instructions, required_facts, or key_elements
+            item = {
+                "task_id": t["task_id"],
+                "title": t.get("title", "Unseen Transfer Assessment"),
+                "type": t.get("type", "general"),
+                "track": t.get("track", "placement_lab"),
+                "level": t.get("level", "beginner"),
+                "difficulty": t.get("difficulty", 1),
+                "task_mode": t.get("task_mode", "unaided"),
+                "pair_id": t.get("pair_id"),
+                "pair_role": t.get("pair_role"),
+                "estimated_minutes": t.get("estimated_minutes"),
+                "word_limit": t.get("word_limit"),
+                "lock_reason": "Locked until your instructor releases this unseen transfer brief.",
+                "prompt": "",
+                "description": "Locked unseen transfer assessment — your instructor will release this brief after practice.",
+            }
+        else:
+            for private_key in ("answer_key", "expected_claims", "grading_notes"):
+                item.pop(private_key, None)
+            if not item.get("description"):
+                prompt_first = item.get("prompt", "").split("\n")[0]
+                item["description"] = prompt_first[:130] + ("..." if len(prompt_first) > 130 else "")
 
         recs = records_by_task.get(item["task_id"], [])
         scored_recs = [r for r in recs if _is_scored_record(r)]
@@ -288,8 +306,12 @@ async def get_template(task_id: str, user=Depends(get_current_user)):
 
     scored_recs = [r for r in records if _is_scored_record(r)]
 
+    public_task = {
+        k: v for k, v in task.items()
+        if k not in {"answer_key", "expected_claims", "grading_notes"}
+    }
     return {
-        **task,
+        **public_task,
         "icon": _type_icon(task.get("type", "")),
         "times_done": len(records),
         "last_score": scored_recs[0].get("overall_score") if scored_recs else None,
@@ -440,28 +462,6 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         root_submission_id = parent_doc.get("root_submission_id") or parent_submission_id
         attempt_stage = "revision"
 
-    # ── Enforce hard LLM provider invocation budget ceilings (independent of accepted scores) ──
-    if PILOT_MAX_PROVIDER_CALLS_PER_LEARNER > 0:
-        learner_calls = await db.provider_invocations.count_documents({"user_id": user_id})
-        if learner_calls >= PILOT_MAX_PROVIDER_CALLS_PER_LEARNER:
-            raise HTTPException(
-                status_code=429,
-                detail=(
-                    f"Pilot AI evaluation call budget reached ({PILOT_MAX_PROVIDER_CALLS_PER_LEARNER} calls). "
-                    "Please contact your instructor to continue."
-                ),
-            )
-    if PILOT_MAX_PROVIDER_CALLS_PER_COHORT > 0 and cohort_id:
-        cohort_calls = await db.provider_invocations.count_documents({"cohort_id": cohort_id})
-        if cohort_calls >= PILOT_MAX_PROVIDER_CALLS_PER_COHORT:
-            raise HTTPException(
-                status_code=429,
-                detail=(
-                    f"Cohort AI evaluation call ceiling reached ({PILOT_MAX_PROVIDER_CALLS_PER_COHORT} calls). "
-                    "Please ask your instructor to review remaining drafts manually."
-                ),
-            )
-
     # ── Enforce per-learner pilot scored review cap ──
     if PILOT_MAX_REVIEWS_PER_LEARNER > 0:
         scored_review_count = await db.practice_records.count_documents({
@@ -478,15 +478,17 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
                 ),
             )
 
-    # Reserve provider invocation slot BEFORE calling the LLM so failed/unscored attempts still count against spend ceiling
-    invocation_res = await db.provider_invocations.insert_one({
-        "user_id": user_id,
-        "cohort_id": cohort_id,
-        "task_id": data.task_id,
-        "status": "reserved",
-        "created_at": datetime.utcnow(),
-    })
-    invocation_id = invocation_res.inserted_id
+    # Atomically reserve provider invocation slot BEFORE calling the LLM (no TOCTOU race)
+    reservation = await reserve_provider_budget(
+        db,
+        user_id=user_id,
+        cohort_id=cohort_id,
+        scope="writing_lab",
+        task_id=data.task_id,
+        max_learner_calls=PILOT_MAX_PROVIDER_CALLS_PER_LEARNER,
+        max_cohort_calls=PILOT_MAX_PROVIDER_CALLS_PER_COHORT,
+    )
+    invocation_id = reservation["invocation_id"]
 
     # ── Evaluate submission (NO silent fake 5.0 fallback!) ──
     if is_placement_lab:

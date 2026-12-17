@@ -84,7 +84,22 @@ DEFAULT_SPELLING_HINTS = {
 }
 
 TECH_ACRONYM_WHITELIST = frozenset({
-    "api", "apis", "etl", "http", "https", "sftp", "uat", "eta", "sla", "sql",
+    "writewisely", "api", "apis", "etl", "http", "https", "sftp", "uat", "eta", "sla", "sql",
+    # Indian English foods, honorifics, common surnames, cities, campus & workplace terms
+    "masala", "dosa", "idli", "sambar", "chutney", "biryani", "paneer", "chai", "roti",
+    "paratha", "poha", "upma", "samosa", "lassi", "thali", "dal", "raita", "filter",
+    "ms", "mr", "mrs", "dr", "prof", "shri", "smt",
+    "mehta", "nair", "sharma", "verma", "patel", "iyer", "reddy", "gupta", "singh",
+    "kumar", "rao", "desai", "joshi", "kulkarni", "menon", "bhat", "kapoor", "malhotra",
+    "banerjee", "chatterjee", "mukherjee", "das", "bose", "pillai", "shetty", "hegde",
+    "agarwal", "jain", "mishra", "tiwari", "pandey", "sinha", "saxena", "priya", "aarav",
+    "rohan", "ananya", "aditya", "arjun", "kavya", "diya", "vikram", "sanjay", "deepak",
+    "bengaluru", "bangalore", "mumbai", "hyderabad", "chennai", "pune", "kolkata",
+    "ahmedabad", "jaipur", "kochi", "noida", "gurugram", "gurgaon", "indore", "mysuru",
+    "rupees", "rupee", "lakhs", "lakh", "crores", "crore", "upi", "gst", "aadhaar",
+    "razorpay", "zomato", "swiggy", "flipkart", "infosys", "wipro", "tcs", "paytm",
+    "cgpa", "sgpa", "btech", "mtech", "mba", "bca", "mca", "fresher", "freshers",
+    "prepone", "preponed", "canteen", "hostel", "campus", "webhook", "webhooks", "otp",
     "otp", "json", "csv", "jwt", "sso", "rbac", "ci", "cd", "sdk", "cli",
     "ui", "ux", "kpi", "kpis", "saas", "b2b", "webhook", "webhooks", "cron",
     "onboarding", "microservices", "fastapi", "upi", "aadhaar", "mongodb", "github", "gitlab", "microservice", "nextjs", "reactjs", "razorpay", "ondc", "gst", "ist", "django", "springboot", "postgres", "postgresql", "uvicorn", "vite", "spacy", "pydantic", "tailwind", "alembic", "celery", "throughput", "latency", "refactor",

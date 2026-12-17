@@ -362,7 +362,16 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         ):
             return "auth"
         if path.startswith(
-            ("/api/practice/submit", "/api/practice/check", "/api/chat", "/api/checker")
+            (
+                "/api/practice/submit",
+                "/api/practice/check",
+                "/api/chat",
+                "/api/checker",
+                "/api/ai-learning/attempts",
+            )
+        ) or (
+            path.startswith("/api/project/")
+            and path.endswith(("/continue", "/improve", "/rewrite"))
         ):
             return "ai"
         return "default"
