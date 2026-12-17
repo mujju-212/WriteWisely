@@ -345,6 +345,7 @@ export function LoginPage({ setCurrentPage, setAuthData, onAuthenticated }) {
           </label>
           <input
             type="email"
+            autoComplete="email"
             placeholder="Enter your email address"
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: '' })) }}
@@ -373,6 +374,7 @@ export function LoginPage({ setCurrentPage, setAuthData, onAuthenticated }) {
           <div style={{ position: 'relative' }}>
             <input
               type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
               placeholder="Enter your password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: '' })) }}
@@ -791,6 +793,7 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
       <div className="relative">
         <input
           type={showPass ? 'text' : 'password'}
+          autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter new password"
@@ -815,6 +818,7 @@ export function ForgotNewPasswordPage({ setCurrentPage, authData }) {
       <div className="relative">
         <input
           type={showConfirm ? 'text' : 'password'}
+          autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm new password"
@@ -876,7 +880,7 @@ export function ForgotSuccessPage({ setCurrentPage }) {
   )
 }
 
-function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', placeholder, error, right }) {
+function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', placeholder, error, right, autoComplete }) {
   return (
     <div>
       {label ? <label className="text-sm font-medium text-[var(--ww-ink-secondary)] mb-1.5 block">{label}</label> : null}
@@ -884,6 +888,7 @@ function SignupTextInput({ label, value, onValue, icon: Icon, type = 'text', pla
         <Icon className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
         <input
           type={type}
+          autoComplete={autoComplete}
           value={value}
           onChange={(e) => onValue(e.target.value)}
           placeholder={placeholder}
@@ -1060,6 +1065,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           onValue={(v) => onChange('password', v)}
           icon={Lock}
           type={showPass ? 'text' : 'password'}
+          autoComplete="new-password"
           placeholder="Create a strong password"
           error={errors.password}
           right={
@@ -1094,6 +1100,7 @@ export function SignupDetailsPage({ setCurrentPage, setAuthData }) {
           onValue={(v) => onChange('confirm', v)}
           icon={Lock}
           type={showConfirm ? 'text' : 'password'}
+          autoComplete="new-password"
           placeholder="Confirm your password"
           error={errors.confirm}
           right={

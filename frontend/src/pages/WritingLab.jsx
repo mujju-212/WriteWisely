@@ -153,6 +153,7 @@ export default function WritingLab() {
   const [viewMode, setViewMode] = useState('edit');
 
   const hintTimerRef = useRef(null);
+  const hasLiveHintsRef = useRef(false);
   const deepLinkHandledRef = useRef(false);
   const lastPasteRef = useRef(0);
   const origRef = useRef({
@@ -213,17 +214,15 @@ export default function WritingLab() {
 
   useEffect(() => {
     if (!timerRunning) return undefined;
+    if (secondsLeft <= 0) {
+      setTimerRunning(false);
+      return undefined;
+    }
     const id = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(id);
-  }, [timerRunning]);
+  }, [timerRunning, secondsLeft]);
 
   const formattedTimer = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
   const checkedCount = Object.values(checklist).filter(Boolean).length;
@@ -231,6 +230,7 @@ export default function WritingLab() {
   const openTask = async (task) => {
     setActiveTask(task);
     setResult(null);
+    hasLiveHintsRef.current = false;
     setLiveHints([]);
     setShowDiff(false);
     setParentDraft(null);
@@ -266,33 +266,46 @@ export default function WritingLab() {
     return trimmed ? trimmed.split(/\s+/).length : 0;
   }, [draftText]);
 
+  const activeTaskId = activeTask?.task_id || null;
+  const activeTaskType = activeTask?.type || 'general';
+
   // Debounced Hints-Only live check (strictly disabled on unaided tasks)
   useEffect(() => {
-    if (!activeTask || isUnaided) {
-      setLiveHints((prev) => (prev.length ? [] : prev));
-      return;
+    if (!activeTaskId || isUnaided || draftText.trim().length < 20) {
+      if (hasLiveHintsRef.current) {
+        hasLiveHintsRef.current = false;
+        setLiveHints([]);
+      }
+      return undefined;
     }
-    if (draftText.trim().length < 20) {
-      setLiveHints((prev) => (prev.length ? [] : prev));
-      return;
-    }
+    let cancelled = false;
     clearTimeout(hintTimerRef.current);
     hintTimerRef.current = setTimeout(async () => {
       setCheckingHints(true);
       try {
-        const res = await checkPracticeLive(draftText, activeTask.type || 'general', activeTask.task_id);
-        setLiveHints(res.errors || []);
+        const res = await checkPracticeLive(draftText, activeTaskType, activeTaskId);
+        if (!cancelled) {
+          const nextHints = res.errors || [];
+          hasLiveHintsRef.current = nextHints.length > 0;
+          setLiveHints(nextHints);
+        }
       } catch {
-        setLiveHints([]);
+        if (!cancelled && hasLiveHintsRef.current) {
+          hasLiveHintsRef.current = false;
+          setLiveHints([]);
+        }
       } finally {
-        setCheckingHints(false);
+        if (!cancelled) setCheckingHints(false);
       }
     }, 900);
-    return () => clearTimeout(hintTimerRef.current);
-  }, [draftText, activeTask, isUnaided]);
+    return () => {
+      cancelled = true;
+      clearTimeout(hintTimerRef.current);
+    };
+  }, [draftText, activeTaskId, activeTaskType, isUnaided]);
 
   useEffect(() => {
-    if (!activeTask) return undefined;
+    if (!activeTaskId) return undefined;
     const onBlur = () => {
       origRef.current.tab_blur_count += 1;
     };
@@ -305,7 +318,7 @@ export default function WritingLab() {
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [activeTask]);
+  }, [activeTaskId]);
 
   const handleDraftPaste = (e) => {
     const pasted = e.clipboardData?.getData('text') || '';
@@ -521,7 +534,10 @@ export default function WritingLab() {
                 <div>
                   <div className="wl-card-top">
                     <ModeBadge mode={task.task_mode} pairRole={task.pair_role} />
-                    <StatusBadge status={task.lab_status} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span className="wl-meta-mono" style={{ fontSize: '0.72rem' }}>{task.task_id}</span>
+                      <StatusBadge status={task.lab_status} />
+                    </div>
                   </div>
                   <h2 className="wl-card-title">{task.title}</h2>
                   <p className="wl-card-desc">{task.description}</p>

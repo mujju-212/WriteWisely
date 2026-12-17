@@ -1534,12 +1534,17 @@ async def export_cohort_pdf(
     )
     story.append(l_tbl)
     story.append(Spacer(1, 8))
+    retention_days = int(summary.get("retention_policy_days", 0) or 0)
+    retention_label = (
+        f"Draft retention: {retention_days} days."
+        if retention_days > 0
+        else "Draft auto-deletion: Disabled."
+    )
     story.append(
         Paragraph(
             f"Note: Unscored or failed evaluations ({summary.get('unscored_queue_count', 0)} queued) are strictly excluded "
             f"from score averages. Total cohort AI spend: INR {cost_tel.get('total_cost_inr', 0.0)} "
-            f"across {cost_tel.get('evaluated_count', 0)} evaluated drafts. Draft TTL policy: "
-            f"{summary.get('retention_policy_days', 0)} days. "
+            f"across {cost_tel.get('evaluated_count', 0)} evaluated drafts. {retention_label} "
             f"Originality signal flags: {orig_flagged_learners} learner(s) had >=1 submission "
             f"with <70% typed ratio or large paste (>=40 chars).",
             sub_style,

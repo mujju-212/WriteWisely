@@ -109,7 +109,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
   const acc     = st.accuracy || { percentage: 0 };
   const streak  = st.streak   || { current: 0, best: 0 };
   const words   = st.words    || { total: 0 };
-  const time    = st.time_today || { total: 0, learning: 0, practice: 0, project: 0 };
+  const time    = st.time_today || { total: 0, learning: 0, practice: 0, project: 0, is_estimated: false };
 
   /* ── Keyframe injection (once) ── */
   useEffect(() => {
@@ -256,7 +256,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
       sub: loading ? null : 'Across all activities'
     },
     {
-      iconBg: '#CCFBF1', iconClass: 'fa-solid fa-clock', label: 'Time Today',
+      iconBg: '#CCFBF1', iconClass: 'fa-solid fa-clock', label: time.is_estimated ? 'Est. Time Today' : 'Time Today',
       value: loading ? null : `${time.total} min`,
       pill: 'muted', pillLabel: 'Today', showArrow: false,
       sub: loading ? null : `Learning ${time.learning}m · Practice ${time.practice}m · Project ${time.project}m`
@@ -914,16 +914,16 @@ function ChatViewComp({
     <div className="db-chat-root" style={{height:'100%',minHeight:500}}>
       <div className="db-chat-main">
         <div className="db-chat-topbar">
-          <div style={{display:'flex',alignItems:'center',gap:'0.75rem'}}>
-            <div style={{width:36,height:36,background:'var(--ww-surface-subtle)',border:'1px solid var(--ww-border-strong)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ww-ink)'}}><i className="fa-solid fa-robot"></i></div>
-            <span style={{fontWeight:600,color:'var(--text-dark)'}}>AI Assistant</span>
+          <div className="db-chat-topbar-title">
+            <div style={{width:36,height:36,flexShrink:0,background:'var(--ww-surface-subtle)',border:'1px solid var(--ww-border-strong)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ww-ink)'}}><i className="fa-solid fa-robot"></i></div>
+            <span style={{fontWeight:600,color:'var(--text-dark)',whiteSpace:'nowrap'}}>AI Assistant</span>
           </div>
-          <div style={{display:'flex',alignItems:'center',gap:'0.5rem'}}>
-            <button className="db-btn-primary" style={{fontSize:'0.78rem',padding:'7px 12px'}} onClick={onCreateConversation}>
+          <div className="db-chat-topbar-actions">
+            <button className="db-btn-primary db-chat-action-btn" onClick={onCreateConversation}>
               <i className="fa-solid fa-plus" style={{marginRight:6}}></i>
               New Chat
             </button>
-            <button className="db-btn-secondary" style={{fontSize:'0.8rem'}} onClick={()=>setShowHistory(!showHistory)}>
+            <button className="db-btn-secondary db-chat-action-btn" onClick={()=>setShowHistory(!showHistory)}>
               {showHistory ? 'Hide Panel' : 'Show Panel'}
             </button>
           </div>
@@ -1248,7 +1248,7 @@ function AnalyticsViewComp({analyticsPeriod,setAnalyticsPeriod,showResults,setSh
           </div>
         </div>
       )}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'1rem'}}>
+      <div className="ww-analytics-kpi-grid">
         {[{label:'Grammar Accuracy',value:'96.8%',icon:'fa-bullseye',color:'#10B981'},{label:'Vocabulary Score',value:'8.4/10',icon:'fa-book-font',color:'var(--primary)'},{label:'Words Written',value:'12,450',icon:'fa-keyboard',color:'#3B82F6'},{label:'Active Streak',value:'14 Days',icon:'fa-fire',color:'#F59E0B'}].map((m,i)=>(
           <div key={i} className="db-metric-card">
             <div style={{width:36,height:36,borderRadius:8,background:'#EEF2FF',display:'flex',alignItems:'center',justifyContent:'center',color:m.color,marginBottom:'0.75rem',border:'1px solid #C7D2FE'}}>
@@ -1322,7 +1322,7 @@ function SettingsViewComp({
       </div>
 
       <div className="db-card db-card-p">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <div className="db-settings-card-header">
           <h2 style={{ margin: 0, color: 'var(--text-dark)', fontSize: '1rem', fontWeight: 700 }}>
             <i className="fa-solid fa-user-pen" style={{ color: 'var(--primary)', marginRight: 8 }}></i>
             Profile
@@ -1331,7 +1331,7 @@ function SettingsViewComp({
             {isSavingProfile ? 'Saving...' : 'Save Profile'}
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.9rem' }}>
+        <div className="db-settings-grid-2">
           <div>
             <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Display Name</label>
             <input className="db-input" value={profileForm.name} onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))} placeholder="Your name" />
@@ -1358,7 +1358,7 @@ function SettingsViewComp({
       </div>
 
       <div className="db-card db-card-p">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <div className="db-settings-card-header">
           <h2 style={{ margin: 0, color: 'var(--text-dark)', fontSize: '1rem', fontWeight: 700 }}>
             <i className="fa-solid fa-sliders" style={{ color: 'var(--primary)', marginRight: 8 }}></i>
             Preferences
@@ -1367,7 +1367,7 @@ function SettingsViewComp({
             {isSavingSettings ? 'Saving...' : 'Save Preferences'}
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.9rem', marginBottom: '0.9rem' }}>
+        <div className="db-settings-grid-2" style={{ marginBottom: '0.9rem' }}>
           <div>
             <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Theme</label>
             <select className="db-input" value={settingsForm.theme} onChange={(e) => setSettingsForm((prev) => ({ ...prev, theme: e.target.value }))}>
@@ -1410,7 +1410,7 @@ function SettingsViewComp({
       </div>
 
       <div className="db-card db-card-p">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <div className="db-settings-card-header">
           <h2 style={{ margin: 0, color: 'var(--text-dark)', fontSize: '1rem', fontWeight: 700 }}>
             <i className="fa-solid fa-lock" style={{ color: 'var(--primary)', marginRight: 8 }}></i>
             Security
@@ -1419,7 +1419,7 @@ function SettingsViewComp({
             {isChangingPassword ? 'Updating...' : 'Change Password'}
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.9rem' }}>
+        <div className="db-settings-grid-3">
           <div>
             <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Current Password</label>
             <input type="password" className="db-input" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))} />
@@ -1446,7 +1446,7 @@ function SettingsViewComp({
           </button>
           <button className="db-btn-secondary" onClick={onLogout}>Sign Out</button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0.9rem', alignItems: 'end' }}>
+        <div className="db-settings-grid-delete">
           <div>
             <label style={{ fontSize: '0.78rem', color: 'var(--ww-danger)', fontWeight: 700 }}>Confirm Password to Delete Account</label>
             <input type="password" className="db-input" value={dangerPassword} onChange={(e) => setDangerPassword(e.target.value)} placeholder="Enter password" />
@@ -2677,23 +2677,25 @@ function Dashboard({ onLogout }) {
             return (
               <React.Fragment key={item.id}>
                 {item.section && !isSidebarCollapsed && <div className="db-nav-section-label">{item.section}</div>}
-                <div
+                <button
+                  type="button"
                   className={'db-nav-item' + (currentTab === item.id ? ' active' : '')}
                   onClick={() => { setCurrentTab(item.id); setMobileNavOpen(false); }}
                   title={isSidebarCollapsed ? item.label : undefined}
+                  aria-current={currentTab === item.id ? 'page' : undefined}
                 >
                   <span className="db-nav-item-left">
                     <NavIcon size={16} strokeWidth={1.7} style={{ flexShrink: 0 }} />
                     {!isSidebarCollapsed && <span>{item.label}</span>}
                   </span>
                   {!isSidebarCollapsed && item.badge && <span className="db-nav-badge">{item.badge}</span>}
-                </div>
+                </button>
               </React.Fragment>
             );
           })}
         </nav>
         <div className="db-sidebar-footer">
-          {!isSidebarCollapsed && (
+          {!isSidebarCollapsed && _storedRole !== 'instructor' && _storedRole !== 'admin' && (
             <div className="db-sidebar-progress">
               <div className="db-sidebar-progress-top">
                 <span>Level {profileStats.level || 1} / 30</span>

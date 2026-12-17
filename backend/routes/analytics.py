@@ -161,6 +161,16 @@ async def get_dashboard(user=Depends(get_current_user)):
     time_is_estimated = bool(_safe_get(today_stat, "totals", "estimated_time_used", default=False))
     minutes_learning = round(float(_safe_get(today_stat, "learning", "time_spent_minutes", default=0)), 1)
     minutes_practice = round(float(_safe_get(today_stat, "practice", "time_spent_minutes", default=0)), 1)
+    if minutes_practice == 0 and practice_today_docs:
+        est_practice = 0.0
+        for p in practice_today_docs:
+            active_secs = ((p.get("originality_telemetry") or {}).get("active_typing_seconds") or 0)
+            if active_secs > 0:
+                est_practice += round(active_secs / 60.0, 2)
+            else:
+                est_practice += round(max(2.0, float(p.get("word_count", 0) or 0) / 25.0), 1)
+                time_is_estimated = True
+        minutes_practice = round(est_practice, 1)
     minutes_project = 0
     minutes_total = round(minutes_learning + minutes_practice + minutes_project, 1)
 
@@ -219,6 +229,7 @@ async def get_dashboard(user=Depends(get_current_user)):
             "learning": minutes_learning,
             "practice": minutes_practice,
             "project": minutes_project,
+            "is_estimated": time_is_estimated,
         }
     }
 
@@ -291,10 +302,13 @@ async def get_dashboard(user=Depends(get_current_user)):
     # Practice today
     for p in practice_today_docs[:3]:
         label = str(p.get("task_type", "Practice")).replace("_", " ").title()
+        stage_lbl = "Revision" if p.get("attempt_stage") == "revision" else "Draft"
+        attempt_num = p.get("attempt_number") or (2 if stage_lbl == "Revision" else 1)
+        stage_tag = f"{stage_lbl} {attempt_num}"
         if _is_scored_practice(p):
-            text = f"{label} Practice · Score {p['overall_score']}/10"
+            text = f"{label} Practice ({stage_tag}) · Score {p['overall_score']}/10"
         else:
-            text = f"{label} Practice · Pending review"
+            text = f"{label} Practice ({stage_tag}) · Pending review"
         activity.append({
             "text": text,
             "time": _time_label(p.get("submitted_at")),

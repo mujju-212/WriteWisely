@@ -386,5 +386,56 @@ class TestPilotAuditHardening(unittest.TestCase):
             self.assertTrue(resend.json()["email_sent"])
 
 
+
+
+    def test_sva_no_self_replacement_on_i_was(self):
+        from services.local_grammar_engine import LocalGrammarEngine
+        engine = LocalGrammarEngine()
+        res = engine.analyze_text("I was glad to receive his help.")
+        errs = res.get("errors", [])
+        self.assertFalse(
+            any(str(e.get("word", "")).strip().lower() == "was" and str(e.get("correction", "")).strip().lower() == "was" for e in errs),
+            f"Unexpected was->was false positive: {errs}",
+        )
+        # Global dedupe guard drops any no-op replacement while preserving empty-correction hints
+        deduped = engine._dedupe_errors([
+            {"word": "was", "correction": "was", "type": "grammar", "position": {"start": 2, "end": 5}},
+            {"word": "was written", "correction": "", "type": "style", "position": {"start": 10, "end": 21}},
+        ])
+        self.assertEqual(len(deduped), 1)
+        self.assertEqual(deduped[0]["word"], "was written")
+
+
+    def test_transfer_template_get_locked_until_release(self):
+        """GET /api/practice/templates/PL1_B must return 403 for learners before instructor release, 200 for staff, and 200 after release."""
+        with TestClient(app) as client:
+            cohort = "AUDIT-TGET-01"
+            st_h, _ = _make_auth_header(client, "Lock Learner", "tget_st@audit.edu", cohort)
+            inst_h, _ = _make_auth_header(client, "Lock Trainer", "tget_inst@audit.edu", cohort, is_instructor=True)
+
+            # Learner blocked before release
+            r_locked = client.get("/api/practice/templates/PL1_B", headers=st_h)
+            self.assertEqual(r_locked.status_code, 403)
+            self.assertNotIn("prompt", r_locked.text.lower())
+
+            # Instructor can preview before release
+            r_staff = client.get("/api/practice/templates/PL1_B", headers=inst_h)
+            self.assertEqual(r_staff.status_code, 200)
+            self.assertTrue(r_staff.json().get("prompt"))
+
+            # Release PL1_B for cohort
+            rel = client.post(
+                f"/api/instructor/transfer-release?cohort_id={cohort}",
+                headers=inst_h,
+                json={"task_ids": ["PL1_B"]},
+            )
+            self.assertEqual(rel.status_code, 200, rel.text)
+
+            # Learner can now read PL1_B
+            r_open = client.get("/api/practice/templates/PL1_B", headers=st_h)
+            self.assertEqual(r_open.status_code, 200)
+            self.assertTrue(r_open.json().get("prompt"))
+
+
 if __name__ == "__main__":
     unittest.main()

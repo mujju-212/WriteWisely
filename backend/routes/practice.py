@@ -272,6 +272,16 @@ async def get_template(task_id: str, user=Depends(get_current_user)):
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
+    if task.get("track") == "placement_lab" and task.get("pair_role") == "transfer_b":
+        app_role = (user.get("app_role") or "learner").lower()
+        if app_role not in {"instructor", "admin"}:
+            cohort_id = user.get("cohort_id", "default-pilot")
+            if not await _is_transfer_task_released(db, cohort_id, task_id):
+                raise HTTPException(
+                    status_code=403,
+                    detail="This unseen transfer assessment is locked until your instructor releases it.",
+                )
+
     records = await db.practice_records.find(
         {"user_id": user["id"], "task_id": task_id}
     ).sort("submitted_at", -1).to_list(length=15)
@@ -641,6 +651,8 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
         try:
             error_counts = analytics_service.count_errors_by_type(analysis.get("errors", []))
             week_start = (date.today() - timedelta(days=date.today().weekday())).isoformat()
+            active_secs = (originality_telemetry or {}).get("active_typing_seconds", 0)
+            dur_minutes = round(active_secs / 60.0, 2) if active_secs and active_secs > 0 else 0
             await analytics_service.update_daily_stats_after_activity(
                 user_id=user_id,
                 activity_type="practice",
@@ -651,6 +663,7 @@ async def submit_practice(data: SubmitPracticeRequest, user=Depends(get_current_
                     "task_type": task_type,
                     "total_errors": total_errors,
                     "error_counts": error_counts,
+                    "duration_minutes": dur_minutes,
                 },
                 db=db,
             )

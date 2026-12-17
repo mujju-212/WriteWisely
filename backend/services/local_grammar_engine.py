@@ -114,6 +114,8 @@ TECH_ACRONYM_WHITELIST = frozenset({
     "stakeholder", "stakeholders", "workstream", "changelog", "codebase",
     "workflow", "workflows", "bugfix", "triaged", "unblocked", "repro",
     "staging", "preprod", "localhost", "unscored", "rubric", "deploy", "deployed", "deployment",
+    "whitespace", "stdout", "stderr", "runtime", "timestamp", "timestamps", "async", "await",
+    "config", "configs", "serializer", "serializers", "deserializer", "subtask", "subtasks",
 })
 
 WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
@@ -490,6 +492,10 @@ class LocalGrammarEngine:
         deduped: List[Dict[str, Any]] = []
         seen = set()
         for error in errors:
+            orig = str(error.get("word") or error.get("original") or "").strip()
+            corr = str(error.get("correction") or "").strip()
+            if corr and orig.lower() == corr.lower():
+                continue
             position = error.get("position") or {}
             key = (
                 error.get("type"),

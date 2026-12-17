@@ -158,7 +158,7 @@ function ActivityHeatmap({ heatmapData = {} }) {
   const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   return (
-    <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
+    <div style={{ overflowX: 'auto', maxWidth: '100%', paddingBottom: 4 }}>
       <div style={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, paddingTop: 18, marginRight: 4, flexShrink: 0 }}>
           {DAY_LABELS.map((l, i) => (
@@ -208,7 +208,7 @@ function BadgeGrid({ allDefs = [], earned = [] }) {
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
+    <div className="ww-analytics-badge-grid">
       {allDefs.map(b => {
         const e = earnedMap[b.badge_id];
         const iconClass = BADGE_ICON_CLASS[b.badge_id] || 'fa-solid fa-award';
@@ -432,7 +432,7 @@ export default function Analytics() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
           {/* ═══ SECTION 1: KPI Overview Cards ═══════════════ */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
+          <div className="ww-analytics-kpi-grid">
             {[
               {
                 iconClass: 'fa-solid fa-chart-line',
@@ -532,7 +532,7 @@ export default function Analytics() {
 
           {/* ═══ SECTION 3: Error Analysis ════════════════════ */}
           <SectionCard title="Error Analysis" iconClass="fa-solid fa-bug" subtitle="Error breakdown by type and most repeated mistakes">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+            <div className="ww-analytics-two-col">
               {/* Donut */}
               <div>
                 <p style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-dark)', marginBottom: 8 }}>Distribution</p>
@@ -559,6 +559,7 @@ export default function Analytics() {
                 {(errA.top_errors || []).length === 0 ? (
                   <EmptyState iconClass="fa-solid fa-check" message="No patterns found" />
                 ) : (
+                  <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.77rem' }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -583,6 +584,7 @@ export default function Analytics() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
             </div>
@@ -653,7 +655,7 @@ export default function Analytics() {
 
           {/* ═══ SECTION 5: Practice Performance ════════════ */}
           <SectionCard title="Practice Performance" iconClass="fa-solid fa-pen-ruler" subtitle="Score trend and task-type breakdown">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+            <div className="ww-analytics-two-col">
               {/* Score trend */}
               <div>
                 <p style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-dark)', margin: '0 0 8px' }}>Score Trend (last 10)</p>
@@ -694,7 +696,7 @@ export default function Analytics() {
             </div>
 
             {/* Stats row */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '0.75rem', marginTop: '1.25rem' }}>
+            <div className="ww-analytics-kpi-grid" style={{ gap: '0.75rem', marginTop: '1.25rem' }}>
               {[
                 ['Total Done',  pract.stats?.total_done  || 0, 'var(--ww-surface-subtle)', 'var(--primary)'],
                 ['Best Score',  `${pract.stats?.best_score  || 0}/10`, '#DCFCE7', '#16A34A'],
@@ -817,7 +819,7 @@ export default function Analytics() {
           </SectionCard>
 
           {/* ═══ SECTION 8: Comparison & Insights ═══════════ */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+          <div className="ww-analytics-two-col" style={{ gap: '1.25rem' }}>
 
             {/* Comparison */}
             <SectionCard title="This Week vs Last Week" iconClass="fa-solid fa-scale-balanced">

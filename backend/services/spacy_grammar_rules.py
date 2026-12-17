@@ -39,7 +39,7 @@ def _get_nlp():
 # Subject-verb agreement: pronoun → expected verb forms
 _SVA_RULES: Dict[str, Dict[str, str]] = {
     # "I has" → "I have"
-    "i":    {"has": "have", "is": "am", "was": "was", "does": "do",
+    "i":    {"has": "have", "is": "am", "does": "do",
              "goes": "go", "makes": "make", "takes": "take",
              "gets": "get", "comes": "come", "knows": "know",
              "thinks": "think", "wants": "want", "needs": "need",
@@ -194,6 +194,8 @@ def _check_subject_verb_agreement(doc, text: str) -> List[Dict]:
         rules = _SVA_RULES.get(subj_lower, {})
         if verb_lower in rules:
             correction = rules[verb_lower]
+            if verb_lower == correction.strip().lower():
+                continue
             results.append(_make_error(
                 error_type="grammar",
                 word=verb.text,

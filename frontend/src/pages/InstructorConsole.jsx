@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, RefreshCw, CheckCircle2, AlertTriangle, BookOpen, Sliders, Upload, Bell, TrendingUp, IndianRupee, FileText } from 'lucide-react';
 import {
   getCohortSummary,
@@ -15,6 +16,7 @@ import {
 } from '../services/api';
 
 const DIMS = ['purpose', 'accuracy', 'clarity', 'tone', 'next_action'];
+const DIM_LABELS = { purpose: 'Purpose', accuracy: 'Accuracy', clarity: 'Clarity', tone: 'Tone', next_action: 'Next Action' };
 
 function formatActiveTime(sec = 0) {
   const s = Math.max(0, Math.round(sec));
@@ -681,7 +683,7 @@ export default function InstructorConsole() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', paddingTop: '0.65rem', borderTop: '1px solid var(--ww-border)' }}>
                 {DIMS.map((d) => (
                   <span key={d} className="wl-badge wl-badge-neutral wl-mono">
-                    {d}: {s.rubric_scores?.[d]}
+                    {DIM_LABELS[d] || d}: {s.rubric_scores?.[d]}
                   </span>
                 ))}
               </div>
@@ -692,59 +694,75 @@ export default function InstructorConsole() {
       )}
 
       {/* Bulk Roster Import Modal */}
-      {showImportModal && (
-        <div className="wl-modal-backdrop" onClick={() => setShowImportModal(false)}>
-          <div className="wl-modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-              <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.3rem', fontWeight: 600 }}>
+      {showImportModal && createPortal(
+        <div className="wl-modal-backdrop" onClick={() => { setShowImportModal(false); if (importResult) { setImportCsvText(''); setImportResult(null); } }}>
+          <div className="wl-modal" role="dialog" aria-modal="true" aria-label="Bulk Roster Import" onClick={(e) => e.stopPropagation()}>
+            <div className="wl-modal-header">
+              <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.3rem', fontWeight: 600, margin: 0 }}>
                 Bulk Roster Import
               </h2>
-              <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setShowImportModal(false)}>
+              <button type="button" className="wl-btn wl-btn-secondary" onClick={() => { setShowImportModal(false); if (importResult) { setImportCsvText(''); setImportResult(null); } }}>
                 Close
               </button>
             </div>
-            <p style={{ fontSize: '0.86rem', color: 'var(--ww-ink-secondary)', marginBottom: '0.75rem' }}>
-              Paste learners as <code>Name,Email</code> (one per line). Existing emails are safely skipped and cohort seat caps are enforced automatically.
-            </p>
-            <form onSubmit={handleImportRoster}>
-              <textarea
-                className="wl-input"
-                rows={7}
-                placeholder={"Aarav Sharma,aarav@college.edu\nDiya Nair,diya@college.edu"}
-                value={importCsvText}
-                onChange={(e) => setImportCsvText(e.target.value)}
-                style={{ width: '100%', fontFamily: 'var(--ww-font-mono)', fontSize: '0.84rem', marginBottom: '0.75rem', background: 'var(--ww-ground)', color: 'var(--ww-ink)', border: '1px solid var(--ww-border-strong)' }}
-              />
-              {importResult && (
-                <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.75rem' }}>
-                  <span>
-                    Imported: <strong>{importResult.imported_count}</strong> · Welcome emails sent: <strong>{importResult.emails_sent ?? 0}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
-                  </span>
-                </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setShowImportModal(false)}>
-                  Cancel
+            <form onSubmit={handleImportRoster} className="wl-modal-form">
+              <div className="wl-modal-body">
+                <p style={{ fontSize: '0.86rem', color: 'var(--ww-ink-secondary)', marginBottom: '0.75rem' }}>
+                  Paste learners as <code>Name,Email</code> (one per line). Existing emails are safely skipped and cohort seat caps are enforced automatically.
+                </p>
+                <textarea
+                  className="wl-input"
+                  rows={7}
+                  placeholder={"Aarav Sharma,aarav@college.edu\nDiya Nair,diya@college.edu"}
+                  value={importCsvText}
+                  onChange={(e) => { setImportCsvText(e.target.value); if (importResult) setImportResult(null); }}
+                  style={{ width: '100%', fontFamily: 'var(--ww-font-mono)', fontSize: '0.84rem', marginBottom: '0.75rem', background: 'var(--ww-ground)', color: 'var(--ww-ink)', border: '1px solid var(--ww-border-strong)' }}
+                />
+                {importResult && (
+                  <div className="wl-banner wl-banner-info" style={{ marginBottom: '0.25rem' }}>
+                    <span>
+                      Imported: <strong>{importResult.imported_count}</strong> · Welcome emails sent: <strong>{importResult.emails_sent ?? 0}</strong> · Skipped: <strong>{importResult.skipped_count}</strong> · Seats used: <strong>{importResult.seats_used}/{importResult.seat_limit}</strong>
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="wl-modal-footer">
+                <button
+                  type="button"
+                  className="wl-btn wl-btn-secondary"
+                  onClick={() => {
+                    setShowImportModal(false);
+                    if (importResult) {
+                      setImportCsvText('');
+                      setImportResult(null);
+                    }
+                  }}
+                >
+                  {importResult ? 'Done' : 'Cancel'}
                 </button>
-                <button type="submit" className="wl-btn wl-btn-primary" disabled={importing || !importCsvText.trim()}>
-                  <Upload size={14} /> {importing ? 'Importing...' : 'Import Learners'}
-                </button>
+                {!importResult && (
+                  <button type="submit" className="wl-btn wl-btn-primary" disabled={importing || !importCsvText.trim()}>
+                    <Upload size={14} /> {importing ? 'Importing...' : 'Import Learners'}
+                  </button>
+                )}
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Instructor Override Modal */}
-      {selected && (
+      {selected && createPortal(
         <div className="wl-modal-backdrop" onClick={() => setSelected(null)}>
-          <div className="wl-modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.35rem', fontWeight: 600 }}>
+          <div className="wl-modal" role="dialog" aria-modal="true" aria-label="Instructor Review and Override" onClick={(e) => e.stopPropagation()}>
+            <div className="wl-modal-header">
+              <h2 style={{ fontFamily: 'var(--ww-font-display)', fontSize: '1.25rem', fontWeight: 600, margin: 0 }}>
                 Instructor Review & Override — {selected.learner_name}
               </h2>
               <span className="wl-meta-mono">{selected.task_id}</span>
             </div>
+            <div className="wl-modal-body">
 
             <div className="wl-prompt-box" style={{ marginBottom: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.25rem' }}>
@@ -780,10 +798,10 @@ export default function InstructorConsole() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.6rem' }}>
                 {DIMS.map((d) => (
                   <label key={d} style={{ display: 'grid', gap: '0.25rem', fontSize: '0.8rem', fontWeight: 600 }}>
-                    {d}
+                    {DIM_LABELS[d] || d}
                     <input
                       type="number"
-                      step="0.5"
+                      step="0.1"
                       min="0"
                       max="10"
                       value={overrideDims[d]}
@@ -842,7 +860,7 @@ export default function InstructorConsole() {
                 />
               </label>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+              <div className="wl-modal-footer-inline">
                 <button type="button" className="wl-btn wl-btn-secondary" onClick={() => setSelected(null)}>
                   Cancel
                 </button>
@@ -851,8 +869,10 @@ export default function InstructorConsole() {
                 </button>
               </div>
             </form>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
