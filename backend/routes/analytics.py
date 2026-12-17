@@ -400,7 +400,7 @@ async def get_dashboard(user=Depends(get_current_user)):
         err_type = str(e.get("error_type") or "spelling").strip().lower()
         freq = int(e.get("frequency") or 1)
         orig = (e.get("original_word") or e.get("example_word") or "").strip()
-        corr = (e.get("corrected_word") or e.get("correction") or "").strip()
+        corr = (e.get("correct_word") or e.get("corrected_word") or e.get("correction") or "").strip()
         if orig and not any(ch.isalpha() for ch in orig):
             orig = ""
         real_example = f"{orig} → {corr}" if (orig and corr and orig.lower() != corr.lower()) else (orig or "")
@@ -477,6 +477,36 @@ async def get_dashboard(user=Depends(get_current_user)):
         "next": next_badge
     }
 
+    # ── 9. AI Communication Lab summary (isolated from Writing Lab rubric) ──
+    from services.ai_lab_service import load_missions as _load_ai_missions
+    ai_missions_total = len(_load_ai_missions())
+    ai_attempts = await db.ai_lab_attempts.find({"user_id": user_id}).sort("updated_at", -1).to_list(length=100)
+    ai_runs_count = await db.ai_lab_runs.count_documents({"user_id": user_id})
+    ai_patterns_count = await db.ai_lab_patterns.count_documents({"user_id": user_id})
+    submitted_by_mission = {}
+    for a in ai_attempts:
+        mid = a.get("mission_id")
+        if a.get("status") == "submitted" and mid and mid not in submitted_by_mission:
+            submitted_by_mission[mid] = a
+    ai_scores = []
+    privacy_clean = 0
+    for a in submitted_by_mission.values():
+        cap = (a.get("evaluation") or {}).get("learner_capability") or {}
+        sc = cap.get("weighted_score_100")
+        if isinstance(sc, (int, float)):
+            ai_scores.append(float(sc))
+        if not cap.get("privacy_needs_review", False):
+            privacy_clean += 1
+    ai_lab_summary = {
+        "missions_completed": len(submitted_by_mission),
+        "missions_total": ai_missions_total,
+        "avg_score_100": round(sum(ai_scores) / len(ai_scores), 1) if ai_scores else None,
+        "latest_score_100": ai_scores[0] if ai_scores else None,
+        "total_runs": ai_runs_count,
+        "saved_patterns": ai_patterns_count,
+        "privacy_clean_rate_pct": round((privacy_clean / len(submitted_by_mission)) * 100) if submitted_by_mission else None,
+    }
+
     return {
         "greeting": greeting,
         "stats": stats,
@@ -486,6 +516,7 @@ async def get_dashboard(user=Depends(get_current_user)):
         "weak_areas": weak_areas,
         "accuracy_chart": chart,
         "badges": badges_section,
+        "ai_lab_summary": ai_lab_summary,
     }
 
 
@@ -718,7 +749,7 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
     insights = []
     if all_errors:
         top_e = max(all_errors, key=lambda e: e.get("frequency", 0))
-        insights.append({"type": "warning", "icon": "⚠️", "text": f"{top_e.get('error_type','').capitalize()} errors are most common", "detail": f"'{top_e.get('original_word','')}' appears {top_e.get('frequency',0)} times"})
+        insights.append({"type": "warning", "icon": "⚠️", "text": f"{top_e.get('error_type','').capitalize()} errors are most common", "detail": f"'{top_e.get('original_word','')}' appears {top_e.get('frequency',0)} {'time' if top_e.get('frequency',0) == 1 else 'times'}"})
     if len(scored_practice) >= 3:
         recent = [float(p["overall_score"]) for p in scored_practice[-3:]]
         first3  = [float(p["overall_score"]) for p in scored_practice[:3]]
@@ -886,9 +917,44 @@ async def get_analytics(period: str = "weekly", user=Depends(get_current_user)):
             "all_badge_defs": ALL_BADGE_DEFS
         },
         "comparison": comparison,
-        "insights": insights
+        "insights": insights,
+        "ai_lab_summary": await _compute_ai_lab_summary(db, user_id),
     }
 
+
+
+async def _compute_ai_lab_summary(db, user_id: str) -> dict:
+    from services.ai_lab_service import load_missions
+    missions = load_missions()
+    attempts = await db.ai_lab_attempts.find({"user_id": user_id}).sort("updated_at", -1).to_list(length=100)
+    runs_count = await db.ai_lab_runs.count_documents({"user_id": user_id})
+    patterns_count = await db.ai_lab_patterns.count_documents({"user_id": user_id})
+    submitted_by_m = {}
+    for a in attempts:
+        mid = a.get("mission_id")
+        if mid and a.get("status") == "submitted" and mid not in submitted_by_m:
+            submitted_by_m[mid] = a
+    scores = []
+    clean = 0
+    for sub in submitted_by_m.values():
+        cap = (sub.get("evaluation") or {}).get("learner_capability") or {}
+        sc = cap.get("weighted_score_100")
+        if isinstance(sc, (int, float)):
+            scores.append(float(sc))
+        if not bool(cap.get("privacy_needs_review", False)):
+            clean += 1
+    avg_sc = round(sum(scores) / len(scores), 1) if scores else None
+    latest_sc = scores[0] if scores else None
+    clean_pct = round(clean / len(submitted_by_m) * 100) if submitted_by_m else None
+    return {
+        "missions_completed": len(submitted_by_m),
+        "missions_total": len(missions),
+        "avg_score_100": avg_sc,
+        "latest_score_100": latest_sc,
+        "total_runs": runs_count,
+        "saved_patterns": patterns_count,
+        "privacy_clean_rate_pct": clean_pct,
+    }
 
 def _practice_trend_graph(records: list) -> list:
     """Fallback: build accuracy graph from scored practice records only."""
@@ -938,13 +1004,19 @@ async def export_data(user=Depends(get_current_user)):
     errors = await db.error_patterns.find({"user_id": user_id}).to_list(length=200)
     badges = await db.badges.find({"user_id": user_id}).to_list(length=50)
 
+    def _serialize_val(val):
+        if isinstance(val, ObjectId):
+            return str(val)
+        if isinstance(val, datetime):
+            return val.isoformat()
+        if isinstance(val, dict):
+            return {k: _serialize_val(v) for k, v in val.items()}
+        if isinstance(val, list):
+            return [_serialize_val(v) for v in val]
+        return val
+
     def serialize(docs):
-        for doc in docs:
-            doc["_id"] = str(doc["_id"])
-            for k, v in doc.items():
-                if isinstance(v, datetime):
-                    doc[k] = v.isoformat()
-        return docs
+        return [_serialize_val(doc) for doc in docs]
 
     return {
         "user": user,

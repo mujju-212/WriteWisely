@@ -13,6 +13,8 @@ Provides RBAC-protected, tenant-scoped endpoints for placement leads & soft-skil
 from __future__ import annotations
 
 import csv
+import html
+import re
 import io
 import math
 import os
@@ -325,6 +327,21 @@ LLM_OUTPUT_COST_USD_PER_1M = float(os.getenv("LLM_OUTPUT_COST_USD_PER_1M", "1.50
 USD_TO_INR_RATE = float(os.getenv("USD_TO_INR_RATE", "90.0"))
 
 
+def _csv_safe(value):
+    if isinstance(value, str) and value and value[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+def _csv_safe_row(row):
+    return [_csv_safe(cell) for cell in row]
+
+
+def _safe_filename_segment(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", str(value or "cohort")).strip("._")
+    return cleaned[:64] or "cohort"
+
+
 def _blind_alias_map(user_ids: list[str]) -> dict[str, str]:
     return {uid: f"Learner #{i:02d}" for i, uid in enumerate(sorted(set(user_ids)), start=1)}
 
@@ -455,7 +472,15 @@ async def get_cohort_summary(
     records = []
     if learner_ids:
         records = await db.practice_records.find(
-            {"user_id": {"$in": learner_ids}}
+            {
+                "user_id": {"$in": learner_ids},
+                "track": {"$ne": "ai_communication_lab"},
+                "$or": [
+                    {"cohort_id": scoped_cohort},
+                    {"cohort_id": {"$exists": False}},
+                    {"cohort_id": None},
+                ],
+            }
         ).sort("submitted_at", -1).to_list(length=5000)
 
     starters = {r["user_id"] for r in records}
@@ -467,7 +492,9 @@ async def get_cohort_summary(
     scored_all = []
 
     chrono_records = sorted(records, key=_record_timestamp)
+    first_baseline_seen: dict[tuple[str, str], datetime] = {}
     first_baseline: dict[tuple[str, str], tuple[float, datetime]] = {}
+    first_transfer_seen: dict[tuple[str, str], datetime] = {}
     first_transfer: dict[tuple[str, str], tuple[float, datetime]] = {}
     reversed_order_excluded = 0
 
@@ -481,6 +508,24 @@ async def get_cohort_summary(
             if parent_rec.get("user_id") == uid and (not tid or parent_rec.get("task_id") == tid):
                 completed_loops_by_user.setdefault(uid, set()).add(tid or str(parent_id))
 
+        pair_id, pair_role = _resolve_pair_info(r)
+        ts = _record_timestamp(r)
+        is_first_baseline_attempt = False
+        is_first_transfer_attempt = False
+        if pair_id and pair_role == "baseline_a":
+            key = (uid, pair_id)
+            if key not in first_baseline_seen:
+                first_baseline_seen[key] = ts
+                is_first_baseline_attempt = True
+        elif pair_id and pair_role == "transfer_b":
+            key = (uid, pair_id)
+            if key in first_baseline_seen and ts >= first_baseline_seen[key]:
+                if key not in first_transfer_seen:
+                    first_transfer_seen[key] = ts
+                    is_first_transfer_attempt = True
+            else:
+                reversed_order_excluded += 1
+
         if not _is_scored(r):
             unscored_count += 1
             continue
@@ -490,27 +535,14 @@ async def get_cohort_summary(
             continue
         scored_all.append(eff)
 
-        pair_id, pair_role = _resolve_pair_info(r)
-        ts = _record_timestamp(r)
         if pair_role == "baseline_a":
             baseline_scores.append(eff)
-            if pair_id:
-                key = (uid, pair_id)
-                if key not in first_baseline:
-                    first_baseline[key] = (eff, ts)
+            if pair_id and is_first_baseline_attempt:
+                first_baseline[(uid, pair_id)] = (eff, ts)
         elif pair_role == "transfer_b":
             transfer_scores.append(eff)
-            if pair_id:
-                key = (uid, pair_id)
-                if key in first_baseline:
-                    base_score, base_ts = first_baseline[key]
-                    if ts >= base_ts:
-                        if key not in first_transfer:
-                            first_transfer[key] = (eff, ts)
-                    else:
-                        reversed_order_excluded += 1
-                else:
-                    reversed_order_excluded += 1
+            if pair_id and is_first_transfer_attempt and (uid, pair_id) in first_baseline:
+                first_transfer[(uid, pair_id)] = (eff, ts)
 
     enrolled = len(learner_ids)
     starters_pct = round((len(starters) / enrolled * 100), 1) if enrolled else 0.0
@@ -634,7 +666,7 @@ async def get_interventions(
     records = []
     if learner_ids:
         records = await db.practice_records.find(
-            {"user_id": {"$in": learner_ids}}
+            {"user_id": {"$in": learner_ids}, "track": {"$ne": "ai_communication_lab"}}
         ).sort("submitted_at", -1).to_list(length=5000)
 
     by_user = {uid: [] for uid in learner_ids}
@@ -763,7 +795,7 @@ async def get_unscored_queue(
     learner_map = {str(u["_id"]): u for u in learners}
     learner_ids = list(learner_map.keys())
 
-    query = {"user_id": {"$in": learner_ids}}
+    query = {"user_id": {"$in": learner_ids}, "track": {"$ne": "ai_communication_lab"}}
     if not include_scored:
         query["$or"] = [
             {"review_status": "unscored"},
@@ -793,7 +825,7 @@ async def get_unscored_queue(
             "overall_score": _effective_score(d),
             "rubric_scores": (d.get("instructor_override") or {}).get("rubric_scores")
             or d.get("rubric_scores")
-            or d.get("analysis", {}).get("category_scores", {}),
+            or (d.get("analysis") or {}).get("category_scores", {}),
             "rubric_version": d.get("rubric_version", RUBRIC_VERSION),
             "model_name": d.get("model_name"),
             "provider": d.get("provider"),
@@ -825,7 +857,9 @@ async def override_submission_score(
         raise HTTPException(status_code=404, detail="Submission not found.")
 
     # Verify tenant cohort access
-    learner = await db.users.find_one({"_id": ObjectId(record["user_id"])}, {"cohort_id": 1})
+    learner = None
+    if ObjectId.is_valid(str(record.get("user_id") or "")):
+        learner = await db.users.find_one({"_id": ObjectId(record["user_id"])}, {"cohort_id": 1})
     target_cohort = record.get("cohort_id") or (learner.get("cohort_id") if learner else "default-pilot")
     ensure_cohort_access(user, target_cohort)
 
@@ -913,7 +947,7 @@ async def export_cohort_csv(
     docs = []
     if learner_ids:
         docs = await db.practice_records.find(
-            {"user_id": {"$in": learner_ids}}
+            {"user_id": {"$in": learner_ids}, "track": {"$ne": "ai_communication_lab"}}
         ).sort("submitted_at", -1).to_list(length=5000)
 
     alias_map = _blind_alias_map([d["user_id"] for d in docs]) if blind else {}
@@ -945,11 +979,11 @@ async def export_cohort_csv(
             rubric = (
                 ov.get("rubric_scores")
                 or d.get("rubric_scores")
-                or d.get("analysis", {}).get("category_scores", {})
+                or (d.get("analysis") or {}).get("category_scores", {})
             ) if scored else {}
             pair_id, _ = _resolve_pair_info(d)
             sub_date = d["submitted_at"].strftime("%Y-%m-%d") if hasattr(d.get("submitted_at"), "isoformat") else ""
-            writer.writerow([
+            writer.writerow(_csv_safe_row([
                 scoped_cohort,
                 pair_id or "",
                 d.get("task_id", ""),
@@ -965,9 +999,9 @@ async def export_cohort_csv(
                 rubric.get("next_action", ""),
                 _practice_band_label(eff),
                 sub_date,
-            ])
+            ]))
         buf.seek(0)
-        filename = f"writewisely-cohort-{scoped_cohort}-external-minimal.csv"
+        filename = f"writewisely-cohort-{_safe_filename_segment(scoped_cohort)}-external-minimal.csv"
     else:
         writer.writerow([
             "cohort_id",
@@ -1014,10 +1048,10 @@ async def export_cohort_csv(
             rubric = (
                 ov.get("rubric_scores")
                 or d.get("rubric_scores")
-                or d.get("analysis", {}).get("category_scores", {})
+                or (d.get("analysis") or {}).get("category_scores", {})
             ) if scored else {}
 
-            writer.writerow([
+            writer.writerow(_csv_safe_row([
                 scoped_cohort,
                 alias_map.get(d["user_id"], "Learner #00") if blind else learner.get("name", ""),
                 "redacted" if blind else learner.get("email", ""),
@@ -1056,10 +1090,10 @@ async def export_cohort_csv(
                 )
                 if d.get("originality_telemetry")
                 else "",
-            ])
+            ]))
 
         buf.seek(0)
-        filename = f"writewisely-cohort-{scoped_cohort}{'-pseudonymous' if blind else ''}.csv"
+        filename = f"writewisely-cohort-{_safe_filename_segment(scoped_cohort)}{'-pseudonymous' if blind else ''}.csv"
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",
@@ -1434,8 +1468,8 @@ async def export_cohort_pdf(
     story.append(Paragraph("WriteWisely — Placement Writing Lab Outcome Report", title_style))
     story.append(
         Paragraph(
-            f"Cohort: <b>{scoped_cohort}</b> &nbsp;|&nbsp; Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')} "
-            f"&nbsp;|&nbsp; Rubric: {RUBRIC_VERSION} &nbsp;|&nbsp; Mode: {mode_label}",
+            f"Cohort: <b>{html.escape(scoped_cohort)}</b> &nbsp;|&nbsp; Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')} "
+            f"&nbsp;|&nbsp; Rubric: {RUBRIC_VERSION} &nbsp;|&nbsp; Mode: {html.escape(mode_label)}",
             sub_style,
         )
     )
@@ -1553,9 +1587,147 @@ async def export_cohort_pdf(
 
     doc.build(story)
     buf.seek(0)
-    filename = f"writewisely-outcome-{scoped_cohort}{'-blind' if blind else ''}.pdf"
+    filename = f"writewisely-outcome-{_safe_filename_segment(scoped_cohort)}{'-blind' if blind else ''}.pdf"
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/ai-lab-evidence")
+async def get_ai_lab_evidence(
+    cohort_id: Optional[str] = None,
+    blind: bool = False,
+    mission_id: Optional[str] = None,
+    user=Depends(require_instructor),
+):
+    """Read-only cohort summary of AI Communication Lab attempts and privacy review flags."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    learners = await db.users.find(
+        {"cohort_id": scoped_cohort, "app_role": {"$nin": ["instructor", "admin"]}}
+    ).to_list(length=500)
+    learner_map = {str(u["_id"]): u for u in learners}
+    learner_ids = list(learner_map.keys())
+
+    attempts = []
+    if learner_ids:
+        q = {"user_id": {"$in": learner_ids}}
+        if mission_id and mission_id.strip():
+            q["mission_id"] = mission_id.strip()
+        attempts = await db.ai_lab_attempts.find(q).sort("updated_at", -1).to_list(length=500)
+
+    alias_map = _blind_alias_map([a["user_id"] for a in attempts]) if blind else {}
+    run_counts: dict[str, int] = {}
+    if attempts:
+        attempt_ids = [str(a["_id"]) for a in attempts]
+        runs = await db.ai_lab_runs.find({"attempt_id": {"$in": attempt_ids}}).to_list(length=2000)
+        for r in runs:
+            aid = str(r.get("attempt_id", ""))
+            run_counts[aid] = run_counts.get(aid, 0) + 1
+
+    items = []
+    submitted_scores = []
+    privacy_flagged_count = 0
+    for a in attempts:
+        uid = a["user_id"]
+        aid = str(a["_id"])
+        learner = learner_map.get(uid, {})
+        ev = a.get("evaluation") or {}
+        cap = ev.get("learner_capability") or {}
+        checks = ev.get("output_checks") or {}
+        score_100 = cap.get("weighted_score_100")
+        priv_flag = bool(cap.get("privacy_needs_review", False))
+        if isinstance(score_100, (int, float)):
+            submitted_scores.append(float(score_100))
+        if priv_flag:
+            privacy_flagged_count += 1
+
+        items.append({
+            "attempt_id": aid,
+            "learner_name": alias_map[uid] if blind else learner.get("name", "Learner"),
+            "learner_email": "redacted" if blind else learner.get("email", ""),
+            "mission_id": a.get("mission_id", ""),
+            "status": a.get("status", "in_progress"),
+            "run_count": run_counts.get(aid, 0),
+            "selected_card_ids": a.get("selected_card_ids", []),
+            "weighted_score_100": score_100,
+            "checks_passed": checks.get("passed"),
+            "checks_total": checks.get("total"),
+            "privacy_needs_review": priv_flag,
+            "critique_excerpt": (a.get("critique_text") or "")[:180],
+            "final_note_excerpt": (a.get("final_note_text") or "")[:220],
+            "submitted_at": a.get("submitted_at") or a.get("updated_at"),
+        })
+
+    avg_score = round(sum(submitted_scores) / len(submitted_scores), 1) if submitted_scores else None
+    return {
+        "cohort_id": scoped_cohort,
+        "blind": blind,
+        "total_attempts": len(items),
+        "submitted_count": sum(1 for i in items if i["status"] == "submitted"),
+        "avg_capability_score_100": avg_score,
+        "privacy_flagged_count": privacy_flagged_count,
+        "items": items[:100],
+    }
+
+
+@router.get("/ai-lab-evidence/export.csv")
+async def export_ai_lab_evidence_csv(
+    cohort_id: Optional[str] = None,
+    blind: bool = False,
+    mission_id: Optional[str] = None,
+    user=Depends(require_instructor),
+):
+    """Export cohort AI Communication Lab evidence as a formula-safe CSV (supports blind mode & mission filter)."""
+    evidence = await get_ai_lab_evidence(
+        cohort_id=cohort_id,
+        blind=blind,
+        mission_id=mission_id,
+        user=user,
+    )
+    scoped_cohort = evidence["cohort_id"]
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "cohort_id",
+        "learner_name",
+        "learner_email",
+        "attempt_id",
+        "mission_id",
+        "status",
+        "run_count",
+        "selected_card_ids",
+        "weighted_score_100",
+        "checks_passed",
+        "checks_total",
+        "privacy_needs_review",
+        "submitted_at",
+    ])
+    for item in evidence.get("items", []):
+        sub_at = item.get("submitted_at")
+        sub_str = sub_at.isoformat() if hasattr(sub_at, "isoformat") else (str(sub_at) if sub_at else "")
+        writer.writerow(_csv_safe_row([
+            scoped_cohort,
+            item.get("learner_name", ""),
+            item.get("learner_email", ""),
+            item.get("attempt_id", ""),
+            item.get("mission_id", ""),
+            item.get("status", ""),
+            item.get("run_count", 0),
+            " ".join(item.get("selected_card_ids") or []),
+            item.get("weighted_score_100") if item.get("weighted_score_100") is not None else "",
+            item.get("checks_passed") if item.get("checks_passed") is not None else "",
+            item.get("checks_total") if item.get("checks_total") is not None else "",
+            "yes" if item.get("privacy_needs_review") else "no",
+            sub_str,
+        ]))
+    buf.seek(0)
+    mission_suffix = f"-{_safe_filename_segment(mission_id)}" if mission_id and mission_id.strip() else ""
+    filename = f"writewisely-ai-lab-{_safe_filename_segment(scoped_cohort)}{mission_suffix}{'-blind' if blind else ''}.csv"
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

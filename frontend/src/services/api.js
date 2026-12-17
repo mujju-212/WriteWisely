@@ -306,4 +306,70 @@ export const updateSettings = (data) =>
   api('/analytics/settings', { method: 'PUT', body: JSON.stringify(data) });
 export const exportUserData = () => api('/analytics/export');
 
+// ─── AI Communication Lab (Context Studio) ────────────────
+export const getAiLabMissions = () => api('/ai-learning/missions');
+export const getAiLabMission = (missionId) => api(`/ai-learning/missions/${encodeURIComponent(missionId)}`);
+export const getAiLabInterests = () => api('/ai-learning/interests');
+export const updateAiLabInterests = (selectedRoleTrackIds, goalNote = '') =>
+  api('/ai-learning/interests', {
+    method: 'PUT',
+    body: JSON.stringify({ selected_role_track_ids: selectedRoleTrackIds, goal_note: goalNote }),
+  });
+export const createAiLabAttempt = (payload) =>
+  api('/ai-learning/attempts', { method: 'POST', body: JSON.stringify(payload) });
+export const runAiLabAttempt = (attemptId, payload) =>
+  api(`/ai-learning/attempts/${encodeURIComponent(attemptId)}/runs`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+export const submitAiLabAttempt = (attemptId, payload) =>
+  api(`/ai-learning/attempts/${encodeURIComponent(attemptId)}/submit`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+export const getAiLabPatterns = () => api('/ai-learning/patterns');
+export const saveAiLabPattern = (payload) =>
+  api('/ai-learning/patterns', { method: 'POST', body: JSON.stringify(payload) });
+export const deleteAiLabPattern = (patternId) =>
+  api(`/ai-learning/patterns/${encodeURIComponent(patternId)}`, { method: 'DELETE' });
+export const getAiLabReadinessSummary = () => api('/ai-learning/readiness-summary');
+
 export default api;
+
+export async function getInstructorAiLabEvidence(cohortId = '', blind = false, missionId = '') {
+  const params = new URLSearchParams();
+  if (cohortId) params.set('cohort_id', cohortId);
+  if (blind) params.set('blind', 'true');
+  if (missionId) params.set('mission_id', missionId);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  return api(`/instructor/ai-lab-evidence${qs}`);
+}
+
+export async function downloadAiLabEvidenceCsv(cohortId = '', blind = false, missionId = '') {
+  const token = getToken();
+  const params = new URLSearchParams();
+  if (cohortId) params.set('cohort_id', cohortId);
+  if (blind) params.set('blind', 'true');
+  if (missionId) params.set('mission_id', missionId);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  const res = await fetch(`${BASE}/instructor/ai-lab-evidence/export.csv${qs}`, {
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  if (res.status === 401) {
+    clearAllLocalAuthState();
+    notifyAuthLogout(res.status);
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Export failed' }));
+    throw new Error(err.detail || `HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `writewisely-ai-lab${cohortId ? `-${cohortId}` : ''}${missionId ? `-${missionId}` : ''}${blind ? '-blind' : ''}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
