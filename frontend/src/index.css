@@ -1,30 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  scroll-behavior: smooth;
-}
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+  }
 
-html, body, #root {
-  width: 100%;
-  height: 100%;
-}
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+  }
 
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
-    'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #F8F7FF;
-  color: #1F2937;
-  transition: background-color 0.22s ease, color 0.22s ease;
-}
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+      'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #F8F7FF;
+    color: #1F2937;
+    transition: background-color 0.22s ease, color 0.22s ease;
+  }
 
-html.dark body {
-  background-color: #0B1220;
-  color: #E2E8F0;
+  html.dark body {
+    background-color: #0B1220;
+    color: #E2E8F0;
+  }
 }
 
 /* ── Scrollbar ─────────────────────────────────────── */
@@ -46,7 +50,7 @@ html.dark::-webkit-scrollbar-thumb { background: #334155; }
 html.dark::-webkit-scrollbar-thumb:hover { background: #475569; }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
 /* ── Page Transition Animations ────────────────────── */
@@ -90,4 +94,3 @@ code {
 .ww-card-enter {
   animation: ww-scale-in 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
-
