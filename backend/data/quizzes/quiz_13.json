@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_13",
+  "level": 13,
+  "title": "Active vs Passive Voice",
+  "questions": [
+    {
+      "id": "l13q1",
+      "question": "Which sentence is in active voice?",
+      "options": [
+        "The report was finalized by Kiran.",
+        "Kiran finalized the report.",
+        "The report is being finalized.",
+        "It was decided to finalize the report."
+      ],
+      "correct": 1,
+      "explanation": "Subject ('Kiran') directly performs the verb ('finalized')."
+    },
+    {
+      "id": "l13q2",
+      "question": "Convert to active voice: 'The API key was rotated by DevOps.'",
+      "options": [
+        "DevOps rotated the API key.",
+        "The API key rotated DevOps.",
+        "DevOps was rotating by the API key.",
+        "Rotating the API key was done by DevOps."
+      ],
+      "correct": 0,
+      "explanation": "Put the doer ('DevOps') in the subject position."
+    },
+    {
+      "id": "l13q3",
+      "question": "Which phrase is a classic passive corporate filler to eliminate?",
+      "options": [
+        "Please approve the budget by Friday.",
+        "It is hereby requested that approval be granted.",
+        "Could you review the draft today?",
+        "We approved the vendor quote."
+      ],
+      "correct": 1,
+      "explanation": "'It is hereby requested that...' hides the actor and wastes words."
+    },
+    {
+      "id": "l13q4",
+      "question": "When is passive voice genuinely useful?",
+      "options": [
+        "When hiding who owns an urgent action item",
+        "In security policies where the system process matters more than the individual",
+        "In every sentence of a resume",
+        "When writing short Slack updates"
+      ],
+      "correct": 1,
+      "explanation": "E.g., 'All backups are verified daily'—the process is the focus."
+    },
+    {
+      "id": "l13q5",
+      "question": "How does the 'by zombies' test work?",
+      "options": [
+        "If 'by zombies' fits grammatically after the verb, the sentence is passive.",
+        "It tests spelling of irregular verbs.",
+        "It checks subject-verb agreement.",
+        "It counts adjectives in a paragraph."
+      ],
+      "correct": 0,
+      "explanation": "'The PR was merged [by zombies]' -> passive."
+    },
+    {
+      "id": "l13q6",
+      "question": "Which resume bullet uses strong active voice?",
+      "options": [
+        "Dashboard latency was reduced by 40% by me.",
+        "Responsible for reducing dashboard latency.",
+        "Reduced dashboard latency by 40% through query indexing.",
+        "A 40% reduction in latency was achieved."
+      ],
+      "correct": 2,
+      "explanation": "Strong past-tense active verbs ('Reduced') make resumes punchy."
+    },
+    {
+      "id": "l13q7",
+      "question": "Which rewrite best softens blame diplomatically?",
+      "options": [
+        "You broke the staging build.",
+        "The staging build failed after the latest config update—let's patch it together.",
+        "It was broken by your commit.",
+        "Your mistake caused downtime."
+      ],
+      "correct": 1,
+      "explanation": "Focusing on the event rather than blaming the person keeps collaboration constructive."
+    },
+    {
+      "id": "l13q8",
+      "question": "Identify the passive sentence:",
+      "options": [
+        "The client signed the SOW yesterday.",
+        "We will onboard 50 students next week.",
+        "Fifty students will be onboarded next week.",
+        "Our cohort console exports CSV reports."
+      ],
+      "correct": 2,
+      "explanation": "'will be onboarded' = auxiliary 'be' + past participle."
+    },
+    {
+      "id": "l13q9",
+      "question": "Why is 'Mistakes were made' criticized in leadership communication?",
+      "options": [
+        "It is grammatically incorrect.",
+        "It uses passive voice to dodge accountability.",
+        "It is too short.",
+        "It uses an irregular verb."
+      ],
+      "correct": 1,
+      "explanation": "Omitting the doer makes leadership sound evasive."
+    },
+    {
+      "id": "l13q10",
+      "question": "Choose the cleanest active rewrite of 'An email will be sent by me tomorrow':",
+      "options": [
+        "Tomorrow an email will be sent.",
+        "I will send an email tomorrow.",
+        "Sending an email will be done by me tomorrow.",
+        "An email is sent by me tomorrow."
+      ],
+      "correct": 1,
+      "explanation": "Direct, concise, and clear ownership."
+    }
+  ]
+}

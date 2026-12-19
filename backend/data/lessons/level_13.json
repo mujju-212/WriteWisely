@@ -1,0 +1,94 @@
+{
+  "level": 13,
+  "title": "Active vs Passive Voice",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "active_passive_voice",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Lead With Ownership (Active Voice)",
+      "body": "Indian corporate writing often defaults to heavy passive voice ('It is requested that...', 'Action will be taken by us'). Active voice puts the doer first, cuts word count by 30%, and shows clear accountability.",
+      "comparison": {
+        "wrong": "The issue is being looked into by our team and an update will be shared by us shortly.",
+        "right": "Our team is investigating the issue and will share an update by 3 PM."
+      },
+      "key_point": "Active voice = [Doer] + [Action] + [Object]. Use it for 85%+ of business writing."
+    },
+    {
+      "id": "s2",
+      "heading": "When Passive Voice IS the Right Choice",
+      "rule": "Use active voice for accountability; use passive voice strategically when the actor is unknown, irrelevant, or needs diplomatic softening.",
+      "sub_rules": [
+        {
+          "title": "Unknown or Obvious Actor",
+          "explanation": "When the process matters more than who ran it (SOPs, incident logs).",
+          "examples": [
+            "All customer passwords are encrypted using bcrypt.",
+            "The package was delivered at 11 AM."
+          ]
+        },
+        {
+          "title": "Diplomatic Softening (Avoid Blame)",
+          "explanation": "When addressing an error without pointing a harsh finger at a client or colleague.",
+          "examples": [
+            "Blunt: You forgot to attach the invoice.",
+            "Diplomatic: It looks like the invoice wasn't attached—could you resend it?"
+          ]
+        }
+      ],
+      "memory_trick": "Zombie Test: If you can add 'by zombies' after the verb ('was approved [by zombies]'), it's passive voice!"
+    }
+  ],
+  "assignment": {
+    "title": "Level 13 Assignment: Active Ownership",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each overly passive sentence in crisp active voice.",
+        "sentences": [
+          {
+            "text": "The proposal was reviewed by the leadership team.",
+            "answer": "The leadership team reviewed the proposal."
+          },
+          {
+            "text": "It is requested that the form be submitted by you today.",
+            "answer": "Please submit the form today."
+          },
+          {
+            "text": "The bug will be fixed by our backend engineers by 5 PM.",
+            "answer": "Our backend engineers will fix the bug by 5 PM."
+          },
+          {
+            "text": "A decision has been made by management to delay the launch.",
+            "answer": "Management decided to delay the launch."
+          },
+          {
+            "text": "The training session was conducted by Priya.",
+            "answer": "Priya conducted the training session."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 sentences: 2 active status updates showing clear ownership, and 2 appropriate passive security/policy statements.",
+        "words": [
+          "will deploy",
+          "reviewed",
+          "are encrypted",
+          "is scheduled"
+        ],
+        "example": "Our team will deploy the patch at 6 PM. All user tokens are encrypted at rest."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

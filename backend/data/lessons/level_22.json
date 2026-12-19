@@ -1,0 +1,110 @@
+{
+  "level": 22,
+  "title": "Conciseness & Plain English",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "conciseness_plain_english",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Cut 30% of Every First Draft",
+      "body": "Wordiness does not sound smarter—it buries your point. Plain English cuts filler phrases ('in order to', 'due to the fact that'), redundancies ('future plans', 'past history'), and zombie nouns ('make a decision' -> 'decide').",
+      "comparison": {
+        "wrong": "Due to the fact that we need to make a decision at this point in time in order to achieve an improvement in speed, we will utilize Redis.",
+        "right": "Because we must decide now to improve speed, we will use Redis."
+      },
+      "key_point": "Strong verbs beat bloated noun phrases every time: 'decide' > 'make a decision'; 'use' > 'utilize'; 'because' > 'due to the fact that'."
+    },
+    {
+      "id": "s2",
+      "heading": "High-Value Word-Cutting Swaps",
+      "explanation": "Replace 3–5 word fillers with 1 crisp word.",
+      "groups": [
+        {
+          "type": "Filler -> Plain English",
+          "words": [
+            {
+              "word": "in order to -> to",
+              "meaning": "Saves 2 words every time"
+            },
+            {
+              "word": "due to the fact that -> because",
+              "meaning": "Saves 4 words"
+            },
+            {
+              "word": "at this point in time -> now",
+              "meaning": "Saves 4 words"
+            },
+            {
+              "word": "utilize -> use",
+              "meaning": "Simpler and sharper"
+            },
+            {
+              "word": "make a decision -> decide",
+              "meaning": "Replaces zombie noun"
+            },
+            {
+              "word": "conduct an analysis -> analyze",
+              "meaning": "Active verb power"
+            }
+          ],
+          "examples": [
+            "We analyzed the logs to cut latency now."
+          ],
+          "memory_trick": "Hunt for '-tion/-ment' nouns paired with weak verbs ('make', 'do', 'conduct', 'perform') and turn them back into strong verbs."
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 22 Assignment: Radical Conciseness",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Cut all wordiness and redundancy from each sentence.",
+        "sentences": [
+          {
+            "text": "Due to the fact that the server was down, we could not make a decision.",
+            "answer": "Because the server was down, we could not decide."
+          },
+          {
+            "text": "In order to utilize the new API, please conduct a review of the docs.",
+            "answer": "To use the new API, please review the docs."
+          },
+          {
+            "text": "At this point in time, we have no future plans to change pricing.",
+            "answer": "Right now, we have no plans to change pricing."
+          },
+          {
+            "text": "We received advance warning about the completely unexpected outage.",
+            "answer": "We received warning about the unexpected outage."
+          },
+          {
+            "text": "The team performed an investigation of the root cause of the bug.",
+            "answer": "The team investigated the bug's root cause."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 crisp workplace sentences (under 15 words each) covering a decision, a risk, an ask, and a deadline:",
+        "words": [
+          "decided",
+          "risk",
+          "approve",
+          "Friday"
+        ],
+        "example": "We decided to adopt Redis. One risk is memory limits. Please approve by Friday."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "level": 26,
+  "title": "Academic & Analytical Writing",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "academic_writing",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Calibrated Claims & Objective Evidence",
+      "body": "Whether you're writing a research paper, SOP, architecture RFC, or data case study, analytical credibility comes from calibrated language. Avoid sweeping absolutes ('proves beyond doubt', 'always fails') when your data supports a measured conclusion ('suggests', 'indicates').",
+      "comparison": {
+        "wrong": "Our survey proves 100% that students hate long lessons and will always drop out.",
+        "right": "Survey responses from 50 students suggest that lessons exceeding 15 minutes correlate with higher drop-off rates."
+      },
+      "key_point": "Match claim strength to evidence strength: 'shows/demonstrates' for proven facts; 'suggests/indicates' for observational trends."
+    },
+    {
+      "id": "s2",
+      "heading": "Analytical Writing Toolkit",
+      "rule": "Lead with data, cite sources explicitly, and hedge responsibly without sounding timid.",
+      "sub_rules": [
+        {
+          "title": "Calibrated Hedging Verbs",
+          "explanation": "Use 'suggests', 'indicates', 'appears to', and 'correlates with' when drawing inferences from limited samples.",
+          "examples": [
+            "Preliminary telemetry indicates a 22% drop in p95 latency."
+          ]
+        },
+        {
+          "title": "Objective Attribution",
+          "explanation": "Cite the dataset, benchmark, or author rather than saying 'Everyone knows' or 'I feel like'.",
+          "examples": [
+            "According to the Q3 cohort audit, 84% of learners improved after structured rubric feedback."
+          ]
+        }
+      ],
+      "memory_trick": "Never write 'proves' unless it's a mathematical proof or controlled causal experiment."
+    }
+  ],
+  "assignment": {
+    "title": "Level 26 Assignment: Analytical Precision",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Upgrade each informal or overstated claim into objective analytical prose.",
+        "sentences": [
+          {
+            "text": "Everyone knows that dark mode is way better for students.",
+            "answer": "User feedback suggests that most students prefer dark mode during evening study sessions."
+          },
+          {
+            "text": "This tiny test proves Redis will never fail in production.",
+            "answer": "Benchmark results indicate that Redis handles peak load reliably under tested conditions."
+          },
+          {
+            "text": "I feel like our quizzes are super helpful for grammar.",
+            "answer": "Cohort scores demonstrate that weekly quizzes correlate with higher grammar accuracy."
+          },
+          {
+            "text": "Users totally hate slow pages and always leave.",
+            "answer": "Analytics data indicates that load times above three seconds increase bounce rates."
+          },
+          {
+            "text": "Our model is 100% accurate on everything.",
+            "answer": "The model achieved 94% precision on the 500-sample validation set."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 objective analytical sentences using:",
+        "words": [
+          "suggests",
+          "According to",
+          "data indicates",
+          "however"
+        ],
+        "example": "According to the pilot report, data indicates a 30% error reduction; however, sample size remains small."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

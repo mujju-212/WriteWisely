@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_27",
+  "level": 27,
+  "title": "Business & Executive Writing",
+  "questions": [
+    {
+      "id": "l27q1",
+      "question": "What does BLUF stand for?",
+      "options": [
+        "Build Longer Updates First",
+        "Bottom Line Up Front",
+        "Background List Under Findings",
+        "Business Language Utility Format"
+      ],
+      "correct": 1,
+      "explanation": "Lead with the conclusion, decision, or ask before background details."
+    },
+    {
+      "id": "l27q2",
+      "question": "Which subject line is most executive-friendly?",
+      "options": [
+        "Quick update",
+        "Following up",
+        "Action Needed by Thu 4 PM: Approve Managed Redis ($15/mo)",
+        "Hello from Engineering"
+      ],
+      "correct": 2,
+      "explanation": "States the action, deadline, and topic right in the subject."
+    },
+    {
+      "id": "l27q3",
+      "question": "What makes an action item genuinely accountable?",
+      "options": [
+        "Saying 'We will look into it soon'",
+        "Naming one specific owner and one exact date/time",
+        "CC'ing 15 people",
+        "Using passive voice"
+      ],
+      "correct": 1,
+      "explanation": "One owner + one deadline eliminates diffusion of responsibility."
+    },
+    {
+      "id": "l27q4",
+      "question": "In a RAG status report, what does AMBER mean?",
+      "options": [
+        "Project is canceled",
+        "On track with zero issues",
+        "At risk—needs attention or mitigation, though still recoverable",
+        "Completed"
+      ],
+      "correct": 2,
+      "explanation": "Green = on track, Amber = at risk/mitigating, Red = blocked/off track."
+    },
+    {
+      "id": "l27q5",
+      "question": "Where should your main request go in an executive email?",
+      "options": [
+        "In the final sentence of paragraph 4",
+        "In the first 1–2 sentences",
+        "Inside an attachment only",
+        "In the P.S. line"
+      ],
+      "correct": 1,
+      "explanation": "Executives often read only the first screen on mobile."
+    },
+    {
+      "id": "l27q6",
+      "question": "Which update best communicates impact?",
+      "options": [
+        "We worked very hard on the database all week.",
+        "Indexing cut checkout P95 latency from 900 ms to 110 ms, lifting conversion by 4%.",
+        "Database stuff is mostly done now.",
+        "We made some improvements to MongoDB."
+      ],
+      "correct": 1,
+      "explanation": "Tie technical work directly to measurable business/user outcomes."
+    },
+    {
+      "id": "l27q7",
+      "question": "How should you present a complex trade-off to a VP?",
+      "options": [
+        "Write a 3-page chronological diary.",
+        "Present 2–3 crisp options with pros/cons and state your clear recommendation.",
+        "Ask 'What should we do?' with zero analysis.",
+        "Hide the risks."
+      ],
+      "correct": 1,
+      "explanation": "Decision-ready options + a clear recommendation save leadership time."
+    },
+    {
+      "id": "l27q8",
+      "question": "Fix: 'Team will handle the onboarding deck ASAP.'",
+      "options": [
+        "Priya will finalize the onboarding deck by Tuesday 3 PM IST.",
+        "The onboarding deck will be handled ASAP.",
+        "Someone should finish the deck soon.",
+        "Onboarding deck is pending."
+      ],
+      "correct": 0,
+      "explanation": "Specific owner + exact deadline."
+    },
+    {
+      "id": "l27q9",
+      "question": "Why should you avoid 'ASAP' in cross-timezone emails?",
+      "options": [
+        "It is misspelled.",
+        "'ASAP' is vague and stressful—an exact date/time with timezone is clearer.",
+        "It is too formal.",
+        "Only managers can use it."
+      ],
+      "correct": 1,
+      "explanation": "Exact deadlines ('by Thu 5 PM IST') prevent misalignment."
+    },
+    {
+      "id": "l27q10",
+      "question": "Which opener follows BLUF?",
+      "options": [
+        "As you may recall, last quarter we began evaluating...",
+        "Recommendation: Launch the 30-level Learning Hub on Monday; all 50 content files passed QA.",
+        "I hope this email finds you well. I am writing to touch base...",
+        "Before I share my ask, let me give some history..."
+      ],
+      "correct": 1,
+      "explanation": "Recommendation first, supporting proof right behind it."
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "level": 15,
+  "title": "Paragraph Structure & Topic Sentences",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "paragraph_structure",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "One Idea Per Paragraph — Kill the Wall of Text",
+      "body": "Busy managers scan emails in 10 seconds. A strong paragraph opens with a clear topic sentence (the main point), follows with 2–3 supporting facts, and closes with an impact or next step.",
+      "comparison": {
+        "wrong": "Hi, I wanted to talk about the server and also Priya is on leave tomorrow and by the way the client asked for a dark mode toggle which might take 2 days and we should check MongoDB logs.",
+        "right": "The client requested a Dark Mode toggle, which adds two days to our sprint. Because Priya is on leave tomorrow, I will handle the CSS tokens and deliver a preview by Thursday."
+      },
+      "key_point": "In emails and Slack, keep paragraphs to 2–4 lines max. Start a new paragraph whenever the topic shifts."
+    },
+    {
+      "id": "s2",
+      "heading": "The 3-Part Paragraph Formula (P-E-A)",
+      "rule": "Point (Topic Sentence) -> Evidence (Data/Context) -> Action (Next Step or Takeaway).",
+      "sub_rules": [
+        {
+          "title": "1. Point (Topic Sentence)",
+          "explanation": "State the paragraph's single takeaway in sentence one so scanners get the headline immediately.",
+          "examples": [
+            "Our Q3 onboarding speed improved by 35% after simplifying the signup form."
+          ]
+        },
+        {
+          "title": "2. Evidence (Specifics)",
+          "explanation": "Back the claim with 1–2 concrete numbers, dates, or examples.",
+          "examples": [
+            "Average completion time dropped from 4.2 minutes to 2.7 minutes across 400 new signups."
+          ]
+        },
+        {
+          "title": "3. Action / Bridge",
+          "explanation": "Close with what happens next or how it connects to the reader's decision.",
+          "examples": [
+            "Next, we will apply the same streamlined layout to the instructor invite flow."
+          ]
+        }
+      ],
+      "memory_trick": "If a reader reads ONLY the first sentence of each paragraph, they should still understand 100% of your email."
+    }
+  ],
+  "assignment": {
+    "title": "Level 15 Assignment: Structured Paragraphs",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each unfocused or buried-point sentence into a crisp topic sentence.",
+        "sentences": [
+          {
+            "text": "I am writing this email to talk about the delay in our API project.",
+            "answer": "The API release is delayed by two days due to a third-party auth outage."
+          },
+          {
+            "text": "There are a few things I noticed while testing the dashboard yesterday.",
+            "answer": "Yesterday's dashboard audit uncovered three critical mobile layout bugs."
+          },
+          {
+            "text": "Regarding the internship cohort, we have some numbers to share.",
+            "answer": "Forty-two of fifty students completed Week 1 simulations with an average score of 7.8/10."
+          },
+          {
+            "text": "Just wanted to give a quick update about our cloud spending.",
+            "answer": "Moving dev workloads to spot instances cut our monthly cloud bill by 28%."
+          },
+          {
+            "text": "About the upcoming client demo, we need to decide something.",
+            "answer": "Please confirm by 3 PM whether we should demo the live Redis dashboard on Friday."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write a 4-sentence structured status paragraph using these connectors:",
+        "words": [
+          "First",
+          "For example",
+          "As a result",
+          "Next"
+        ],
+        "example": "First, we migrated all frontend icons to local bundles. For example, FontAwesome now loads from our own assets folder. As a result, page load dropped by 400 ms. Next, we will enable strict CSP headers."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

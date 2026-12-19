@@ -1,0 +1,127 @@
+{
+  "level": 14,
+  "title": "Commonly Confused Words",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "commonly_confused_words",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Precision Word Choice Builds Instant Credibility",
+      "body": "Even strong writers mix up high-frequency business pairs like advice/advise, ensure/assure/insure, and fewer/less. Mastering these six pairs eliminates subtle credibility leaks in proposals and interviews.",
+      "comparison": {
+        "wrong": "We have less errors this week, and I can ensure you the build is stable.",
+        "right": "We have fewer errors this week, and I can assure you the build is stable."
+      },
+      "key_point": "You ASSURE a person, ENSURE an outcome, and INSURE an asset."
+    },
+    {
+      "id": "s2",
+      "heading": "Six High-Impact Business Pairs",
+      "rule": "Learn the exact grammatical role (noun vs verb, countable vs uncountable) of each word.",
+      "sub_rules": [
+        {
+          "title": "Advice (Noun) vs Advise (Verb)",
+          "explanation": "Advice (rhymes with 'ice') is what you give; advise (rhymes with 'wise') is the action.",
+          "examples": [
+            "Thank you for the advice.",
+            "Legal advised us to update the privacy clause."
+          ]
+        },
+        {
+          "title": "Ensure vs Assure vs Insure",
+          "explanation": "Ensure = make certain; Assure = reassure a person; Insure = financial insurance.",
+          "examples": [
+            "Automated tests ensure zero regressions.",
+            "I assure you we will meet Friday's SLA."
+          ]
+        },
+        {
+          "title": "Fewer (Countable) vs Less (Uncountable)",
+          "explanation": "Use 'fewer' for things you can count (bugs, emails, tickets); use 'less' for mass/time/money (latency, time, effort).",
+          "examples": [
+            "We logged fewer bugs this sprint.",
+            "The new pipeline takes less time."
+          ]
+        },
+        {
+          "title": "Principal (Main/Head) vs Principle (Rule/Value)",
+          "explanation": "PrinciPAL = your pal / main person or amount; PrinciPLE = ruLE.",
+          "examples": [
+            "She is a Principal Engineer.",
+            "Transparency is a core engineering principle."
+          ]
+        },
+        {
+          "title": "Compliment (Praise) vs Complement (Completes/Matches)",
+          "explanation": "ComplIment = 'I' like to receive praise; ComplEment = complEtes a pair.",
+          "examples": [
+            "The client paid us a huge compliment.",
+            "Her UX skills complement my backend work."
+          ]
+        },
+        {
+          "title": "Than (Comparison) vs Then (Time/Sequence)",
+          "explanation": "ThAn = compArison; thEn = timE.",
+          "examples": [
+            "Redis is faster than disk storage.",
+            "Run the tests, then deploy."
+          ]
+        }
+      ],
+      "memory_trick": "Count it? Fewer. Measure it? Less. Compare it? Than. Sequence it? Then."
+    }
+  ],
+  "assignment": {
+    "title": "Level 14 Assignment: Confused Words",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the confused word in each sentence.",
+        "sentences": [
+          {
+            "text": "We had less support tickets this month then last month.",
+            "answer": "We had fewer support tickets this month than last month."
+          },
+          {
+            "text": "Please advice us on the best migration strategy.",
+            "answer": "Please advise us on the best migration strategy."
+          },
+          {
+            "text": "I can ensure you that your data is safe.",
+            "answer": "I can assure you that your data is safe."
+          },
+          {
+            "text": "Our design principle approved the final mockups.",
+            "answer": "Our design principal approved the final mockups."
+          },
+          {
+            "text": "Strong analytics compliment our product roadmap.",
+            "answer": "Strong analytics complement our product roadmap."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using these 5 words accurately:",
+        "words": [
+          "ensure",
+          "advice",
+          "advise",
+          "fewer",
+          "than"
+        ],
+        "example": "I advise adding automated checks to ensure we ship fewer bugs than last quarter."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "level": 27,
+  "title": "Business & Executive Writing",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "business_writing",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "BLUF: Bottom Line Up Front",
+      "body": "Executives don't read mystery novels—they want the decision, impact, or ask in the FIRST two sentences, followed by supporting context below. Burying your ask at the end of a 4-paragraph email guarantees slow replies.",
+      "comparison": {
+        "wrong": "Last month we started looking at rate limiting. We checked in-memory dicts and also looked at Redis. After testing both for a week, we think Redis is good. Can you approve $15/month for managed Redis by Friday?",
+        "right": "Request: Please approve $15/month for managed Redis by Friday so we can scale past one backend worker. Summary: Load tests show Redis keeps rate-limit state consistent across replicas with <2 ms overhead."
+      },
+      "key_point": "Every executive email or memo should answer three questions in the first 3 lines: What do you need? Why does it matter? By when?"
+    },
+    {
+      "id": "s2",
+      "heading": "The Executive Status Template (RAG + Owner + Date)",
+      "rule": "Pair every action item with ONE owner and ONE exact date—never 'soon' or 'team will check'.",
+      "sub_rules": [
+        {
+          "title": "Status Tag (Green / Amber / Red)",
+          "explanation": "Signal project health instantly in the subject line or opening line.",
+          "examples": [
+            "Status: AMBER — Frontend build is green; Redis provisioning awaits IT sign-off."
+          ]
+        },
+        {
+          "title": "Actionable Asks",
+          "explanation": "Bold the ask and deadline so it cannot be missed on mobile.",
+          "examples": [
+            "Ask: Approve the Q4 vendor quote by Thursday 4 PM IST (Owner: Priya)."
+          ]
+        }
+      ],
+      "memory_trick": "BLUF = Answer first, story second. If they stop reading after line 3, they still know the decision."
+    }
+  ],
+  "assignment": {
+    "title": "Level 27 Assignment: Executive BLUF Writing",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each buried-lede sentence using BLUF (Bottom Line Up Front).",
+        "sentences": [
+          {
+            "text": "We have been testing the pilot for two weeks and noticed some good trends, so we want to expand to 200 students.",
+            "answer": "Recommendation: Expand the pilot to 200 students next month based on 92% completion in Weeks 1–2."
+          },
+          {
+            "text": "After talking to three cloud vendors about pricing, we need $500 approved for staging.",
+            "answer": "Request: Approve $500/month for staging infrastructure by Friday after comparing three cloud vendors."
+          },
+          {
+            "text": "Because the API had two timeouts yesterday, I wanted to let you know we are delaying release.",
+            "answer": "Update: Friday's release is moving to Monday while we resolve two API timeout issues."
+          },
+          {
+            "text": "Someone from the team will look into the CSV export bug soon.",
+            "answer": "Action: Rohan will patch the CSV export bug and deploy to staging by Wednesday 5 PM."
+          },
+          {
+            "text": "Our security audit finished and everything passed except CSP headers.",
+            "answer": "Status: AMBER — Security audit passed 11/12 checks; CSP headers will ship by Thursday."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 executive sentences covering a decision, a metric impact, an owner, and a deadline:",
+        "words": [
+          "Decision",
+          "reduced",
+          "Owner",
+          "Friday"
+        ],
+        "example": "Decision: Adopt local Tailwind bundling. Impact: Reduced page load by 420 ms. Owner: Frontend team. Deadline: Friday 5 PM."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

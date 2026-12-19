@@ -1,0 +1,106 @@
+{
+  "level": 25,
+  "title": "Conditional Sentences & Nuance",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🔴",
+  "topic": "conditional_sentences",
+  "category": "advanced",
+  "xp_reward": 140,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Never Put 'Would' Inside the 'If' Clause",
+      "body": "Conditionals power risk plans, SLAs, and post-mortem reviews. The #1 error in Indian and global business English is putting 'would' inside the 'if' clause ('If I would have known...'). Keep 'would' strictly in the result clause.",
+      "comparison": {
+        "wrong": "If we would have tested Redis earlier, we would have caught the timeout.",
+        "right": "If we had tested Redis earlier, we would have caught the timeout."
+      },
+      "key_point": "Rule of thumb: 'If' clause = present / past / had + past participle. Result clause = will / would / would have."
+    },
+    {
+      "id": "s2",
+      "heading": "The Four Conditionals at Work",
+      "rule": "Match the conditional type to how real or hypothetical the scenario is.",
+      "sub_rules": [
+        {
+          "title": "Zero Conditional (Always True Facts/Rules)",
+          "explanation": "If + present, present.",
+          "examples": [
+            "If Redis is unreachable, the middleware falls back to memory."
+          ]
+        },
+        {
+          "title": "First Conditional (Real Future Possibility)",
+          "explanation": "If + present, will + base verb.",
+          "examples": [
+            "If we merge by 3 PM, QA will finish tonight."
+          ]
+        },
+        {
+          "title": "Second Conditional (Hypothetical Present/Future)",
+          "explanation": "If + simple past (use 'were' for I/he/she/it), would + base verb.",
+          "examples": [
+            "If I were the PM, I would launch the pilot with 50 students first."
+          ]
+        },
+        {
+          "title": "Third Conditional (Past Counterfactual / Post-Mortems)",
+          "explanation": "If + had + past participle, would have + past participle.",
+          "examples": [
+            "If we had added rate limits sooner, the bot spike wouldn't have drained quota."
+          ]
+        }
+      ],
+      "memory_trick": "IF + WOULD = WRONG (in standard conditionals). Keep 'would' on the other side of the comma!"
+    }
+  ],
+  "assignment": {
+    "title": "Level 25 Assignment: Conditional Precision",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the conditional verb error in each sentence.",
+        "sentences": [
+          {
+            "text": "If you will send the spec today, we will start tomorrow.",
+            "answer": "If you send the spec today, we will start tomorrow."
+          },
+          {
+            "text": "If I would have known about the outage, I would have alerted the client.",
+            "answer": "If I had known about the outage, I would have alerted the client."
+          },
+          {
+            "text": "If we was scaling to 5 workers, we would need Redis.",
+            "answer": "If we were scaling to 5 workers, we would need Redis."
+          },
+          {
+            "text": "If the token expires, the user would be logged out automatically.",
+            "answer": "If the token expires, the user is logged out automatically."
+          },
+          {
+            "text": "If they had tested the patch, it wouldn't broke production.",
+            "answer": "If they had tested the patch, it wouldn't have broken production."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 workplace sentences—one each of 0th, 1st, 2nd, and 3rd conditional:",
+        "words": [
+          "If Redis fails",
+          "If we ship",
+          "If I were",
+          "If we had"
+        ],
+        "example": "If Redis fails, the app falls back to memory. If we ship today, the client will sign Friday."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

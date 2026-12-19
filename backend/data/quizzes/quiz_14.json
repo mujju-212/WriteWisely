@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_14",
+  "level": 14,
+  "title": "Commonly Confused Words",
+  "questions": [
+    {
+      "id": "l14q1",
+      "question": "Fill in the blank: 'Automated tests ___ that regressions are caught early.'",
+      "options": [
+        "assure",
+        "ensure",
+        "insure",
+        "sure"
+      ],
+      "correct": 1,
+      "explanation": "'Ensure' means to make certain an outcome happens."
+    },
+    {
+      "id": "l14q2",
+      "question": "Fill in the blank: 'I ___ you that the refund is already processing.'",
+      "options": [
+        "ensure",
+        "insure",
+        "assure",
+        "secure"
+      ],
+      "correct": 2,
+      "explanation": "You 'assure' a person to remove doubt."
+    },
+    {
+      "id": "l14q3",
+      "question": "Choose the right word: 'We received ___ complaints after the UI overhaul.'",
+      "options": [
+        "less",
+        "fewer",
+        "lesser",
+        "fewest than"
+      ],
+      "correct": 1,
+      "explanation": "'Complaints' are countable -> 'fewer'."
+    },
+    {
+      "id": "l14q4",
+      "question": "Choose the right word: 'Could you ___ us on the compliance timeline?'",
+      "options": [
+        "advice",
+        "advise",
+        "advices",
+        "advising"
+      ],
+      "correct": 1,
+      "explanation": "Verb form = 'advise'."
+    },
+    {
+      "id": "l14q5",
+      "question": "Choose the right word: 'FastAPI is much faster ___ our legacy service.'",
+      "options": [
+        "then",
+        "than",
+        "that",
+        "when"
+      ],
+      "correct": 1,
+      "explanation": "Comparisons always use 'than'."
+    },
+    {
+      "id": "l14q6",
+      "question": "Which word means 'a fundamental rule or belief'?",
+      "options": [
+        "principal",
+        "principle",
+        "principally",
+        "principals"
+      ],
+      "correct": 1,
+      "explanation": "PrinciPLE = ruLE."
+    },
+    {
+      "id": "l14q7",
+      "question": "Fill in the blank: 'Her visual design skills ___ his backend architecture.'",
+      "options": [
+        "compliment",
+        "complement",
+        "compliant",
+        "complete"
+      ],
+      "correct": 1,
+      "explanation": "'Complement' means to enhance or complete as a pair."
+    },
+    {
+      "id": "l14q8",
+      "question": "Choose the correct sentence:",
+      "options": [
+        "This route requires fewer latency.",
+        "This route requires less latency.",
+        "This route requires lesser bugs.",
+        "This route requires fewer time."
+      ],
+      "correct": 1,
+      "explanation": "'Latency' and 'time' are uncountable -> 'less'."
+    },
+    {
+      "id": "l14q9",
+      "question": "Fill in the blank: 'First validate the schema, ___ run the migration.'",
+      "options": [
+        "than",
+        "then",
+        "that",
+        "thus than"
+      ],
+      "correct": 1,
+      "explanation": "Time/sequence uses 'then'."
+    },
+    {
+      "id": "l14q10",
+      "question": "Which sentence uses 'advice' correctly?",
+      "options": [
+        "She adviced me to negotiate.",
+        "Thank you for your practical advice.",
+        "Please advice the client immediately.",
+        "He gave me two advices."
+      ],
+      "correct": 1,
+      "explanation": "'Advice' is an uncountable noun."
+    }
+  ]
+}

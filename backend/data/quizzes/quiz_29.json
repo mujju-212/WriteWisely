@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_29",
+  "level": 29,
+  "title": "Editing & Proofreading Mastery",
+  "questions": [
+    {
+      "id": "l29q1",
+      "question": "Why is multi-pass editing more effective than editing everything at once?",
+      "options": [
+        "It takes ten times longer.",
+        "Separating structure, clarity, and mechanics prevents tunnel vision so you catch more flaws.",
+        "It eliminates the need for spellcheck.",
+        "It adds more adjectives."
+      ],
+      "correct": 1,
+      "explanation": "Focusing on one layer per pass catches far more errors."
+    },
+    {
+      "id": "l29q2",
+      "question": "What should Pass 1 (Structural Edit) focus on?",
+      "options": [
+        "Commas and apostrophes",
+        "BLUF order, clear ask, and logical paragraph unity",
+        "Font size",
+        "Hyphens"
+      ],
+      "correct": 1,
+      "explanation": "Fix the big picture before polishing sentences you might delete."
+    },
+    {
+      "id": "l29q3",
+      "question": "Which technique catches skipped words and awkward rhythm fastest?",
+      "options": [
+        "Reading your draft aloud (or mouthing the words)",
+        "Skimming quickly in silence",
+        "Checking only the subject line",
+        "Increasing font size only"
+      ],
+      "correct": 0,
+      "explanation": "Your ear catches missing words and clunky phrasing your eyes auto-correct."
+    },
+    {
+      "id": "l29q4",
+      "question": "Spot ALL errors in: 'Its important to discuss about less errors.'",
+      "options": [
+        "1 error",
+        "2 errors",
+        "3 errors (It's, drop 'about', 'fewer' instead of 'less')",
+        "0 errors"
+      ],
+      "correct": 2,
+      "explanation": "Contraction ('It's'), no 'about' after 'discuss', and 'fewer' for countable 'errors'."
+    },
+    {
+      "id": "l29q5",
+      "question": "Which check belongs in your final 10-second Pre-Send Sweep?",
+      "options": [
+        "Recipient name spelling, date/day alignment, numbers, and attachments",
+        "Rewriting the whole argument",
+        "Adding more buzzwords",
+        "Changing active voice to passive"
+      ],
+      "correct": 0,
+      "explanation": "Those four errors cause the highest embarrassment in workplace emails."
+    },
+    {
+      "id": "l29q6",
+      "question": "Spot the subtle error: 'Let's meet on Monday, October 12 (which is actually a Tuesday).' What check catches this?",
+      "options": [
+        "Spellcheck",
+        "Calendar/date-weekday verification",
+        "Parallelism check",
+        "Homophone check"
+      ],
+      "correct": 1,
+      "explanation": "Always verify that the weekday matches the calendar date."
+    },
+    {
+      "id": "l29q7",
+      "question": "Which sentence survived a clean 3-pass edit?",
+      "options": [
+        "After auditing the app, we cut load time by 42% and removed all external CDNs.",
+        "After auditing the app, load time was cut by 42% and removing CDNs.",
+        "Auditing the app, we have cut load time yesterday by 42%.",
+        "After auditing the app, it's load time was cut by 42%."
+      ],
+      "correct": 0,
+      "explanation": "No dangling modifier, active voice, parallel verbs, crisp numbers."
+    },
+    {
+      "id": "l29q8",
+      "question": "Why shouldn't you rely solely on automated spellcheckers?",
+      "options": [
+        "They miss homophones ('loose/lose', 'affect/effect'), wrong names, and logical errors.",
+        "They don't check spelling.",
+        "They delete paragraphs.",
+        "They only work in British English."
+      ],
+      "correct": 0,
+      "explanation": "Real words in the wrong place pass basic spellcheck every time."
+    },
+    {
+      "id": "l29q9",
+      "question": "What does Pass 2 (Clarity & Style) target?",
+      "options": [
+        "Wordiness, passive voice, weak verbs, and dated Indianisms",
+        "Email signature logo",
+        "Attachment file size",
+        "CC list"
+      ],
+      "correct": 0,
+      "explanation": "Pass 2 tightens sentences for punch and clarity."
+    },
+    {
+      "id": "l29q10",
+      "question": "What is the best habit before sending a high-stakes client email?",
+      "options": [
+        "Hit Send immediately while typing fast",
+        "Step away for 2 minutes, then read it from the recipient's point of view",
+        "Add three exclamation marks",
+        "Make it twice as long"
+      ],
+      "correct": 1,
+      "explanation": "Fresh eyes catch tone and clarity issues instantly."
+    }
+  ]
+}

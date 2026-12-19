@@ -1,0 +1,102 @@
+{
+  "level": 12,
+  "title": "Modifiers & Sentence Clarity",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "modifiers_clarity",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Keep Modifiers Next to What They Describe",
+      "body": "A modifier is a word or phrase that describes another word. If it drifts too far away—or if the person doing the action is missing—your sentence accidentally says something absurd or ambiguous.",
+      "comparison": {
+        "wrong": "Having reviewed the pitch deck, the deadline was moved to Friday.",
+        "right": "Having reviewed the pitch deck, the client moved the deadline to Friday."
+      },
+      "key_point": "Right after an opening '-ing' or 'After ...' phrase, the very next noun MUST be the person or thing doing that action."
+    },
+    {
+      "id": "s2",
+      "heading": "Three Classic Modifier Traps",
+      "rule": "Place modifying words ('only', 'almost', 'nearly') and opening phrases directly beside the target word.",
+      "sub_rules": [
+        {
+          "title": "Dangling Modifiers",
+          "explanation": "An opening action phrase has no logical doer in the main clause.",
+          "examples": [
+            "Wrong: Running the script, an error appeared.",
+            "Right: Running the script, I encountered an error."
+          ]
+        },
+        {
+          "title": "Misplaced 'Only'",
+          "explanation": "Moving 'only' changes the entire meaning of a business commitment.",
+          "examples": [
+            "We only support Chrome (nothing else? or no other action?).",
+            "We support only Chrome (crystal clear)."
+          ]
+        },
+        {
+          "title": "Unclear Pronoun Reference",
+          "explanation": "Avoid 'it' or 'this' when two nouns could be the antecedent.",
+          "examples": [
+            "Wrong: Tell Raj to email Vikram when he arrives.",
+            "Right: Tell Raj to email Vikram as soon as Raj arrives."
+          ]
+        }
+      ],
+      "memory_trick": "After any comma following an opening phrase, ask: 'Can the very next word actually perform that verb?'"
+    }
+  ],
+  "assignment": {
+    "title": "Level 12 Assignment: Fixing Modifiers",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Rewrite each sentence to fix the dangling or misplaced modifier.",
+        "sentences": [
+          {
+            "text": "After reviewing the logs, the bug was easy to spot.",
+            "answer": "After reviewing the logs, I spotted the bug easily."
+          },
+          {
+            "text": "Running late for the standup, the laptop was left at home.",
+            "answer": "Running late for the standup, he left his laptop at home."
+          },
+          {
+            "text": "We only billed the client for two hours.",
+            "answer": "We billed the client for only two hours."
+          },
+          {
+            "text": "Covered in red comments, Priya revised the proposal.",
+            "answer": "Priya revised the proposal, which was covered in red comments."
+          },
+          {
+            "text": "While testing the checkout flow, a timeout occurred.",
+            "answer": "While testing the checkout flow, QA triggered a timeout."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 4 clear workplace sentences using these modifier starters:",
+        "words": [
+          "only",
+          "After reviewing",
+          "Running late",
+          "While testing"
+        ],
+        "example": "After reviewing the audit, our team fixed only the critical security issues."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

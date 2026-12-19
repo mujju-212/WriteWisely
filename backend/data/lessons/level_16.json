@@ -1,0 +1,158 @@
+{
+  "level": 16,
+  "title": "Transition Words & Cohesion",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "transition_words",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Guide Your Reader With Logical Bridges",
+      "body": "Without transitions, sentences feel choppy and disconnected. Overusing 'and', 'so', and 'but' makes ideas blur together. Precise transition words show whether the next sentence adds proof, contrasts a risk, or states a consequence.",
+      "comparison": {
+        "wrong": "Traffic doubled. Latency rose. We added caching. Response time dropped.",
+        "right": "Traffic doubled; consequently, latency rose. However, after we added caching, response time dropped by 65%."
+      },
+      "key_point": "Match the transition to the exact logic—and punctuate conjunctive adverbs ('however', 'therefore') with a period or semicolon before them and a comma after."
+    },
+    {
+      "id": "s2",
+      "heading": "Four Essential Transition Categories",
+      "explanation": "Pick the exact signal word for the relationship between two ideas.",
+      "groups": [
+        {
+          "type": "Addition (Building a Case)",
+          "words": [
+            {
+              "word": "Furthermore",
+              "meaning": "Adds a stronger supporting point"
+            },
+            {
+              "word": "Moreover",
+              "meaning": "Adds reinforcing evidence"
+            },
+            {
+              "word": "In addition",
+              "meaning": "Adds another item cleanly"
+            }
+          ],
+          "examples": [
+            "The build is faster. Furthermore, it removes all external CDN dependencies."
+          ]
+        },
+        {
+          "type": "Contrast (Pivoting or Flagging Risk)",
+          "words": [
+            {
+              "word": "However",
+              "meaning": "Introduces a contrast or caveat"
+            },
+            {
+              "word": "Nevertheless",
+              "meaning": "Despite the previous point"
+            },
+            {
+              "word": "On the other hand",
+              "meaning": "Presents an alternative view"
+            }
+          ],
+          "examples": [
+            "The prototype works locally; however, it still needs load testing."
+          ]
+        },
+        {
+          "type": "Cause & Effect (Showing Impact)",
+          "words": [
+            {
+              "word": "Therefore",
+              "meaning": "Logical conclusion"
+            },
+            {
+              "word": "Consequently",
+              "meaning": "Direct result"
+            },
+            {
+              "word": "As a result",
+              "meaning": "Clear cause-effect bridge"
+            }
+          ],
+          "examples": [
+            "Redis was unreachable; consequently, the middleware fell back to in-memory limiting."
+          ]
+        },
+        {
+          "type": "Sequence & Timing",
+          "words": [
+            {
+              "word": "Meanwhile",
+              "meaning": "Happening in parallel"
+            },
+            {
+              "word": "Subsequently",
+              "meaning": "Happening afterward"
+            },
+            {
+              "word": "Finally",
+              "meaning": "Last step"
+            }
+          ],
+          "examples": [
+            "Backend deployed the schema; meanwhile, frontend updated the form validation."
+          ]
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 16 Assignment: Logical Transitions",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the wrong transition word or punctuation in each sentence.",
+        "sentences": [
+          {
+            "text": "The server crashed, therefore we lost ten minutes of metrics.",
+            "answer": "The server crashed; therefore, we lost ten minutes of metrics."
+          },
+          {
+            "text": "We missed the deadline; moreover, the client was unhappy.",
+            "answer": "We missed the deadline; consequently, the client was unhappy."
+          },
+          {
+            "text": "The test suite passed, however two warnings remain.",
+            "answer": "The test suite passed; however, two warnings remain."
+          },
+          {
+            "text": "Cost dropped by 20%; however, speed also improved by 30%.",
+            "answer": "Cost dropped by 20%; furthermore, speed also improved by 30%."
+          },
+          {
+            "text": "QA is testing mobile, meanwhile we are fixing the API.",
+            "answer": "QA is testing mobile; meanwhile, we are fixing the API."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using each of these transitions with proper punctuation:",
+        "words": [
+          "However",
+          "Therefore",
+          "Furthermore",
+          "Meanwhile",
+          "Consequently"
+        ],
+        "example": "Latency spiked; therefore, we added caching. Meanwhile, QA verified the fallback path."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

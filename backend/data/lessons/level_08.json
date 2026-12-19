@@ -1,0 +1,163 @@
+{
+  "level": 8,
+  "title": "Articles (a, an, the)",
+  "chapter": "Chapter 2: Mechanics & Everyday Clarity",
+  "emoji": "🟢",
+  "topic": "articles_a_an_the",
+  "category": "beginner",
+  "xp_reward": 100,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Why Missing Articles Stand Out Immediately",
+      "body": "Many Indian languages do not use articles ('a', 'an', 'the'), so speakers often drop them in English ('sent mail', 'have doubt', 'joined company'). Adding the right article makes your writing sound immediately fluent and global.",
+      "comparison": {
+        "wrong": "I have doubt about project timeline. I sent mail to client.",
+        "right": "I have a question about the project timeline. I sent an email to the client."
+      },
+      "key_point": "Every singular countable noun in English needs a determiner (a, an, the, my, this, each) before it."
+    },
+    {
+      "id": "s2",
+      "heading": "'a' vs 'an' — Follow the SOUND, Not the Letter",
+      "rule": "Use 'an' before a vowel SOUND (a, e, i, o, u sound) and 'a' before a consonant SOUND.",
+      "sub_rules": [
+        {
+          "title": "Silent 'h' and Vowel-Sound Acronyms -> 'an'",
+          "explanation": "Even though 'hour' and 'MBA' start with consonant letters, they begin with vowel sounds ('our', 'em-bee-ay').",
+          "words": [
+            {
+              "word": "an hour",
+              "meaning": "Silent h -> vowel sound"
+            },
+            {
+              "word": "an honest review",
+              "meaning": "Silent h -> vowel sound"
+            },
+            {
+              "word": "an MBA",
+              "meaning": "Pronounced 'em-bee-ay'"
+            },
+            {
+              "word": "an SQL query",
+              "meaning": "Pronounced 'ess-cue-el'"
+            }
+          ],
+          "examples": [
+            "The meeting lasted an hour.",
+            "She earned an MBA from IIM Bangalore."
+          ]
+        },
+        {
+          "title": "'u' Sounding Like 'you' -> 'a'",
+          "explanation": "Words starting with a 'yoo' consonant sound take 'a', not 'an'.",
+          "words": [
+            {
+              "word": "a university",
+              "meaning": "Starts with 'yoo' sound"
+            },
+            {
+              "word": "a user",
+              "meaning": "Starts with 'yoo' sound"
+            },
+            {
+              "word": "a unique approach",
+              "meaning": "Starts with 'yoo' sound"
+            },
+            {
+              "word": "a European client",
+              "meaning": "Starts with 'yoo' sound"
+            }
+          ],
+          "examples": [
+            "We onboarded a European client this morning."
+          ]
+        }
+      ],
+      "memory_trick": "Say the word out loud. If your mouth starts with a 'y' or 'w' sound ('a user', 'a one-time fee'), use 'a'."
+    },
+    {
+      "id": "s3",
+      "heading": "Definite 'the' vs Zero Article",
+      "explanation": "Use 'the' when both reader and writer know the exact item. Use NO article for uncountable nouns and general concepts.",
+      "groups": [
+        {
+          "type": "Zero Article (Uncountable & General Nouns)",
+          "note": "Never put 'a/an' before uncountable nouns like information, feedback, advice, or software.",
+          "words": [
+            {
+              "word": "feedback",
+              "meaning": "Uncountable — say 'some feedback', not 'a feedback'"
+            },
+            {
+              "word": "information",
+              "meaning": "Uncountable — not 'an information'"
+            },
+            {
+              "word": "advice",
+              "meaning": "Uncountable — say 'a piece of advice'"
+            },
+            {
+              "word": "software",
+              "meaning": "Uncountable — not 'a software'"
+            }
+          ],
+          "examples": [
+            "Thank you for the helpful feedback on the proposal."
+          ],
+          "memory_trick": "Specific = 'the' ('the feedback you sent'); general uncountable = no article ('Feedback helps teams grow')."
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 8 Assignment: Mastering Articles",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix the missing or incorrect article in each sentence.",
+        "sentences": [
+          {
+            "text": "I will join call in a hour after finishing report.",
+            "answer": "I will join the call in an hour after finishing the report."
+          },
+          {
+            "text": "She graduated from an university in Pune with a MBA.",
+            "answer": "She graduated from a university in Pune with an MBA."
+          },
+          {
+            "text": "Thank you for sharing a valuable feedback on deck.",
+            "answer": "Thank you for sharing valuable feedback on the deck."
+          },
+          {
+            "text": "We need an unique solution for the European market.",
+            "answer": "We need a unique solution for the European market."
+          },
+          {
+            "text": "Please send mail to client before deadline.",
+            "answer": "Please send an email to the client before the deadline."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using these exact phrases:",
+        "words": [
+          "an hour",
+          "a project",
+          "the deadline",
+          "the client",
+          "information"
+        ],
+        "example": "We need an hour to verify the information before sending a project update to the client ahead of the deadline."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

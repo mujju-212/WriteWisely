@@ -1,0 +1,102 @@
+{
+  "level": 17,
+  "title": "Perfect & Progressive Tenses",
+  "chapter": "Chapter 3: Intermediate Precision",
+  "emoji": "🟡",
+  "topic": "advanced_tenses",
+  "category": "intermediate",
+  "xp_reward": 120,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Present Perfect vs Simple Past (The #1 Indian English Tense Trap)",
+      "body": "In global English, you CANNOT pair Present Perfect ('have finished') with a finished past time marker ('yesterday', 'last week', 'in 2023'). Use Simple Past when you name the finished time; use Present Perfect when the result matters NOW.",
+      "comparison": {
+        "wrong": "I have sent the proposal yesterday, and I am working here since 2 years.",
+        "right": "I sent the proposal yesterday, and I have been working here for two years."
+      },
+      "key_point": "Finished time named ('yesterday') -> Simple Past. Ongoing duration from past to now -> 'have been + -ing' + 'for' (duration) or 'since' (starting point)."
+    },
+    {
+      "id": "s2",
+      "heading": "Three Essential Advanced Tenses",
+      "rule": "Use 'for' + length of time (for 3 hours, for 2 years); use 'since' + starting point (since Monday, since 2022).",
+      "sub_rules": [
+        {
+          "title": "Present Perfect (has/have + past participle)",
+          "explanation": "Action completed at an unspecified time with relevance now ('already', 'yet', 'just', 'so far').",
+          "examples": [
+            "We have already resolved three of the five blockers.",
+            "Have you reviewed the PR yet?"
+          ]
+        },
+        {
+          "title": "Past Perfect (had + past participle)",
+          "explanation": "Use for the EARLIER of two past events.",
+          "examples": [
+            "By the time QA logged in, DevOps had already rolled back the release."
+          ]
+        },
+        {
+          "title": "Present Perfect Continuous (has/have been + -ing)",
+          "explanation": "Use for an action that started in the past and is STILL continuing now—never 'am working since'.",
+          "examples": [
+            "She has been leading the analytics team since January.",
+            "We have been testing the build for three hours."
+          ]
+        }
+      ],
+      "memory_trick": "FOR = Four hours (duration). SINCE = Starting point (2022, Monday, 9 AM)."
+    }
+  ],
+  "assignment": {
+    "title": "Level 17 Assignment: Perfect & Progressive Tenses",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Correct the tense or since/for error in each sentence.",
+        "sentences": [
+          {
+            "text": "I have completed the certification last month.",
+            "answer": "I completed the certification last month."
+          },
+          {
+            "text": "He is working on this project since three weeks.",
+            "answer": "He has been working on this project for three weeks."
+          },
+          {
+            "text": "We have been waiting for the vendor reply since two days.",
+            "answer": "We have been waiting for the vendor reply for two days."
+          },
+          {
+            "text": "When I reached the office, the meeting already started.",
+            "answer": "When I reached the office, the meeting had already started."
+          },
+          {
+            "text": "Did you finished reviewing the contract yet?",
+            "answer": "Have you finished reviewing the contract yet?"
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using each of these time words accurately:",
+        "words": [
+          "since",
+          "for",
+          "already",
+          "yet",
+          "before"
+        ],
+        "example": "We have been running this pilot since October and have already onboarded 50 students."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "level": 7,
+  "title": "Apostrophes & Contractions",
+  "chapter": "Chapter 2: Mechanics & Everyday Clarity",
+  "emoji": "🟢",
+  "topic": "apostrophes_contractions",
+  "category": "beginner",
+  "xp_reward": 100,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Two Jobs of an Apostrophe (And One Job It Never Does)",
+      "body": "Apostrophes do exactly two things: show possession (the client's feedback) and mark missing letters in contractions (don't, it's). They NEVER make regular nouns plural.",
+      "comparison": {
+        "wrong": "Please send all invoice's to the manager's before 5 PM.",
+        "right": "Please send all invoices to the managers before 5 PM."
+      },
+      "key_point": "If you just mean 'more than one' (invoices, teams, laptops, 1990s), do NOT add an apostrophe."
+    },
+    {
+      "id": "s2",
+      "heading": "Possessives: Singular vs Plural",
+      "rule": "Add 's to singular nouns and irregular plurals; add only an apostrophe (') after regular plurals ending in -s.",
+      "sub_rules": [
+        {
+          "title": "Singular Possession ('s)",
+          "explanation": "When one person or thing owns something, add 's.",
+          "words": [
+            {
+              "word": "client's",
+              "meaning": "Belonging to one client"
+            },
+            {
+              "word": "team's",
+              "meaning": "Belonging to one team"
+            },
+            {
+              "word": "company's",
+              "meaning": "Belonging to one company"
+            }
+          ],
+          "examples": [
+            "The client's feedback was positive.",
+            "Our team's velocity improved this sprint."
+          ]
+        },
+        {
+          "title": "Plural Possession (s')",
+          "explanation": "When multiple owners already end in -s, put the apostrophe AFTER the s.",
+          "words": [
+            {
+              "word": "employees'",
+              "meaning": "Belonging to multiple employees"
+            },
+            {
+              "word": "clients'",
+              "meaning": "Belonging to multiple clients"
+            },
+            {
+              "word": "two weeks'",
+              "meaning": "Duration of two weeks"
+            }
+          ],
+          "examples": [
+            "All employees' badges expire on Friday.",
+            "We need two weeks' notice before resignation."
+          ]
+        },
+        {
+          "title": "Irregular Plurals ('s)",
+          "explanation": "Plurals that don't end in -s (children, people, men, women) take 's.",
+          "examples": [
+            "The company updated its women's mentorship program."
+          ]
+        }
+      ],
+      "memory_trick": "Ask: 'Who owns it?' Put the apostrophe right after the owner's full spelling (1 client -> client's; 2 clients -> clients')."
+    },
+    {
+      "id": "s3",
+      "heading": "Its vs It's, Your vs You're, Whose vs Who's",
+      "explanation": "Possessive pronouns NEVER take an apostrophe. If there is an apostrophe, it is always a contraction.",
+      "groups": [
+        {
+          "type": "Contraction vs Possessive Pairs",
+          "note": "Test by expanding the contraction—if it sounds wrong, drop the apostrophe.",
+          "words": [
+            {
+              "word": "it's = it is",
+              "meaning": "Contraction"
+            },
+            {
+              "word": "its = belonging to it",
+              "meaning": "Possessive (no apostrophe)"
+            },
+            {
+              "word": "who's = who is",
+              "meaning": "Contraction"
+            },
+            {
+              "word": "whose = belonging to whom",
+              "meaning": "Possessive (no apostrophe)"
+            }
+          ],
+          "examples": [
+            "It's clear that the server reached its memory limit."
+          ],
+          "memory_trick": "Possessive pronouns (his, hers, its, ours, yours, theirs, whose) NEVER have an apostrophe."
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "title": "Level 7 Assignment: Apostrophes & Contractions",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Fix all apostrophe and contraction errors in each sentence.",
+        "sentences": [
+          {
+            "text": "The company updated it's refund policy for all customer's.",
+            "answer": "The company updated its refund policy for all customers."
+          },
+          {
+            "text": "Its important to review the clients requirements before coding.",
+            "answer": "It's important to review the client's requirements before coding."
+          },
+          {
+            "text": "All employee's laptops must be encrypted by Friday.",
+            "answer": "All employees' laptops must be encrypted by Friday."
+          },
+          {
+            "text": "Whose responsible for the teams deployment checklist?",
+            "answer": "Who's responsible for the team's deployment checklist?"
+          },
+          {
+            "text": "Please give us two week's notice if you cant attend.",
+            "answer": "Please give us two weeks' notice if you can't attend."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using each of these words correctly:",
+        "words": [
+          "client's",
+          "employees'",
+          "it's",
+          "its",
+          "won't"
+        ],
+        "example": "It's clear the client's portal exceeded its rate limit, so we won't deploy until employees' tests pass."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

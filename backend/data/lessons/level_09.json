@@ -1,0 +1,110 @@
+{
+  "level": 9,
+  "title": "Basic Tenses & Time Signals",
+  "chapter": "Chapter 2: Mechanics & Everyday Clarity",
+  "emoji": "🟢",
+  "topic": "basic_tenses",
+  "category": "beginner",
+  "xp_reward": 100,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Avoid the Stative '-ing' Trap",
+      "body": "One of the most common Indian English errors is adding '-ing' to stative verbs—verbs of thinking, knowing, owning, or feeling ('I am knowing', 'I am having a doubt', 'I am understanding'). Stative verbs almost always use simple tense.",
+      "comparison": {
+        "wrong": "I am having a question, and I am not understanding this metric.",
+        "right": "I have a question, and I do not understand this metric."
+      },
+      "key_point": "Use Simple Present for states ('know', 'understand', 'have', 'need', 'believe', 'prefer'), not Present Continuous."
+    },
+    {
+      "id": "s2",
+      "heading": "Matching Tenses to Time Signals",
+      "rule": "Let time markers ('every day', 'yesterday', 'currently', 'tomorrow') dictate your verb tense.",
+      "sub_rules": [
+        {
+          "title": "Simple Present (Habits, Facts, Schedules)",
+          "explanation": "Use base verb (+s/es for he/she/it) for routines and permanent facts.",
+          "examples": [
+            "The backup job runs every night at 2 AM.",
+            "Our support team responds within four hours."
+          ]
+        },
+        {
+          "title": "Simple Past (Completed Past Actions)",
+          "explanation": "Use past form with finished time signals ('yesterday', 'last week', 'in 2024'). After 'did / didn't', ALWAYS use the base verb!",
+          "examples": [
+            "We deployed the hotfix yesterday.",
+            "He didn't receive the invite (NOT 'didn't received')."
+          ]
+        },
+        {
+          "title": "Present Continuous (Happening Right Now / Temporary)",
+          "explanation": "Use am/is/are + verb-ing for active ongoing tasks.",
+          "examples": [
+            "I am currently investigating the login bug.",
+            "The QA team is testing the payment flow."
+          ]
+        },
+        {
+          "title": "Simple Future (Plans & Commitments)",
+          "explanation": "Use 'will + base verb' for promises and decisions.",
+          "examples": [
+            "I will share the updated timeline tomorrow morning."
+          ]
+        }
+      ],
+      "memory_trick": "Never put two past markers together: 'did' already carries the past tense, so the main verb stays base ('didn't go', NOT 'didn't went')."
+    }
+  ],
+  "assignment": {
+    "title": "Level 9 Assignment: Clean Verb Tenses",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Correct the tense error in each sentence.",
+        "sentences": [
+          {
+            "text": "I am having a doubt about the sprint scope.",
+            "answer": "I have a question about the sprint scope."
+          },
+          {
+            "text": "She didn't attended the client call yesterday.",
+            "answer": "She didn't attend the client call yesterday."
+          },
+          {
+            "text": "I am knowing the vendor from my previous company.",
+            "answer": "I know the vendor from my previous company."
+          },
+          {
+            "text": "The server crash every time traffic spikes.",
+            "answer": "The server crashes every time traffic spikes."
+          },
+          {
+            "text": "Yesterday we deploy the new checkout page.",
+            "answer": "Yesterday we deployed the new checkout page."
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write 5 workplace sentences using these time signals/helpers:",
+        "words": [
+          "yesterday",
+          "every day",
+          "currently",
+          "tomorrow",
+          "didn't"
+        ],
+        "example": "I didn't finish the report yesterday, so I am currently reviewing it and will send it tomorrow."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

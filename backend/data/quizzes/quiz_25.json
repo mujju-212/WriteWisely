@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_25",
+  "level": 25,
+  "title": "Conditional Sentences & Nuance",
+  "questions": [
+    {
+      "id": "l25q1",
+      "question": "Which First Conditional sentence is correct?",
+      "options": [
+        "If the build will pass, we deploy.",
+        "If the build passes, we will deploy.",
+        "If the build passed, we will deploy.",
+        "If the build passes, we would deploy."
+      ],
+      "correct": 1,
+      "explanation": "First conditional: If + simple present, will + base verb."
+    },
+    {
+      "id": "l25q2",
+      "question": "Fix: 'If we would have checked logs, we would have seen the error.'",
+      "options": [
+        "If we had checked logs, we would have seen the error.",
+        "If we checked logs, we would have seen the error.",
+        "If we have checked logs, we would see the error.",
+        "If we would check logs, we would have seen the error."
+      ],
+      "correct": 0,
+      "explanation": "Third conditional: If + had + past participle, would have + past participle."
+    },
+    {
+      "id": "l25q3",
+      "question": "Which Zero Conditional describes a deterministic system rule?",
+      "options": [
+        "If a user enters a wrong OTP, the API returns 400.",
+        "If a user entered a wrong OTP, the API will return 400.",
+        "If a user would enter a wrong OTP, the API returns 400.",
+        "If a user had entered a wrong OTP, the API returns 400."
+      ],
+      "correct": 0,
+      "explanation": "Zero conditional uses simple present in both clauses."
+    },
+    {
+      "id": "l25q4",
+      "question": "Choose the formal Second Conditional:",
+      "options": [
+        "If I was the CTO, I will migrate now.",
+        "If I were the CTO, I would migrate now.",
+        "If I would be the CTO, I would migrate now.",
+        "If I am the CTO, I would migrate now."
+      ],
+      "correct": 1,
+      "explanation": "Subjunctive 'were' + 'would + base verb'."
+    },
+    {
+      "id": "l25q5",
+      "question": "Fill in the blank: 'If QA ___ the bug yesterday, we ___ it before release.'",
+      "options": [
+        "found / would fix",
+        "had found / would have fixed",
+        "would find / would have fixed",
+        "has found / fixed"
+      ],
+      "correct": 1,
+      "explanation": "Past counterfactual -> Third Conditional."
+    },
+    {
+      "id": "l25q6",
+      "question": "What is the error in 'If it will rain tomorrow, the event moves indoors'?",
+      "options": [
+        "Missing comma",
+        "Using 'will' inside the 'if' clause",
+        "'Moves' should be 'moved'",
+        "No error"
+      ],
+      "correct": 1,
+      "explanation": "Use simple present in the 'if' clause: 'If it rains tomorrow, the event will move indoors.'"
+    },
+    {
+      "id": "l25q7",
+      "question": "Which sentence is a valid Mixed Conditional (past action -> present result)?",
+      "options": [
+        "If we had indexed that column last month, queries would be fast today.",
+        "If we indexed that column last month, queries will be fast today.",
+        "If we would have indexed it, queries are fast.",
+        "If we index it last month, queries would be fast."
+      ],
+      "correct": 0,
+      "explanation": "Past 'had + pp' + present result 'would + base verb'."
+    },
+    {
+      "id": "l25q8",
+      "question": "Choose the correct SLA clause:",
+      "options": [
+        "If uptime drops below 99.9%, the vendor will issue a 10% credit.",
+        "If uptime will drop below 99.9%, the vendor issues credit.",
+        "If uptime dropped below 99.9%, the vendor will issue credit.",
+        "If uptime would drop below 99.9%, credit is issued."
+      ],
+      "correct": 0,
+      "explanation": "Real future contract condition -> First Conditional."
+    },
+    {
+      "id": "l25q9",
+      "question": "Which word can replace 'if...not' cleanly?",
+      "options": [
+        "unless",
+        "however",
+        "despite",
+        "although"
+      ],
+      "correct": 0,
+      "explanation": "'Unless' = 'if not' (e.g., 'Unless we hear back by 5 PM, we will proceed')."
+    },
+    {
+      "id": "l25q10",
+      "question": "Fix: 'Unless you don't confirm, we will cancel.'",
+      "options": [
+        "Unless you confirm, we will cancel.",
+        "Unless you won't confirm, we will cancel.",
+        "Unless you didn't confirm, we will cancel.",
+        "No change needed."
+      ],
+      "correct": 0,
+      "explanation": "'Unless' is already negative—never pair it with 'don't'."
+    }
+  ]
+}

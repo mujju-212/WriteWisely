@@ -1,0 +1,100 @@
+{
+  "level": 30,
+  "title": "Final Assessment & Mastery Capstone",
+  "chapter": "Chapter 4: Advanced Mastery",
+  "emoji": "🏆",
+  "topic": "final_capstone_assessment",
+  "category": "advanced",
+  "xp_reward": 200,
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The Complete WriteWisely Communication Standard",
+      "body": "Across all 30 levels, you have built a complete operating system for global workplace writing: rock-solid mechanics (Levels 1–10), intermediate precision & tone (Levels 11–20), and executive persuasion & editing (Levels 21–30). This final capstone tests your ability to synthesize every skill under realistic workplace pressure.",
+      "comparison": {
+        "wrong": "Hi Team, As per my last email, due to the fact that we had less time, the real time dashboard was not deployed by us yesterday, however if we would have tested it since Monday we wouldn't loose the client. Kindly revert back and do the needful.",
+        "right": "Status: AMBER — We moved the real-time dashboard release to Thursday at 2 PM IST so QA can finish load testing. Had we started testing on Monday, we would have caught the timeout earlier; however, the fix is now verified. Ask: Please confirm by 4 PM if Thursday works for the client demo."
+      },
+      "key_point": "Mastery is not memorizing grammar jargon—it is writing messages that are clear, accurate, respectful, and effortless to act on."
+    },
+    {
+      "id": "s2",
+      "heading": "Mastery Rubric: The Five Pillars",
+      "rule": "Every high-stakes email, report, or interview answer should score high across all five pillars.",
+      "sub_rules": [
+        {
+          "title": "1. Mechanics & Accuracy (L1–L10)",
+          "explanation": "Zero spelling, capitalization, apostrophe, article, basic tense, or homophone errors.",
+          "examples": [
+            "It's clear the client's portal exceeded its rate limit on Monday."
+          ]
+        },
+        {
+          "title": "2. Sentence Precision (L11–L20)",
+          "explanation": "Clean semicolons/colons, zero dangling modifiers, active ownership, exact prepositions, and global English.",
+          "examples": [
+            "After auditing the logs, our team resolved the bottleneck; consequently, P95 latency dropped 60%."
+          ]
+        },
+        {
+          "title": "3. Executive Structure & Style (L21–L30)",
+          "explanation": "BLUF lead, diplomatic pushback, concise plain English, parallel lists, accurate conditionals, and concrete specifics.",
+          "examples": [
+            "Request: Approve the Q4 rollout by Friday—cutting onboarding time from 5 minutes to 90 seconds."
+          ]
+        }
+      ],
+      "memory_trick": "Clear. Concise. Correct. Global. Actionable. Pass all five and your writing stands out anywhere in the world."
+    }
+  ],
+  "assignment": {
+    "title": "Level 30 Final Capstone: Executive Mastery",
+    "tasks": [
+      {
+        "task_number": 1,
+        "instruction": "Perform a complete mastery-level rewrite of each multi-error sentence.",
+        "sentences": [
+          {
+            "text": "If we would have discussed about the budget earlier, less errors would have occured.",
+            "answer": "If we had discussed the budget earlier, fewer errors would have occurred."
+          },
+          {
+            "text": "Having finished the audit, the report was sent by Priya yesterday, however its missing an summary.",
+            "answer": "After finishing the audit, Priya sent the report yesterday; however, it's missing a summary."
+          },
+          {
+            "text": "Our team is working on this real time tool since three weeks in order to cope up with traffic.",
+            "answer": "Our team has been building this real-time tool for three weeks to handle peak traffic."
+          },
+          {
+            "text": "The upgrade not only improved latency, reducing cost, and to strengthen security.",
+            "answer": "The upgrade not only improved latency but also reduced cost and strengthened security."
+          },
+          {
+            "text": "As per my last email, kindly revert back and do the needful on the Q4 quote.",
+            "answer": "Following up on the Q4 quote below—could you approve it by 4 PM today to keep Monday's launch on track?"
+          }
+        ]
+      },
+      {
+        "task_number": 2,
+        "instruction": "Write a 5-sentence executive capstone update demonstrating active voice, parallel structure, a conditional, an em dash, and BLUF clarity:",
+        "words": [
+          "Decision",
+          "However",
+          "If",
+          "—",
+          "by Friday"
+        ],
+        "example": "Decision: Ship Phase 2 on Monday—delivering zero-CDN builds, Redis rate limiting, and all 30 lessons. However, one check remains: if staging passes load tests tonight, we will tag the release by Friday."
+      }
+    ]
+  },
+  "credits": {
+    "lesson_complete": 10,
+    "quiz_pass": 15,
+    "quiz_perfect": 25,
+    "assignment_submit": 20,
+    "assignment_perfect": 35
+  }
+}

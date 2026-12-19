@@ -1,0 +1,127 @@
+{
+  "quiz_id": "quiz_24",
+  "level": 24,
+  "title": "Parallel Structure",
+  "questions": [
+    {
+      "id": "l24q1",
+      "question": "Which sentence has clean parallel structure?",
+      "options": [
+        "We focus on speed, accuracy, and being secure.",
+        "We focus on speed, accuracy, and security.",
+        "We focus on fast, accuracy, and security.",
+        "We focus on speeding, accurate, and security."
+      ],
+      "correct": 1,
+      "explanation": "All three items are nouns: speed, accuracy, security."
+    },
+    {
+      "id": "l24q2",
+      "question": "Fix: 'He is responsible for writing specs, reviewing PRs, and to mentor interns.'",
+      "options": [
+        "He is responsible for writing specs, reviewing PRs, and mentoring interns.",
+        "He is responsible for write specs, review PRs, and mentor interns.",
+        "He is responsible for specs, reviewing PRs, and to mentor interns.",
+        "He is responsible for writing specs, to review PRs, and mentoring interns."
+      ],
+      "correct": 0,
+      "explanation": "All three items use '-ing' gerunds."
+    },
+    {
+      "id": "l24q3",
+      "question": "Which sentence balances 'not only...but also' properly?",
+      "options": [
+        "The patch not only fixed the crash but also reduced memory usage.",
+        "The patch not only fixed the crash but memory usage also dropped.",
+        "Not only the patch fixed the crash, but also reduced memory.",
+        "The patch fixed not only the crash but also reducing memory."
+      ],
+      "correct": 0,
+      "explanation": "Past verb ('fixed') matches past verb ('reduced')."
+    },
+    {
+      "id": "l24q4",
+      "question": "Fix: 'You can either export a CSV or sending a link.'",
+      "options": [
+        "You can either export a CSV or send a link.",
+        "You can either exporting a CSV or send a link.",
+        "You can either export a CSV or to send a link.",
+        "Either you export a CSV or sending a link."
+      ],
+      "correct": 0,
+      "explanation": "Base verb ('export') matches base verb ('send')."
+    },
+    {
+      "id": "l24q5",
+      "question": "Which set of resume bullets is properly parallel?",
+      "options": [
+        "Built API; Managing database; To deploy Docker",
+        "Built REST API; Optimized MongoDB queries; Automated CI tests",
+        "Building REST API; Optimized queries; Automated tests",
+        "Responsible for API; Built queries; Test automation"
+      ],
+      "correct": 1,
+      "explanation": "Every bullet begins with a crisp past-tense action verb."
+    },
+    {
+      "id": "l24q6",
+      "question": "Identify the faulty parallelism:",
+      "options": [
+        "The tool is simple, fast, and affordable.",
+        "We audited the routes, patched the middleware, and updated the tests.",
+        "The manager asked us to stay calm, focus on the root cause, and communicating clearly.",
+        "Both the backend and the frontend passed CI."
+      ],
+      "correct": 2,
+      "explanation": "'communicating' breaks the base-verb pattern ('stay', 'focus', 'communicate')."
+    },
+    {
+      "id": "l24q7",
+      "question": "Fix: 'Comparing Redis with using an in-memory dictionary...'",
+      "options": [
+        "Comparing Redis with an in-memory dictionary...",
+        "Comparing using Redis with an in-memory dictionary...",
+        "Compare Redis with using an in-memory dictionary...",
+        "No fix needed."
+      ],
+      "correct": 0,
+      "explanation": "Noun ('Redis') matches noun ('an in-memory dictionary')."
+    },
+    {
+      "id": "l24q8",
+      "question": "Choose the parallel comparison:",
+      "options": [
+        "Writing clear specs is better than to fix bugs later.",
+        "Writing clear specs is better than fixing bugs later.",
+        "To write clear specs is better than fixing bugs later.",
+        "Clear specs is better than fixing bugs later."
+      ],
+      "correct": 1,
+      "explanation": "Gerund ('Writing') matches gerund ('fixing')."
+    },
+    {
+      "id": "l24q9",
+      "question": "Which sentence balances 'both...and'?",
+      "options": [
+        "The update improves both latency and makes the UI cleaner.",
+        "The update improves both latency and UI clarity.",
+        "The update both improves latency and UI clarity.",
+        "Both the update improves latency and UI clarity."
+      ],
+      "correct": 1,
+      "explanation": "Noun ('latency') matches noun ('UI clarity')."
+    },
+    {
+      "id": "l24q10",
+      "question": "Why is parallelism critical on executive slide decks?",
+      "options": [
+        "It makes slides look longer.",
+        "Matching patterns reduce cognitive load so leaders scan bullets effortlessly.",
+        "It removes the need for charts.",
+        "It enforces passive voice."
+      ],
+      "correct": 1,
+      "explanation": "Parallel syntax makes visual hierarchy effortless to scan."
+    }
+  ]
+}

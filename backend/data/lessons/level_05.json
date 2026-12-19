@@ -4,7 +4,7 @@
   "chapter": "Chapter 5: Writing for Different Situations",
   "emoji": "🟡",
   "topic": "formal_informal_writing",
-  "category": "intermediate",
+  "category": "beginner",
   "xp_reward": 150,
   "sections": [
     {
@@ -36,57 +36,209 @@
       "id": "s2",
       "heading": "Key Differences",
       "differences_table": [
-        { "feature": "Contractions", "formal": "AVOID — use 'I am' not 'I'm'", "informal": "OK to use — 'I'm', 'can't'" },
-        { "feature": "Slang", "formal": "NEVER", "informal": "Common — 'awesome', 'cool'" },
-        { "feature": "Abbreviations", "formal": "Avoid/explain — write 'as soon as possible'", "informal": "LOL, ASAP, BTW" },
-        { "feature": "Sentences", "formal": "Complete, varied", "informal": "Can be short/incomplete" },
-        { "feature": "Vocabulary", "formal": "Advanced, precise", "informal": "Simple, everyday" },
-        { "feature": "First person", "formal": "Sometimes avoid — 'This paper argues'", "informal": "Always okay — 'I think'" },
-        { "feature": "Emojis", "formal": "NEVER", "informal": "Common 😊" },
-        { "feature": "Exclamation !", "formal": "Rarely", "informal": "Often!!!" },
-        { "feature": "Passive voice", "formal": "Common — 'It was found'", "informal": "Rare" },
-        { "feature": "Opening", "formal": "'Dear Mr. Smith,' or 'To Whom It May Concern,'", "informal": "'Hey John,' or just jump in" },
-        { "feature": "Closing", "formal": "'Yours sincerely,' 'Kind regards,' 'Respectfully,'", "informal": "'See you!' 'Talk soon,' 'Love,'" }
+        {
+          "feature": "Contractions",
+          "formal": "AVOID — use 'I am' not 'I'm'",
+          "informal": "OK to use — 'I'm', 'can't'"
+        },
+        {
+          "feature": "Slang",
+          "formal": "NEVER",
+          "informal": "Common — 'awesome', 'cool'"
+        },
+        {
+          "feature": "Abbreviations",
+          "formal": "Avoid/explain — write 'as soon as possible'",
+          "informal": "LOL, ASAP, BTW"
+        },
+        {
+          "feature": "Sentences",
+          "formal": "Complete, varied",
+          "informal": "Can be short/incomplete"
+        },
+        {
+          "feature": "Vocabulary",
+          "formal": "Advanced, precise",
+          "informal": "Simple, everyday"
+        },
+        {
+          "feature": "First person",
+          "formal": "Sometimes avoid — 'This paper argues'",
+          "informal": "Always okay — 'I think'"
+        },
+        {
+          "feature": "Emojis",
+          "formal": "NEVER",
+          "informal": "Common 😊"
+        },
+        {
+          "feature": "Exclamation !",
+          "formal": "Rarely",
+          "informal": "Often!!!"
+        },
+        {
+          "feature": "Passive voice",
+          "formal": "Common — 'It was found'",
+          "informal": "Rare"
+        },
+        {
+          "feature": "Opening",
+          "formal": "'Dear Mr. Smith,' or 'To Whom It May Concern,'",
+          "informal": "'Hey John,' or just jump in"
+        },
+        {
+          "feature": "Closing",
+          "formal": "'Yours sincerely,' 'Kind regards,' 'Respectfully,'",
+          "informal": "'See you!' 'Talk soon,' 'Love,'"
+        }
       ],
       "vocabulary_comparison": [
-        { "informal": "get", "formal": "obtain / receive" },
-        { "informal": "show", "formal": "demonstrate / illustrate" },
-        { "informal": "think", "formal": "believe / consider" },
-        { "informal": "very big", "formal": "substantial / considerable" },
-        { "informal": "bad", "formal": "unfavorable / inadequate" },
-        { "informal": "good", "formal": "satisfactory / commendable" },
-        { "informal": "help", "formal": "assist / facilitate" },
-        { "informal": "use", "formal": "utilize / employ" },
-        { "informal": "need", "formal": "require / necessitate" },
-        { "informal": "find out", "formal": "discover / determine" },
-        { "informal": "talk about", "formal": "discuss / address" },
-        { "informal": "set up", "formal": "establish / implement" },
-        { "informal": "ok/okay", "formal": "acceptable / satisfactory" },
-        { "informal": "a lot", "formal": "numerous / a significant amount" },
-        { "informal": "start", "formal": "commence / initiate" },
-        { "informal": "end", "formal": "conclude / terminate" },
-        { "informal": "buy", "formal": "purchase" },
-        { "informal": "ask", "formal": "inquire / request" },
-        { "informal": "tell", "formal": "inform / notify" },
-        { "informal": "sorry", "formal": "I apologize / I regret" },
-        { "informal": "thanks", "formal": "Thank you / I am grateful" }
+        {
+          "informal": "get",
+          "formal": "obtain / receive"
+        },
+        {
+          "informal": "show",
+          "formal": "demonstrate / illustrate"
+        },
+        {
+          "informal": "think",
+          "formal": "believe / consider"
+        },
+        {
+          "informal": "very big",
+          "formal": "substantial / considerable"
+        },
+        {
+          "informal": "bad",
+          "formal": "unfavorable / inadequate"
+        },
+        {
+          "informal": "good",
+          "formal": "satisfactory / commendable"
+        },
+        {
+          "informal": "help",
+          "formal": "assist / facilitate"
+        },
+        {
+          "informal": "use",
+          "formal": "utilize / employ"
+        },
+        {
+          "informal": "need",
+          "formal": "require / necessitate"
+        },
+        {
+          "informal": "find out",
+          "formal": "discover / determine"
+        },
+        {
+          "informal": "talk about",
+          "formal": "discuss / address"
+        },
+        {
+          "informal": "set up",
+          "formal": "establish / implement"
+        },
+        {
+          "informal": "ok/okay",
+          "formal": "acceptable / satisfactory"
+        },
+        {
+          "informal": "a lot",
+          "formal": "numerous / a significant amount"
+        },
+        {
+          "informal": "start",
+          "formal": "commence / initiate"
+        },
+        {
+          "informal": "end",
+          "formal": "conclude / terminate"
+        },
+        {
+          "informal": "buy",
+          "formal": "purchase"
+        },
+        {
+          "informal": "ask",
+          "formal": "inquire / request"
+        },
+        {
+          "informal": "tell",
+          "formal": "inform / notify"
+        },
+        {
+          "informal": "sorry",
+          "formal": "I apologize / I regret"
+        },
+        {
+          "informal": "thanks",
+          "formal": "Thank you / I am grateful"
+        }
       ],
       "contractions_to_avoid": [
-        { "informal": "I'm", "formal": "I am" },
-        { "informal": "I've", "formal": "I have" },
-        { "informal": "I'll", "formal": "I will" },
-        { "informal": "don't", "formal": "do not" },
-        { "informal": "can't", "formal": "cannot" },
-        { "informal": "won't", "formal": "will not" },
-        { "informal": "doesn't", "formal": "does not" },
-        { "informal": "isn't", "formal": "is not" },
-        { "informal": "it's", "formal": "it is" },
-        { "informal": "they're", "formal": "they are" },
-        { "informal": "we're", "formal": "we are" },
-        { "informal": "you're", "formal": "you are" },
-        { "informal": "wouldn't", "formal": "would not" },
-        { "informal": "couldn't", "formal": "could not" },
-        { "informal": "shouldn't", "formal": "should not" }
+        {
+          "informal": "I'm",
+          "formal": "I am"
+        },
+        {
+          "informal": "I've",
+          "formal": "I have"
+        },
+        {
+          "informal": "I'll",
+          "formal": "I will"
+        },
+        {
+          "informal": "don't",
+          "formal": "do not"
+        },
+        {
+          "informal": "can't",
+          "formal": "cannot"
+        },
+        {
+          "informal": "won't",
+          "formal": "will not"
+        },
+        {
+          "informal": "doesn't",
+          "formal": "does not"
+        },
+        {
+          "informal": "isn't",
+          "formal": "is not"
+        },
+        {
+          "informal": "it's",
+          "formal": "it is"
+        },
+        {
+          "informal": "they're",
+          "formal": "they are"
+        },
+        {
+          "informal": "we're",
+          "formal": "we are"
+        },
+        {
+          "informal": "you're",
+          "formal": "you are"
+        },
+        {
+          "informal": "wouldn't",
+          "formal": "would not"
+        },
+        {
+          "informal": "couldn't",
+          "formal": "could not"
+        },
+        {
+          "informal": "shouldn't",
+          "formal": "should not"
+        }
       ]
     },
     {
@@ -96,19 +248,29 @@
         {
           "part": 1,
           "name": "Subject Line",
-          "rules": ["Clear and specific", "Not too long", "Capitalize main words"],
+          "rules": [
+            "Clear and specific",
+            "Not too long",
+            "Capitalize main words"
+          ],
           "good_examples": [
             "Request for Meeting - Project Update",
             "Application for Marketing Manager Position",
             "Inquiry Regarding Course Registration",
             "Follow-Up: Invoice #2024-156"
           ],
-          "bad_examples": ["hey", "hi", "question (too vague)"]
+          "bad_examples": [
+            "hey",
+            "hi",
+            "question (too vague)"
+          ]
         },
         {
           "part": 2,
           "name": "Greeting/Salutation",
-          "rules": ["Use 'Dear' + title + last name"],
+          "rules": [
+            "Use 'Dear' + title + last name"
+          ],
           "known_person": [
             "Dear Mr. Johnson,",
             "Dear Dr. Patel,",
@@ -125,7 +287,9 @@
         {
           "part": 3,
           "name": "Opening Line",
-          "rules": ["State your PURPOSE immediately"],
+          "rules": [
+            "State your PURPOSE immediately"
+          ],
           "examples": [
             "I am writing to inquire about...",
             "I am writing with regard to...",
@@ -220,25 +384,43 @@
         {
           "number": 2,
           "description": "Using slang",
-          "wrong_examples": ["The results were pretty awesome.", "I wanna know more about the job."],
-          "right_examples": ["The results were highly satisfactory.", "I would like to learn more about the position."]
+          "wrong_examples": [
+            "The results were pretty awesome.",
+            "I wanna know more about the job."
+          ],
+          "right_examples": [
+            "The results were highly satisfactory.",
+            "I would like to learn more about the position."
+          ]
         },
         {
           "number": 3,
           "description": "Wrong greeting",
-          "wrong_examples": ["Hey Mr. Johnson,", "Hi there,"],
+          "wrong_examples": [
+            "Hey Mr. Johnson,",
+            "Hi there,"
+          ],
           "right": "Dear Mr. Johnson,"
         },
         {
           "number": 4,
           "description": "Wrong sign-off",
-          "wrong_examples": ["Love, Sarah (too personal)", "Cheers! (too casual)"],
-          "right_examples": ["Yours sincerely, Sarah", "Kind regards, Sarah"]
+          "wrong_examples": [
+            "Love, Sarah (too personal)",
+            "Cheers! (too casual)"
+          ],
+          "right_examples": [
+            "Yours sincerely, Sarah",
+            "Kind regards, Sarah"
+          ]
         },
         {
           "number": 5,
           "description": "Vague subject line",
-          "wrong_examples": ["Subject: Question", "Subject: Hello"],
+          "wrong_examples": [
+            "Subject: Question",
+            "Subject: Hello"
+          ],
           "right": "Subject: Inquiry Regarding Job Opening - Ref: MKT2025"
         },
         {
@@ -256,8 +438,16 @@
         {
           "number": 8,
           "description": "Abbreviations",
-          "wrong_examples": ["ASAP", "FYI", "btw"],
-          "right_examples": ["as soon as possible", "for your information", "by the way (or just remove it)"]
+          "wrong_examples": [
+            "ASAP",
+            "FYI",
+            "btw"
+          ],
+          "right_examples": [
+            "as soon as possible",
+            "for your information",
+            "by the way (or just remove it)"
+          ]
         },
         {
           "number": 9,
