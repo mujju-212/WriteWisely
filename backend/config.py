@@ -96,6 +96,14 @@ ALLOWED_ORIGINS = _env_list(
     "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
 )
 RATE_LIMIT_ENABLED = _env_bool("RATE_LIMIT_ENABLED", True)
+REDIS_URL = secret_manager.get_secret("REDIS_URL", default="")
+RATE_LIMIT_KEY_PREFIX = _env("RATE_LIMIT_KEY_PREFIX", "ww:rl")
+RATE_LIMIT_REDIS_TIMEOUT_SECONDS = float(_env("RATE_LIMIT_REDIS_TIMEOUT_SECONDS", "0.5"))
+RATE_LIMIT_REDIS_COOLDOWN_SECONDS = float(_env("RATE_LIMIT_REDIS_COOLDOWN_SECONDS", "30.0"))
+RATE_LIMIT_AUTH_RPM = int(_env("RATE_LIMIT_AUTH_RPM", "20"))
+RATE_LIMIT_AI_RPM = int(_env("RATE_LIMIT_AI_RPM", "45"))
+RATE_LIMIT_DEFAULT_RPM = int(_env("RATE_LIMIT_DEFAULT_RPM", "180"))
+RATE_LIMIT_TRUST_PROXY_HEADERS = _env_bool("RATE_LIMIT_TRUST_PROXY_HEADERS", True)
 
 # Local Mongo Recovery & Pool Sizing
 USE_IN_MEMORY_DB = _env_bool("USE_IN_MEMORY_DB", False)
