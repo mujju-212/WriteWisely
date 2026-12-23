@@ -689,9 +689,8 @@ export default function InstructorConsole() {
                     <th>Mission</th>
                     <th>Status</th>
                     <th>Runs</th>
-                    <th>Cards Selected</th>
-                    <th>G-C-V Score</th>
-                    <th>Checks</th>
+                    <th>Cards</th>
+                    <th>Score</th>
                     <th>Safety</th>
                     <th>Inspect</th>
                   </tr>
@@ -721,8 +720,12 @@ export default function InstructorConsole() {
                           <td>{item.status}</td>
                           <td className="wl-meta-mono">{item.run_count}</td>
                           <td className="wl-meta-mono">{(item.selected_card_ids || []).join(', ') || 'None'}</td>
-                          <td className="wl-meta-mono">{item.weighted_score_100 != null ? `${item.weighted_score_100}/100` : '—'}</td>
-                          <td className="wl-meta-mono">{item.checks_passed != null ? `${item.checks_passed}/${item.checks_total}` : '—'}</td>
+                          <td className="wl-meta-mono">
+                            <div style={{ fontWeight: 600 }}>{item.weighted_score_100 != null ? `${item.weighted_score_100}/100` : '—'}</div>
+                            {item.checks_passed != null && (
+                              <div style={{ fontSize: '0.72rem', color: 'var(--ww-ink-muted)' }}>{item.checks_passed}/{item.checks_total} checks</div>
+                            )}
+                          </td>
                           <td>
                             {item.privacy_needs_review ? (
                               <span className="wl-badge wl-badge-warn"><span className="wl-badge-dot" />Privacy review</span>
@@ -743,7 +746,7 @@ export default function InstructorConsole() {
                         </tr>
                         {isOpen && (
                           <tr>
-                            <td colSpan={9} style={{ background: 'var(--ww-surface-subtle)', padding: '0.75rem 1rem' }}>
+                            <td colSpan={8} style={{ background: 'var(--ww-surface-subtle)', padding: '0.75rem 1rem' }}>
                               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem', fontSize: '0.82rem' }}>
                                 <div>
                                   <div className="wl-eyebrow" style={{ marginBottom: '0.25rem' }}>Learner Critique & Source Reasoning</div>
