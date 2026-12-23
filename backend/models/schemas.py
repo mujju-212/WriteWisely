@@ -174,7 +174,7 @@ class ProjectListItem(BaseModel):
 
 class SendMessageRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
-    document_ids: List[str] = Field(default_factory=list)
+    document_ids: Optional[List[str]] = None
     conversation_id: Optional[str] = None
     reference_conversation_ids: Optional[List[str]] = None
 

@@ -999,10 +999,39 @@ async def export_data(user=Depends(get_current_user)):
     db = get_db()
     user_id = user["id"]
 
-    learning = await db.learning_progress.find({"user_id": user_id}).to_list(length=100)
-    practice = await db.practice_records.find({"user_id": user_id}).to_list(length=100)
-    errors = await db.error_patterns.find({"user_id": user_id}).to_list(length=200)
-    badges = await db.badges.find({"user_id": user_id}).to_list(length=50)
+    # Explicit safe allowlist of user profile fields (never expose active_session_id or password_hash)
+    safe_user_fields = (
+        "id", "name", "email", "role", "app_role", "cohort_id",
+        "age_confirmed_18_plus", "pilot_consent", "pilot_consent_at",
+        "is_verified", "profile", "settings", "onboarding", "created_at", "last_login",
+    )
+    safe_user = {k: user[k] for k in safe_user_fields if k in user}
+
+    learning = await db.learning_progress.find({"user_id": user_id}).to_list(length=None)
+    practice = await db.practice_records.find({"user_id": user_id}).to_list(length=None)
+    errors = await db.error_patterns.find({"user_id": user_id}).to_list(length=None)
+    badges = await db.badges.find({"user_id": user_id}).to_list(length=None)
+    projects = await db.projects.find({"user_id": user_id}).to_list(length=None)
+    project_ids = [p["_id"] for p in projects if "_id" in p]
+    project_id_strs = [str(pid) for pid in project_ids]
+    project_versions = (
+        await db.project_versions.find(
+            {"$or": [{"project_id": {"$in": project_ids}}, {"project_id": {"$in": project_id_strs}}]}
+        ).to_list(length=None)
+        if project_ids
+        else []
+    )
+    ai_lab_attempts = await db.ai_lab_attempts.find({"user_id": user_id}).to_list(length=None)
+    ai_lab_runs = await db.ai_lab_runs.find({"user_id": user_id}).to_list(length=None)
+    ai_lab_patterns = await db.ai_lab_patterns.find({"user_id": user_id}).to_list(length=None)
+    learning_interests = await db.learning_interests.find({"user_id": user_id}).to_list(length=None)
+    chat_conversations = await db.chat_conversations.find({"user_id": user_id}).to_list(length=None)
+    chat_messages = await db.chat_messages.find({"user_id": user_id}).to_list(length=None)
+    chat_documents = await db.chat_documents.find({"user_id": user_id}).to_list(length=None)
+    notifications = await db.notifications.find({"user_id": user_id}).to_list(length=None)
+    daily_stats = await db.daily_stats.find({"user_id": user_id}).to_list(length=None)
+    weekly_stats = await db.weekly_stats.find({"user_id": user_id}).to_list(length=None)
+    monthly_stats = await db.monthly_stats.find({"user_id": user_id}).to_list(length=None)
 
     def _serialize_val(val):
         if isinstance(val, ObjectId):
@@ -1019,10 +1048,23 @@ async def export_data(user=Depends(get_current_user)):
         return [_serialize_val(doc) for doc in docs]
 
     return {
-        "user": user,
+        "user": _serialize_val(safe_user),
         "learning_progress": serialize(learning),
         "practice_records": serialize(practice),
         "error_patterns": serialize(errors),
         "badges": serialize(badges),
+        "projects": serialize(projects),
+        "project_versions": serialize(project_versions),
+        "ai_lab_attempts": serialize(ai_lab_attempts),
+        "ai_lab_runs": serialize(ai_lab_runs),
+        "ai_lab_patterns": serialize(ai_lab_patterns),
+        "learning_interests": serialize(learning_interests),
+        "chat_conversations": serialize(chat_conversations),
+        "chat_messages": serialize(chat_messages),
+        "chat_documents": serialize(chat_documents),
+        "notifications": serialize(notifications),
+        "daily_stats": serialize(daily_stats),
+        "weekly_stats": serialize(weekly_stats),
+        "monthly_stats": serialize(monthly_stats),
         "exported_at": datetime.utcnow().isoformat()
     }

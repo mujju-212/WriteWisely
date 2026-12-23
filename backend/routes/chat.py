@@ -495,14 +495,18 @@ async def send_message(data: SendMessageRequest, user=Depends(get_current_user))
 
     lessons_done = await db.learning_progress.count_documents({"user_id": user_id, "status": "completed"})
 
-    selected_doc_ids = [d for d in (data.document_ids or []) if ObjectId.is_valid(d)]
-    if selected_doc_ids:
-        documents = await db.chat_documents.find({
-            "_id": {"$in": [ObjectId(did) for did in selected_doc_ids]},
-            "user_id": user_id,
-        }).to_list(length=10)
-    else:
+    if data.document_ids is None:
         documents = await db.chat_documents.find({"user_id": user_id}).sort("updated_at", -1).limit(2).to_list(length=2)
+    else:
+        selected_doc_ids = [ObjectId(d) for d in data.document_ids if ObjectId.is_valid(d)]
+        documents = (
+            await db.chat_documents.find({
+                "_id": {"$in": selected_doc_ids},
+                "user_id": user_id,
+            }).to_list(length=10)
+            if selected_doc_ids
+            else []
+        )
 
     docs_context = "No uploaded documents provided."
     if documents:

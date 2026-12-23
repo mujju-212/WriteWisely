@@ -1,3 +1,5 @@
+from __future__ import annotations
+import hashlib
 """
 routes/instructor.py — Placement Writing Lab Instructor Cohort Console API
 
@@ -10,7 +12,6 @@ Provides RBAC-protected, tenant-scoped endpoints for placement leads & soft-skil
 - CSV outcome export (excluding unscored attempts from score averages)
 """
 
-from __future__ import annotations
 
 import csv
 import html
@@ -1595,34 +1596,50 @@ async def export_cohort_pdf(
     )
 
 
-@router.get("/ai-lab-evidence")
-async def get_ai_lab_evidence(
-    cohort_id: Optional[str] = None,
+class ReviewAiLabAttemptRequest(BaseModel):
+    status: str = Field(..., pattern="^(approved|needs_revision|flagged)$")
+    note: Optional[str] = Field(default="", max_length=1500)
+
+
+class CreateInstructorInviteRequest(BaseModel):
+    cohort_id: Optional[str] = Field(default=None, max_length=80)
+    target_email: Optional[str] = Field(default=None, max_length=254)
+    expires_in_hours: int = Field(default=72, ge=1, le=720)
+    note: Optional[str] = Field(default="", max_length=300)
+
+
+async def _collect_ai_lab_evidence(
+    db,
+    scoped_cohort: str,
     blind: bool = False,
     mission_id: Optional[str] = None,
-    user=Depends(require_instructor),
-):
-    """Read-only cohort summary of AI Communication Lab attempts and privacy review flags."""
-    db = get_db()
-    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    limit: Optional[int] = 100,
+) -> dict:
     learners = await db.users.find(
         {"cohort_id": scoped_cohort, "app_role": {"$nin": ["instructor", "admin"]}}
-    ).to_list(length=500)
+    ).to_list(length=None)
     learner_map = {str(u["_id"]): u for u in learners}
     learner_ids = list(learner_map.keys())
 
     attempts = []
     if learner_ids:
-        q = {"user_id": {"$in": learner_ids}}
+        q: dict = {
+            "user_id": {"$in": learner_ids},
+            "$or": [
+                {"cohort_id": scoped_cohort},
+                {"cohort_id": None},
+                {"cohort_id": {"$exists": False}},
+            ],
+        }
         if mission_id and mission_id.strip():
             q["mission_id"] = mission_id.strip()
-        attempts = await db.ai_lab_attempts.find(q).sort("updated_at", -1).to_list(length=500)
+        attempts = await db.ai_lab_attempts.find(q).sort("updated_at", -1).to_list(length=None)
 
     alias_map = _blind_alias_map([a["user_id"] for a in attempts]) if blind else {}
     run_counts: dict[str, int] = {}
     if attempts:
         attempt_ids = [str(a["_id"]) for a in attempts]
-        runs = await db.ai_lab_runs.find({"attempt_id": {"$in": attempt_ids}}).to_list(length=2000)
+        runs = await db.ai_lab_runs.find({"attempt_id": {"$in": attempt_ids}}).to_list(length=None)
         for r in runs:
             aid = str(r.get("attempt_id", ""))
             run_counts[aid] = run_counts.get(aid, 0) + 1
@@ -1644,11 +1661,13 @@ async def get_ai_lab_evidence(
         if priv_flag:
             privacy_flagged_count += 1
 
+        tr_at = a.get("trainer_reviewed_at")
         items.append({
             "attempt_id": aid,
             "learner_name": alias_map[uid] if blind else learner.get("name", "Learner"),
             "learner_email": "redacted" if blind else learner.get("email", ""),
             "mission_id": a.get("mission_id", ""),
+            "mission_version": a.get("mission_version", ""),
             "status": a.get("status", "in_progress"),
             "run_count": run_counts.get(aid, 0),
             "selected_card_ids": a.get("selected_card_ids", []),
@@ -1656,20 +1675,134 @@ async def get_ai_lab_evidence(
             "checks_passed": checks.get("passed"),
             "checks_total": checks.get("total"),
             "privacy_needs_review": priv_flag,
-            "critique_excerpt": (a.get("critique_text") or "")[:180],
-            "final_note_excerpt": (a.get("final_note_text") or "")[:220],
+            "critique_excerpt": "" if blind else (a.get("critique_text") or "")[:180],
+            "final_note_excerpt": "" if blind else (a.get("final_note_text") or "")[:220],
+            "submitted_run_id": a.get("submitted_run_id"),
+            "context_snapshot_hash": a.get("context_snapshot_hash"),
+            "trainer_review_status": a.get("trainer_review_status"),
+            "trainer_note": "" if blind else (a.get("trainer_note") or ""),
+            "trainer_reviewed_at": tr_at.isoformat() if hasattr(tr_at, "isoformat") else tr_at,
             "submitted_at": a.get("submitted_at") or a.get("updated_at"),
         })
 
     avg_score = round(sum(submitted_scores) / len(submitted_scores), 1) if submitted_scores else None
+    returned_items = items[:limit] if isinstance(limit, int) and limit >= 0 else items
     return {
         "cohort_id": scoped_cohort,
         "blind": blind,
         "total_attempts": len(items),
+        "returned_count": len(returned_items),
         "submitted_count": sum(1 for i in items if i["status"] == "submitted"),
         "avg_capability_score_100": avg_score,
         "privacy_flagged_count": privacy_flagged_count,
-        "items": items[:100],
+        "items": returned_items,
+    }
+
+
+@router.get("/ai-lab-evidence")
+async def get_ai_lab_evidence(
+    cohort_id: Optional[str] = None,
+    blind: bool = False,
+    mission_id: Optional[str] = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    user=Depends(require_instructor),
+):
+    """Cohort summary of AI Communication Lab attempts, auto-check flags, and trainer review state."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    return await _collect_ai_lab_evidence(
+        db,
+        scoped_cohort=scoped_cohort,
+        blind=blind,
+        mission_id=mission_id,
+        limit=limit,
+    )
+
+
+@router.post("/ai-lab-evidence/{attempt_id}/review")
+async def review_ai_lab_attempt(
+    attempt_id: str,
+    data: ReviewAiLabAttemptRequest,
+    cohort_id: Optional[str] = None,
+    user=Depends(require_instructor),
+):
+    """Record a trainer review decision (approved / needs_revision / flagged) and note on a cohort AI Lab attempt."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    try:
+        oid = ObjectId(attempt_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid attempt_id")
+
+    attempt = await db.ai_lab_attempts.find_one({"_id": oid})
+    if not attempt:
+        raise HTTPException(status_code=404, detail="AI Lab attempt not found")
+
+    # Verify attempt belongs to a learner in scoped_cohort and matches attempt.cohort_id if set
+    attempt_cohort = attempt.get("cohort_id")
+    if attempt_cohort and attempt_cohort != scoped_cohort:
+        raise HTTPException(status_code=403, detail="Attempt belongs to a different cohort")
+
+    learner = None
+    try:
+        learner = await db.users.find_one({"_id": ObjectId(attempt["user_id"])})
+    except Exception:
+        learner = None
+    if not learner or learner.get("cohort_id") != scoped_cohort:
+        raise HTTPException(status_code=403, detail="Learner is outside your cohort scope")
+
+    now = datetime.utcnow()
+    clean_note = (data.note or "").strip()
+    await db.ai_lab_attempts.update_one(
+        {"_id": oid},
+        {
+            "$set": {
+                "trainer_review_status": data.status,
+                "trainer_note": clean_note,
+                "trainer_reviewed_at": now,
+                "trainer_reviewed_by": user["id"],
+                "updated_at": now,
+            }
+        },
+    )
+    return {
+        "attempt_id": attempt_id,
+        "cohort_id": scoped_cohort,
+        "trainer_review_status": data.status,
+        "trainer_note": clean_note,
+        "trainer_reviewed_at": now.isoformat(),
+        "trainer_reviewed_by": user["id"],
+    }
+
+
+@router.post("/invites")
+async def create_instructor_invite(
+    data: CreateInstructorInviteRequest,
+    user=Depends(require_instructor),
+):
+    """Mint a single-use, expiring, cohort-scoped trainer invite token."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, data.cohort_id)
+    now = datetime.utcnow()
+    expires_at = now + timedelta(hours=data.expires_in_hours)
+    token = f"WW-TR-{secrets.token_urlsafe(18)}"
+    doc = {
+        "token_hash": hashlib.sha256(token.encode("utf-8")).hexdigest(),
+        "cohort_id": scoped_cohort,
+        "target_email": (data.target_email or "").strip().lower() or None,
+        "created_by": user["id"],
+        "created_at": now,
+        "expires_at": expires_at,
+        "used_at": None,
+        "used_by": None,
+        "note": (data.note or "").strip(),
+    }
+    await db.instructor_invites.insert_one(doc)
+    return {
+        "invite_token": token,
+        "cohort_id": scoped_cohort,
+        "expires_at": expires_at.isoformat(),
+        "single_use": True,
     }
 
 
@@ -1680,14 +1813,16 @@ async def export_ai_lab_evidence_csv(
     mission_id: Optional[str] = None,
     user=Depends(require_instructor),
 ):
-    """Export cohort AI Communication Lab evidence as a formula-safe CSV (supports blind mode & mission filter)."""
-    evidence = await get_ai_lab_evidence(
-        cohort_id=cohort_id,
+    """Export ALL cohort AI Communication Lab evidence as a formula-safe CSV (no 100-row cap)."""
+    db = get_db()
+    scoped_cohort = ensure_cohort_access(user, cohort_id)
+    evidence = await _collect_ai_lab_evidence(
+        db,
+        scoped_cohort=scoped_cohort,
         blind=blind,
         mission_id=mission_id,
-        user=user,
+        limit=None,
     )
-    scoped_cohort = evidence["cohort_id"]
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow([
@@ -1703,6 +1838,8 @@ async def export_ai_lab_evidence_csv(
         "checks_passed",
         "checks_total",
         "privacy_needs_review",
+        "trainer_review_status",
+        "trainer_note",
         "submitted_at",
     ])
     for item in evidence.get("items", []):
@@ -1721,6 +1858,8 @@ async def export_ai_lab_evidence_csv(
             item.get("checks_passed") if item.get("checks_passed") is not None else "",
             item.get("checks_total") if item.get("checks_total") is not None else "",
             "yes" if item.get("privacy_needs_review") else "no",
+            item.get("trainer_review_status") or "",
+            item.get("trainer_note") or "",
             sub_str,
         ]))
     buf.seek(0)

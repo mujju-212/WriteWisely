@@ -128,14 +128,16 @@ async def update_project(project_id: str, data: UpdateProjectRequest, user=Depen
 async def delete_project(project_id: str, user=Depends(get_current_user)):
     db = get_db()
     
+    oid = _parse_oid(project_id)
     result = await db.projects.delete_one({
-        "_id": _parse_oid(project_id),
+        "_id": oid,
         "user_id": user["id"]
     })
     
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Project not found")
-    
+
+    await db.project_versions.delete_many({"project_id": {"$in": [oid, project_id]}})
     return {"message": "Project deleted!"}
 
 
