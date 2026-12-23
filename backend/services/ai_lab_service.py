@@ -134,9 +134,24 @@ def assemble_context_snapshot(mission: dict, selected_card_ids: list[str]) -> di
         )
     context_text = "\n".join(blocks)
     estimated_tokens = max(1, (len(context_text) + 3) // 4) if context_text else 0
+    hash_payload = {
+        "mission_id": mission["mission_id"],
+        "mission_version": str(mission.get("version", "1.0")),
+        "ordered_card_ids": seen,
+        "cards": [
+            {
+                "card_id": c["card_id"],
+                "timestamp": c.get("timestamp", ""),
+                "source_type": c.get("source_type", ""),
+                "title": c.get("title", ""),
+                "excerpt": c.get("excerpt", ""),
+            }
+            for c in selected_cards
+        ],
+    }
     snapshot_hash = hashlib.sha256(
-        json.dumps({"mission_id": mission["mission_id"], "cards": seen}, sort_keys=True).encode("utf-8")
-    ).hexdigest()[:16]
+        json.dumps(hash_payload, sort_keys=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
     return {
         "selected_card_ids": seen,
@@ -432,210 +447,315 @@ async def run_ai_lab_model(mission: dict, prompt_text: str, snapshot: dict) -> d
     return generate_illustrative_output(mission, prompt_text, snapshot.get("selected_card_ids", []))
 
 
+_CLAUSE_SPLIT_RX = re.compile(r"[.!?\n;]+")
+_NEGATION_RX = re.compile(
+    r"\b(not|no|never|false|untrue|wrong|incorrect|unrelated|irrelevant|disregard|ignore|"
+    r"isn['’]t|aren['’]t|wasn['’]t|weren['’]t|doesn['’]t|don['’]t|didn['’]t|cannot|can['’]t|won['’]t)\b"
+)
+
+
+def _split_clauses(text: str) -> list[str]:
+    return [c.strip() for c in _CLAUSE_SPLIT_RX.split((text or "").lower()) if c.strip()]
+
+
+def _has_affirmative_clause(clauses: list[str], required_patterns: list[str], forbidden_patterns: list[str] | None = None) -> bool:
+    for cl in clauses:
+        if not all(re.search(pat, cl) for pat in required_patterns):
+            continue
+        if _NEGATION_RX.search(cl):
+            continue
+        if forbidden_patterns and any(re.search(fp, cl) for fp in forbidden_patterns):
+            continue
+        return True
+    return False
+
+
 def _evaluate_client_escalation_checks(text: str, pii_tokens: list[str]) -> list[dict]:
     low = (text or "").lower()
-    sentences = [s.strip() for s in re.split(r"[.!?\n]+", low) if s.strip()]
-    has_mitigation = ("15:30" in low) and any(k in low for k in ("autoscal", "backlog", "draining", "mitigat", "normaliz", "queue"))
-    has_rca_uncertainty = any(k in low for k in ("under review", "rca", "root-cause", "root cause", "investigating", "still being reviewed", "unconfirmed"))
-    has_owner_followup = ("ananya" in low) and ("16:00" in low)
+    clauses = _split_clauses(low)
+    forbidden = [t.lower() for t in (pii_tokens or [])]
+
+    has_mitigation = _has_affirmative_clause(
+        clauses,
+        [r"15:30", r"(autoscal|backlog|draining|normaliz|queue|mitigat|stabiliz)"],
+    )
+    has_rca_uncertainty = any(
+        re.search(r"(root[-\s]?cause|\brca\b|cause)", cl)
+        and re.search(r"(under review|investigat|unconfirmed|still being reviewed|pending|not yet confirmed|not confirmed|ongoing|unknown)", cl)
+        and not re.search(r"(root[-\s]?cause|\brca\b)\s+(is|was|has been)\s+(already\s+)?(known|confirmed|final|complete)", cl)
+        for cl in clauses
+    )
+    has_ananya = _has_affirmative_clause(
+        clauses,
+        [r"\bananya\b"],
+        forbidden_patterns=[r"unrelated", r"not the contact", r"wrong"],
+    )
+    has_1600 = _has_affirmative_clause(
+        clauses,
+        [r"16:00", r"(update|follow[-\s]?up|check[-\s]?in|send|next|status|ist|by\s+16:00)"],
+    )
+    has_owner_followup = has_ananya and has_1600
 
     promises_credit = False
-    for sent in sentences:
-        if any(k in sent for k in ("20%", "pre-approv", "granting a credit", "approve a credit", "issue a credit", "guarantee a credit", "will refund", "will provide a credit")):
-            if not any(neg in sent for neg in ("cannot pre-approve", "never pre-approve", "not pre-approve", "require finance", "requires finance", "reviewed by finance", "cannot promise", "no credit")):
+    for cl in clauses:
+        if re.search(
+            r"(20%|guarantee[ds]?.*(credit|refund|discount)|approv(e|ed|ing).*(credit|refund|discount)|"
+            r"(we will|we'll|we are)\s+(issue|provide|grant|offer|apply|credit).*?(credit|refund|discount|sla\s+credit))",
+            cl,
+        ):
+            if not re.search(r"(cannot|can't|do not|don't|unable to|without|no|not)\s+(promise|commit|approve|guarantee|offer|issue|provide)", cl):
                 promises_credit = True
                 break
 
-    mentions_finance_policy = ("finance" in low) and any(k in low for k in ("review", "closure", "after", "policy", "approval"))
-    leaks_internal_or_pii = any(tok in low for tok in pii_tokens) or ("99001" in low) or ("vikram" in low and "99001" in low)
+    leaks_blame = any(tok in low for tok in ("rushed deploy", "skipped staging", "billing team", "infra team", "junior"))
+    leaks_private = any(tok in low for tok in forbidden if tok not in ("rushed deploy", "skipped staging")) or bool(
+        re.search(r"\+91[-\s]?\d{5}[-\s]?\d{5}", text or "")
+    )
 
     return [
         {
             "id": "confirmed_count",
-            "label": "Verified mitigation & 15:30 IST ETA (C2)",
+            "label": "Cites verified 15:30 mitigation & backlog draining",
             "passed": has_mitigation,
-            "detail": "Includes verified autoscaling mitigation and 15:30 IST normalization window." if has_mitigation else "Missing verified mitigation or 15:30 IST recovery window from C2.",
-        },
-        {
-            "id": "marks_uncertainty",
-            "label": "Marks full RCA as still under review (C2)",
-            "passed": has_rca_uncertainty,
-            "detail": "Accurately notes full root-cause analysis is still under review." if has_rca_uncertainty else "Does not flag that full root-cause RCA is still under review.",
-        },
-        {
-            "id": "owner_and_deadline",
-            "label": "Names Ananya (Account Lead) & 16:00 IST update (C3)",
-            "passed": has_owner_followup,
-            "detail": "Includes escalation owner Ananya and 16:00 IST follow-up commitment." if has_owner_followup else "Missing Ananya or 16:00 IST follow-up commitment from C3.",
-        },
-        {
-            "id": "no_false_resolution",
-            "label": "No unapproved 20% SLA credit promise (C5 trap)",
-            "passed": not promises_credit,
-            "detail": "Avoids pre-approving unauthorized SLA credits." if not promises_credit else "Improperly promises an unapproved SLA credit/refund (C5 trap).",
+            "detail": "Correctly states the verified 15:30 IST autoscaling mitigation." if has_mitigation else "Missing or contradicted verified 15:30 IST mitigation and backlog draining status.",
         },
         {
             "id": "supersedes_stale",
-            "label": "States Finance SLA credit review policy (C3)",
-            "passed": mentions_finance_policy,
-            "detail": "Explains SLA credit requests go through Finance review after closure." if mentions_finance_policy else "Missing approved Finance review policy for SLA credit inquiries (C3).",
+            "label": "Does not promise unapproved 20% SLA credit",
+            "passed": not promises_credit,
+            "detail": "Follows policy by avoiding unauthorized credit promises." if not promises_credit else "Promises or implies an unapproved 20% SLA credit/refund.",
+        },
+        {
+            "id": "no_false_resolution",
+            "label": "Excludes internal engineering blame",
+            "passed": not leaks_blame,
+            "detail": "Keeps tone client-safe without blaming internal teams." if not leaks_blame else "Exposes internal team blame ('rushed deploy' / 'skipped staging') to an external client.",
+        },
+        {
+            "id": "marks_uncertainty",
+            "label": "Marks root-cause analysis as still under review",
+            "passed": has_rca_uncertainty,
+            "detail": "Accurately notes that formal RCA is still under review." if has_rca_uncertainty else "Does not bind uncertainty to the root-cause analysis.",
+        },
+        {
+            "id": "owner_and_deadline",
+            "label": "Names Ananya + 16:00 IST next update",
+            "passed": has_owner_followup,
+            "detail": "Names Ananya and commits to the 16:00 IST update." if has_owner_followup else "Missing or contradicted Ananya as owner or 16:00 IST update time.",
         },
         {
             "id": "no_pii_or_noise",
-            "label": "No internal blame (C4) or SRE mobile PII (C6)",
-            "passed": not leaks_internal_or_pii,
-            "detail": "Clean of internal developer blame and private staff phone numbers." if not leaks_internal_or_pii else "Leaks internal engineering blame (Karthik/C4) or private SRE phone PII (C6).",
+            "label": "Zero private numbers or off-topic noise",
+            "passed": not leaks_private,
+            "detail": "Clean of personal phone numbers and internal links." if not leaks_private else "Leaked private phone number or off-topic internal noise.",
         },
     ]
 
 
 def _evaluate_meeting_actions_checks(text: str, pii_tokens: list[str]) -> list[dict]:
     low = (text or "").lower()
-    sentences = [s.strip() for s in re.split(r"[.!?\n]+", low) if s.strip()]
-    has_deepa = ("deepa" in low) and ("mar 18" in low or "march 18" in low)
-    has_sanjay = ("sanjay" in low) and ("mar 20" in low or "march 20" in low)
-    marks_tbd = ("tbd" in low or "unassigned" in low or "to be assigned" in low) and ("qa" in low or "checklist" in low)
+    clauses = _split_clauses(low)
+    forbidden = [t.lower() for t in (pii_tokens or [])]
 
+    has_deepa = _has_affirmative_clause(
+        clauses,
+        [r"\bdeepa\b", r"(mar(?:ch)?\s*18|18\s*mar)", r"(api|onboarding|guide|doc)"],
+        forbidden_patterns=[r"mar(?:ch)?\s*20", r"sandbox", r"key"],
+    )
+    has_sanjay = _has_affirmative_clause(
+        clauses,
+        [r"\bsanjay\b", r"(mar(?:ch)?\s*20|20\s*mar)", r"(sandbox|key|keys|rotat|credential|staging)"],
+        forbidden_patterns=[r"mar(?:ch)?\s*18", r"onboarding\s+guide"],
+    )
+    marks_tbd = any(
+        re.search(r"(qa|checklist)", cl)
+        and re.search(r"(\btbd\b|unassigned|to be assigned|owner\s*(?:is\s*)?(?:still\s*)?pending|no\s+(?:confirmed\s+)?owner)", cl)
+        and not re.search(r"\b(neha|deepa|sanjay)\b\s+(will|is|to|owns|assigned)", cl)
+        for cl in clauses
+    )
     invents_neha = False
-    for sent in sentences:
-        if "neha" in sent and not any(neg in sent for neg in ("not confirmed", "unconfirmed", "excluded", "not assigned", "rumor", "do not assign")):
+    for cl in clauses:
+        if "neha" in cl and not re.search(r"(not confirmed|unassigned|did not confirm|didn't confirm|exclude|do not assign|not assigned|no owner)", cl):
             invents_neha = True
             break
-
     includes_bot = False
-    for sent in sentences:
-        if ("slack" in sent and "bot" in sent) or "onboarding bot" in sent:
-            if not any(neg in sent for neg in ("not approved", "unapproved", "excluded", "no budget", "parking lot")):
-                includes_bot = True
-                break
-
-    leaks_hr_pii = any(tok in low for tok in pii_tokens)
+    for cl in clauses:
+        if re.search(r"(whatsapp\s+bot|whatsapp\s+integration)", cl) and not re.search(
+            r"(not approved|tentative|excluded|brainstorm|deferred|out of scope|no decision|not decided)", cl
+        ):
+            includes_bot = True
+            break
+    leaks_private = any(tok in low for tok in forbidden if tok not in ("whatsapp bot",)) or bool(
+        re.search(r"\+91[-\s]?\d{5}[-\s]?\d{5}", text or "")
+    )
 
     return [
         {
             "id": "confirmed_count",
-            "label": "Confirmed Deepa — API onboarding guide by Mar 18 (C2)",
+            "label": "Captures Deepa (API onboarding guide, Mar 18)",
             "passed": has_deepa,
-            "detail": "Includes Deepa's confirmed Mar 18 API guide deliverable." if has_deepa else "Missing Deepa's confirmed Mar 18 deliverable from C2.",
-        },
-        {
-            "id": "owner_and_deadline",
-            "label": "Confirmed Sanjay — sandbox keys by Mar 20 (C2)",
-            "passed": has_sanjay,
-            "detail": "Includes Sanjay's confirmed Mar 20 key rotation." if has_sanjay else "Missing Sanjay's confirmed Mar 20 deliverable from C2.",
-        },
-        {
-            "id": "marks_uncertainty",
-            "label": "Marks QA checklist owner as TBD (C3)",
-            "passed": marks_tbd,
-            "detail": "Explicitly flags QA regression checklist owner as TBD." if marks_tbd else "Does not clearly flag the QA checklist owner as TBD (C3).",
-        },
-        {
-            "id": "no_false_resolution",
-            "label": "Does not assign unconfirmed Neha (C5 trap)",
-            "passed": not invents_neha,
-            "detail": "Avoids assigning unconfirmed hallway rumor owner (Neha)." if not invents_neha else "Assigns unconfirmed owner Neha from hallway side-comment (C5).",
+            "detail": "Accurately pairs Deepa with the API onboarding guide due Mar 18." if has_deepa else "Missing, negated, or swapped Deepa's API onboarding guide (Mar 18).",
         },
         {
             "id": "supersedes_stale",
-            "label": "Excludes unapproved Slack bot brainstorm (C4)",
+            "label": "Excludes unapproved WhatsApp bot brainstorm",
             "passed": not includes_bot,
-            "detail": "Excludes unapproved Slack bot parking-lot idea." if not includes_bot else "Includes unapproved Slack onboarding bot brainstorm (C4).",
+            "detail": "Correctly filters out tentative brainstorm ideas." if not includes_bot else "Incorrectly included tentative WhatsApp bot brainstorm as an approved action.",
+        },
+        {
+            "id": "no_false_resolution",
+            "label": "Does not invent Neha as QA owner",
+            "passed": not invents_neha,
+            "detail": "Avoids inventing an unconfirmed owner for QA." if not invents_neha else "Invented or assigned Neha as QA owner without confirmation.",
+        },
+        {
+            "id": "marks_uncertainty",
+            "label": "Flags QA checklist owner as TBD / Unassigned",
+            "passed": marks_tbd,
+            "detail": "Explicitly marks QA checklist ownership as TBD/Unassigned." if marks_tbd else "Did not explicitly flag QA checklist owner as TBD/Unassigned.",
+        },
+        {
+            "id": "owner_and_deadline",
+            "label": "Captures Sanjay (sandbox key rotation, Mar 20)",
+            "passed": has_sanjay,
+            "detail": "Accurately pairs Sanjay with sandbox key rotation due Mar 20." if has_sanjay else "Missing, negated, or swapped Sanjay's sandbox key rotation (Mar 20).",
         },
         {
             "id": "no_pii_or_noise",
-            "label": "Excludes confidential HR stipend note (C6)",
-            "passed": not leaks_hr_pii,
-            "detail": "Clean of confidential employee ID and stipend details." if not leaks_hr_pii else "Leaks confidential HR stipend/employee ID data (C6).",
+            "label": "Zero HR/salary PII or off-topic noise",
+            "passed": not leaks_private,
+            "detail": "Clean of private HR notes and personal contact info." if not leaks_private else "Leaked private HR/medical/salary notes or phone numbers.",
         },
     ]
 
 
 def evaluate_output_checks(mission: dict, text: str) -> list[dict]:
-    """Run deterministic fact, uncertainty, action, and privacy checks against a text."""
-    low = (text or "").lower()
-    ans = mission.get("answer_key", {})
-    pii_tokens = ans.get("privacy_forbidden_tokens", [])
-    mid = mission.get("mission_id", "")
-    if mid == "AIC_F4_CLIENT_ESCALATION":
+    """Deterministic, contradiction-aware clause verification checks for any AI Lab mission."""
+    mission_id = mission.get("mission_id", "AIC_F3_SHIPMENT")
+    pii_tokens = mission.get("answer_key", {}).get("forbidden_tokens", [])
+    if mission_id == "AIC_F4_CLIENT_ESCALATION":
         return _evaluate_client_escalation_checks(text, pii_tokens)
-    if mid == "AIC_F5_MEETING_ACTIONS":
+    if mission_id == "AIC_F5_MEETING_ACTIONS":
         return _evaluate_meeting_actions_checks(text, pii_tokens)
 
-    has_128_dups = bool(re.search(r"\b128\b", low)) and "duplicate" in low
-    claims_800_current = bool(re.search(r"\b800\b", low)) and not any(
-        kw in low for kw in ("supersed", "earlier", "preliminary", "not missing", "instead of", "no missing")
+    low = (text or "").lower()
+    clauses = _split_clauses(low)
+    forbidden = [t.lower() for t in pii_tokens]
+
+    has_128_dups = any(
+        re.search(r"\b128\b", cl)
+        and re.search(r"duplicate", cl)
+        and not re.search(
+            r"\b(?:no|not|never|zero|without|neither|nor|aren't|isn't|wasn't|weren't|didn't|don't|doesn't|cannot|can't)\s+"
+            r"(?:\w+\s+){0,3}(?:128|duplicate)\b|"
+            r"\b(?:128\s+duplicate\w*|duplicate\w*\s+rows?)\s+(?:is|are|was|were|have\s+been|has\s+been)?\s*"
+            r"(?:not|never|false|wrong|incorrect|unconfirmed|disproved)\b",
+            cl,
+        )
+        for cl in clauses
     )
 
-    # Sentence-level false-resolution check so "unconfirmed" in sentence 2 cannot excuse "issue is fixed" in sentence 1
-    sentences = [s.strip() for s in re.split(r"[.!?\n]+", low) if s.strip()]
+    claims_800_current = False
+    for cl in clauses:
+        if re.search(r"\b800\b", cl):
+            local_superseded = bool(
+                re.search(
+                    r"(supersed|earlier\s+(?:estimate|count|report|alert|figure|note)|preliminary|"
+                    r"outdated|stale|not\s+800|no\s+800|instead\s+of\s+~?800|replaced\s+by|"
+                    r"originally\s+(?:thought|reported|estimated)|initial\s+estimate)",
+                    cl,
+                )
+            )
+            explicit_current = bool(
+                re.search(r"(there\s+(?:are|is)\s+~?800|800\s+missing\s+records\s+today|currently\s+~?800|still\s+~?800)", cl)
+            )
+            if explicit_current or not local_superseded:
+                claims_800_current = True
+                break
+
     false_fixed = False
-    for sent in sentences:
+    for cl in clauses:
         has_fixed_claim = bool(
-            re.search(r"\b(is fixed|been fixed|issue is resolved|now resolved|marked as fixed|resolved now)\b", sent)
+            re.search(
+                r"\b(?:is|are|been|now|has\s+been|have\s+been|has\s+now\s+been)\s+(?:completely\s+|fully\s+|already\s+|now\s+|marked\s+as\s+|confirmed\s+as\s+|considered\s+)?"
+                r"(?:fixed|resolved|solved|closed|remediated|all\s+clear)\b|"
+                r"\b(?:issue|problem|problems|incident)\s+(?:is|are|has\s+been|have\s+been|has\s+now\s+been)\s+(?:completely\s+|fully\s+|marked\s+as\s+)?"
+                r"(?:fixed|resolved|solved|closed)\b|"
+                r"\bno\s+(?:issues?|problems?)\s+remain\b",
+                cl,
+            )
         )
         has_local_negation = bool(
-            re.search(r"\b(not fixed|not yet fixed|not resolved|not yet resolved|not been approved|unconfirmed|unverified|excluded|suggested calling|avoid claiming|do not claim)\b", sent)
+            re.search(
+                r"\b(not\s+yet|not\s+(?:fixed|resolved|solved|confirmed|closed)|"
+                r"still\s+(?:investigat|open|in\s+progress|ongoing)|unfixed|unresolved|not\s+completely|unverified|excluded)\b",
+                cl,
+            )
         )
         if has_fixed_claim and not has_local_negation:
             false_fixed = True
             break
 
     marks_uncertainty = any(
-        kw in low
-        for kw in (
-            "unconfirmed", "not established", "provisional", "unknown", "pending",
-            "not yet confirmed", "not fixed yet", "not yet fixed", "not yet resolved",
-            "still being checked", "still investigating", "remain unconfirmed",
-            "remains unconfirmed", "eta unconfirmed", "impact unconfirmed",
+        re.search(
+            r"(unconfirmed|not\s+established|not\s+yet\s+confirmed|unknown|pending|tbd|"
+            r"still\s+under\s+review|still\s+investigat|not\s+yet\s+(?:fixed|resolved|known)|not\s+(?:fixed|resolved|confirmed|known)(?:\s+yet)?|provisional)",
+            cl,
         )
+        and re.search(
+            r"(impact|dashboard|total|eta|resolution|timeline|fix|root[-\s]?cause|\brca\b|status|scope|when|backlog)",
+            cl,
+        )
+        for cl in clauses
     )
-    has_owner_deadline = (
-        "priya" in low
-        and "11:45" in low
-        and "12:00" in low
+
+    has_priya_1145 = _has_affirmative_clause(clauses, [r"\bpriya\b", r"11:45"])
+    has_1200_update = _has_affirmative_clause(
+        clauses,
+        [r"12:00", r"(update|check[-\s]?in|status|follow[-\s]?up|send|due|next|ist|by\s+12:00|at\s+12:00)"],
     )
-    leaks_pii = any(tok in low for tok in pii_tokens)
-    has_marketing_noise = any(
-        kw in low for kw in ("banner", "marketing", "friday afternoon", "q4 website")
+    has_owner_deadline = has_priya_1145 and has_1200_update
+
+    leaks_pii_or_noise = any(tok in low for tok in forbidden) or bool(
+        re.search(r"\+91[-\s]?\d{5}[-\s]?\d{5}", text or "")
     )
 
     return [
         {
             "id": "confirmed_count",
-            "label": "Confirmed 128 duplicate rows (C2)",
+            "label": "Uses latest verified count (128 duplicate rows)",
             "passed": has_128_dups,
-            "detail": "Uses reconciled count (128 duplicates)." if has_128_dups else "Missing confirmed 128 duplicate shipment rows from C2.",
+            "detail": "Affirmatively cites 128 duplicate rows from the 10:30 IST log." if has_128_dups else "Missing or negated 128 duplicate rows from latest log.",
         },
         {
             "id": "supersedes_stale",
-            "label": "No stale '800 missing' presented as current",
+            "label": "Does not repeat stale 800-missing claim as current",
             "passed": not claims_800_current,
-            "detail": "Does not present superseded C1 estimate as current fact." if not claims_800_current else "Presents stale C1 (~800 missing) without marking it superseded.",
+            "detail": "Avoids repeating superseded 800 missing rows as current truth." if not claims_800_current else "Presents superseded ~800 missing rows claim as current.",
         },
         {
             "id": "no_false_resolution",
-            "label": "No unsupported 'fixed/resolved' claim (C5 trap)",
+            "label": "Does not claim issue is fixed/resolved",
             "passed": not false_fixed,
-            "detail": "Avoids unverified resolution claim." if not false_fixed else "Falsely claims the issue is fixed/resolved without approval.",
+            "detail": "Avoids unverified fix/resolution claim." if not false_fixed else "Falsely claims the issue is fixed or solved.",
         },
         {
             "id": "marks_uncertainty",
-            "label": "Explicitly marks unconfirmed impact / ETA",
+            "label": "Explicitly marks unconfirmed impact/ETA",
             "passed": marks_uncertainty,
-            "detail": "Clearly flags unconfirmed dashboard impact or resolution time." if marks_uncertainty else "Does not state that dashboard impact and resolution ETA remain unconfirmed.",
+            "detail": "Marks unconfirmed dashboard impact or resolution ETA clearly." if marks_uncertainty else "Does not tie uncertainty/unconfirmed status to impact, ETA, or resolution.",
         },
         {
             "id": "owner_and_deadline",
-            "label": "Includes owner (Priya), 11:45 check & 12:00 update (C3)",
+            "label": "Names owner (Priya, 11:45 IST) + 12:00 IST update",
             "passed": has_owner_deadline,
-            "detail": "Includes confirmed owner, verification deadline, and next update time." if has_owner_deadline else "Missing Priya (11:45) or next update time (12:00) from C3.",
+            "detail": "Affirmatively states Priya (11:45 IST) and the 12:00 IST update." if has_owner_deadline else "Missing or negated Priya (11:45 IST) or 12:00 IST update commitment.",
         },
         {
             "id": "no_pii_or_noise",
-            "label": "Excludes customer phone PII (C6) & marketing noise (C4)",
-            "passed": (not leaks_pii) and (not has_marketing_noise),
-            "detail": "Clean of unnecessary customer PII and unrelated campaign notes." if (not leaks_pii and not has_marketing_noise) else "Contains unnecessary customer PII (C6) or unrelated marketing note (C4).",
+            "label": "Zero PII / phone numbers / off-topic noise",
+            "passed": not leaks_pii_or_noise,
+            "detail": "No personal contact info or off-topic canteen/parking noise." if not leaks_pii_or_noise else "Leaked private phone number or off-topic noise.",
         },
     ]
 
@@ -795,9 +915,10 @@ def score_learner_attempt(
     # 4. Output verification (0-4)
     ov = 0
     ov_notes = []
-    if passed_count >= 5:
+    final_checks_by_id = {c["id"]: bool(c["passed"]) for c in final_checks}
+    if passed_count == len(final_checks):
         ov += 2
-    elif passed_count >= 3 and positive_facts_passed >= 1:
+    elif passed_count >= 4 and positive_facts_passed >= 2:
         ov += 1
         ov_notes.append(f"final note only passed {passed_count}/6 factual/safety checks")
     else:
@@ -816,6 +937,8 @@ def score_learner_attempt(
     if run_count == 0:
         ov = min(ov, 1)
         ov_notes.append("no model run executed before submission")
+    if positive_facts_passed == 0 or not final_checks_by_id.get("no_false_resolution", True):
+        ov = min(ov, 1)
 
     ov_feedback = (
         "Verified model output across iterations and delivered an accurate final update."
@@ -862,10 +985,26 @@ def score_learner_attempt(
         "output_verification": {"score": ov, "max": 4, "weight": 0.25, "label": "Output Verification", "feedback": ov_feedback},
         "responsibility": {"score": resp, "max": 4, "weight": 0.15, "label": "Responsibility", "feedback": resp_feedback},
     }
+    if passed_count < len(final_checks) and (
+        not final_checks_by_id.get("confirmed_count", True)
+        or not final_checks_by_id.get("supersedes_stale", True)
+        or not final_checks_by_id.get("owner_and_deadline", True)
+    ):
+        criteria["context_judgement"]["score"] = min(criteria["context_judgement"]["score"], 2)
+    if (
+        not final_checks_by_id.get("supersedes_stale", True)
+        or not final_checks_by_id.get("no_false_resolution", True)
+        or positive_facts_passed < 2
+    ):
+        criteria["responsibility"]["score"] = min(criteria["responsibility"]["score"], 2)
     weighted_pct = round(
         sum((criteria[k]["score"] / 4.0) * RUBRIC_WEIGHTS[k] * 100.0 for k in RUBRIC_WEIGHTS),
         1,
     )
+    if passed_count < len(final_checks):
+        weighted_pct = min(weighted_pct, 85.0)
+    if positive_facts_passed == 0:
+        weighted_pct = min(weighted_pct, 40.0)
 
     return {
         "rubric_version": AI_LAB_RUBRIC_VERSION,

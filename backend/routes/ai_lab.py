@@ -1,3 +1,6 @@
+from __future__ import annotations
+import hashlib
+import json
 """
 routes/ai_lab.py — AI Communication Lab (Context Studio & Output Verification) Routes.
 
@@ -8,7 +11,6 @@ Strictly isolated from Placement Writing Lab (`practice_records`):
 - Enforces separate atomic budget envelope (`scope="ai_communication_lab"`) with idempotency keys.
 """
 
-from __future__ import annotations
 
 from datetime import datetime
 from typing import Optional
@@ -66,6 +68,7 @@ class SubmitAttemptRequest(BaseModel):
     predicted_failure: str = Field(default="", max_length=600)
     critique_text: str = Field(..., min_length=5, max_length=3000)
     final_note_text: str = Field(..., min_length=10, max_length=3000)
+    run_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class SavePatternRequest(BaseModel):
@@ -114,6 +117,9 @@ def _serialize_attempt(doc: dict) -> dict:
         "final_note_text": doc.get("final_note_text", ""),
         "evaluation": doc.get("evaluation"),
         "updated_at": doc["updated_at"].isoformat() if hasattr(doc.get("updated_at"), "isoformat") else doc.get("updated_at"),
+        "submitted_run_id": doc.get("submitted_run_id"),
+        "context_snapshot_hash": doc.get("context_snapshot_hash"),
+        "instructor_review": doc.get("instructor_review"),
         "submitted_at": doc["submitted_at"].isoformat() if hasattr(doc.get("submitted_at"), "isoformat") else doc.get("submitted_at"),
     }
 
@@ -267,10 +273,28 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
     attempt = await db.ai_lab_attempts.find_one({"_id": oid, "user_id": user["id"]})
     if not attempt:
         raise HTTPException(status_code=404, detail="Attempt not found")
+    if attempt.get("status") == "submitted":
+        raise HTTPException(
+            status_code=409,
+            detail="Attempt is already submitted and immutable. Start a new attempt to run further simulations.",
+        )
 
     mission = get_mission_raw(attempt["mission_id"])
     if not mission:
         raise HTTPException(status_code=404, detail="Mission not found")
+
+    snapshot = assemble_context_snapshot(mission, data.selected_card_ids)
+    request_hash = hashlib.sha256(
+        json.dumps(
+            {
+                "mission_id": mission["mission_id"],
+                "prompt_text": data.prompt_text.strip(),
+                "selected_card_ids": snapshot["selected_card_ids"],
+                "run_label": (data.run_label or "A").strip()[:16],
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
 
     # Idempotency check before budget reservation
     if data.idempotency_key:
@@ -282,6 +306,11 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
             }
         )
         if existing_run:
+            if existing_run.get("request_hash") and existing_run.get("request_hash") != request_hash:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Idempotency key already used with a different request payload.",
+                )
             used_runs = await db.provider_invocations.count_documents(
                 {"user_id": user["id"], "scope": "ai_communication_lab"}
             )
@@ -291,7 +320,7 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
                 "remaining_runs": max(0, AI_LAB_MAX_RUNS_PER_LEARNER - used_runs),
             }
 
-    # Atomically reserve AI Communication Lab run slot (separate scope from Writing Lab!)
+    # Atomically reserve AI Communication Lab run slot with in-flight lease
     reservation = await reserve_provider_budget(
         db,
         user_id=user["id"],
@@ -301,10 +330,33 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
         max_learner_calls=AI_LAB_MAX_RUNS_PER_LEARNER,
         max_cohort_calls=AI_LAB_MAX_RUNS_PER_COHORT,
         idempotency_key=f"{attempt_id}:{data.idempotency_key}" if data.idempotency_key else None,
+        request_hash=request_hash,
     )
 
-    snapshot = assemble_context_snapshot(mission, data.selected_card_ids)
-    sim = await run_ai_lab_model(mission, data.prompt_text, snapshot)
+    if reservation.get("reused") and data.idempotency_key:
+        existing_run = await db.ai_lab_runs.find_one(
+            {
+                "user_id": user["id"],
+                "attempt_id": attempt_id,
+                "idempotency_key": data.idempotency_key,
+            }
+        )
+        if existing_run:
+            return {
+                "run": _serialize_run(existing_run),
+                "reused": True,
+                "remaining_runs": max(0, AI_LAB_MAX_RUNS_PER_LEARNER - reservation["learner_used"]),
+            }
+
+    try:
+        sim = await run_ai_lab_model(mission, data.prompt_text, snapshot)
+    except Exception:
+        await db.provider_invocations.update_one(
+            {"_id": reservation["invocation_id"]},
+            {"$set": {"status": "failed", "failed_at": datetime.utcnow()}},
+        )
+        raise
+
     checks = evaluate_output_checks(mission, sim["output_text"])
 
     now = datetime.utcnow()
@@ -313,11 +365,18 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
         "cohort_id": user.get("cohort_id", "default-pilot"),
         "attempt_id": attempt_id,
         "mission_id": mission["mission_id"],
+        "mission_version": str(mission.get("version", "1.0")),
+        "status": "completed",
         "run_label": (data.run_label or "A").strip()[:16],
         "prompt_text": data.prompt_text,
         "selected_card_ids": snapshot["selected_card_ids"],
         "predicted_failure": data.predicted_failure,
         "context_snapshot_hash": snapshot["snapshot_hash"],
+        "assembled_context": {
+            "context_text": snapshot["context_text"],
+            "selected_cards": snapshot["selected_cards"],
+            "estimated_tokens": snapshot["estimated_tokens"],
+        },
         "context_tokens": snapshot["estimated_tokens"],
         "output_tokens": sim["output_tokens"],
         "output_text": sim["output_text"],
@@ -327,6 +386,7 @@ async def execute_attempt_run(attempt_id: str, data: ExecuteRunRequest, user=Dep
         "illustrative_notice": sim["illustrative_notice"],
         "output_checks": checks,
         "idempotency_key": data.idempotency_key,
+        "request_hash": request_hash,
         "invocation_id": str(reservation["invocation_id"]),
         "created_at": now,
     }
@@ -385,38 +445,81 @@ async def submit_attempt(attempt_id: str, data: SubmitAttemptRequest, user=Depen
     attempt = await db.ai_lab_attempts.find_one({"_id": oid, "user_id": user["id"]})
     if not attempt:
         raise HTTPException(status_code=404, detail="Attempt not found")
+    if attempt.get("status") == "submitted":
+        raise HTTPException(
+            status_code=409,
+            detail="Attempt is already submitted and immutable. Start a new attempt to revise.",
+        )
 
     mission = get_mission_raw(attempt["mission_id"])
     if not mission:
         raise HTTPException(status_code=404, detail="Mission not found")
 
-    run_count = await db.ai_lab_runs.count_documents({"user_id": user["id"], "attempt_id": attempt_id})
+    all_runs = await db.ai_lab_runs.find(
+        {"user_id": user["id"], "attempt_id": attempt_id}
+    ).sort("created_at", -1).to_list(length=50)
+    run_count = len(all_runs)
     if run_count < 1:
         raise HTTPException(
             status_code=400,
             detail="Run at least Version A in Step 2 before submitting so you verify actual model output.",
         )
 
+    selected_run = None
+    if data.run_id:
+        try:
+            run_oid = ObjectId(data.run_id)
+        except (InvalidId, TypeError):
+            raise HTTPException(status_code=400, detail="Invalid run_id")
+        selected_run = await db.ai_lab_runs.find_one(
+            {"_id": run_oid, "user_id": user["id"], "attempt_id": attempt_id}
+        )
+        if not selected_run:
+            raise HTTPException(status_code=404, detail="Referenced run_id not found for this attempt.")
+    else:
+        selected_run = all_runs[0]
+
+    if selected_run.get("status", "completed") != "completed":
+        raise HTTPException(status_code=409, detail="Referenced run is not completed.")
+
     clean_cards = sanitize_card_ids(mission, data.selected_card_ids)
+    run_prompt = (selected_run.get("prompt_text") or "").strip()
+    run_cards = list(selected_run.get("selected_card_ids") or [])
+    if data.prompt_text.strip() != run_prompt or clean_cards != run_cards:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Submitted prompt or selected context cards do not match an executed run. "
+                "Run your updated prompt/context in Step 2 before submitting."
+            ),
+        )
+
+    bound_prompt = selected_run.get("prompt_text", "")
+    bound_cards = run_cards
+    bound_prediction = selected_run.get("predicted_failure") or ""
+    bound_hash = selected_run.get("context_snapshot_hash") or assemble_context_snapshot(mission, bound_cards)["snapshot_hash"]
+
     evaluation = score_learner_attempt(
         mission,
-        prompt_text=data.prompt_text,
-        selected_card_ids=clean_cards,
+        prompt_text=bound_prompt,
+        selected_card_ids=bound_cards,
         critique_text=data.critique_text,
         final_note_text=data.final_note_text,
-        predicted_failure=data.predicted_failure,
+        predicted_failure=bound_prediction,
         run_count=run_count,
     )
 
     now = datetime.utcnow()
-    await db.ai_lab_attempts.update_one(
-        {"_id": oid},
+    upd = await db.ai_lab_attempts.update_one(
+        {"_id": oid, "status": {"$ne": "submitted"}},
         {
             "$set": {
                 "status": "submitted",
-                "prompt_text": data.prompt_text,
-                "selected_card_ids": clean_cards,
-                "predicted_failure": data.predicted_failure,
+                "submitted_run_id": str(selected_run["_id"]),
+                "context_snapshot_hash": bound_hash,
+                "prompt_text": bound_prompt,
+                "selected_card_ids": bound_cards,
+                "predicted_failure": bound_prediction,
                 "critique_text": data.critique_text,
                 "final_note_text": data.final_note_text,
                 "evaluation": evaluation,
@@ -425,6 +528,8 @@ async def submit_attempt(attempt_id: str, data: SubmitAttemptRequest, user=Depen
             }
         },
     )
+    if upd.matched_count == 0:
+        raise HTTPException(status_code=409, detail="Attempt was already submitted.")
     updated = await db.ai_lab_attempts.find_one({"_id": oid})
     return {"attempt": _serialize_attempt(updated), "evaluation": evaluation}
 
@@ -497,8 +602,11 @@ async def get_readiness_summary(user=Depends(get_current_user)):
     db = get_db()
     user_id = user["id"]
 
-    # Writing Lab summary (strictly isolated from AI Communication Lab)
-    practice_docs = await db.practice_records.find({"user_id": user_id}).sort("submitted_at", -1).to_list(length=200)
+    # Writing Lab summary (strictly isolated to placement_lab tasks & verified linked revisions)
+    practice_docs = await db.practice_records.find(
+        {"user_id": user_id, "track": "placement_lab"}
+    ).sort("submitted_at", -1).to_list(length=500)
+    practice_by_id = {str(d["_id"]): d for d in practice_docs}
     scored_practice = [
         d for d in practice_docs
         if d.get("review_status") != "unscored"
@@ -507,7 +615,13 @@ async def get_readiness_summary(user=Depends(get_current_user)):
     ]
     wl_scores = [float(d["overall_score"]) for d in scored_practice]
     wl_avg = round(sum(wl_scores) / len(wl_scores), 1) if wl_scores else None
-    wl_revisions = sum(1 for d in practice_docs if d.get("attempt_stage") == "revision" or (d.get("attempt_number") or 1) > 1)
+    wl_revisions = sum(
+        1
+        for d in practice_docs
+        if d.get("attempt_stage") == "revision"
+        and d.get("parent_submission_id") in practice_by_id
+        and practice_by_id[d["parent_submission_id"]].get("task_id") == d.get("task_id")
+    )
 
     # AI Communication Lab summary
     missions = load_missions()
@@ -552,6 +666,8 @@ async def get_readiness_summary(user=Depends(get_current_user)):
             "checks_passed": chk.get("passed"),
             "checks_total": chk.get("total"),
             "privacy_needs_review": priv_flag,
+            "trainer_review_status": (sub.get("instructor_review") or {}).get("review_status") if sub else None,
+            "trainer_note": (sub.get("instructor_review") or {}).get("trainer_note") if sub else None,
             "submitted_at": sub["submitted_at"].isoformat() if sub and hasattr(sub.get("submitted_at"), "isoformat") else None,
         })
 

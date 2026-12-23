@@ -12,10 +12,11 @@ Guarantees:
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 _LOCKS: dict[tuple[str, str], asyncio.Lock] = {}
 
@@ -39,6 +40,8 @@ async def reserve_provider_budget(
     max_learner_calls: int,
     max_cohort_calls: int,
     idempotency_key: Optional[str] = None,
+    request_hash: Optional[str] = None,
+    lease_seconds: int = 30,
     estimated_cost_inr: float = 0.0,
 ) -> dict:
     """
@@ -49,6 +52,7 @@ async def reserve_provider_budget(
     """
     lock = _get_lock(scope, cohort_id)
     async with lock:
+        now = datetime.utcnow()
         if idempotency_key:
             existing = await db.provider_invocations.find_one(
                 {
@@ -58,6 +62,18 @@ async def reserve_provider_budget(
                 }
             )
             if existing:
+                if request_hash and existing.get("request_hash") and existing.get("request_hash") != request_hash:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Idempotency key already used with a different request payload.",
+                    )
+                if existing.get("status") == "reserved":
+                    lease_exp = existing.get("lease_expires_at")
+                    if lease_exp is None or lease_exp > now:
+                        raise HTTPException(
+                            status_code=409,
+                            detail="A request with this idempotency key is currently in flight.",
+                        )
                 return {
                     "invocation_id": existing["_id"],
                     "reused": True,
@@ -105,13 +121,32 @@ async def reserve_provider_budget(
             "task_id": task_id,
             "status": "reserved",
             "idempotency_key": idempotency_key,
+            "request_hash": request_hash,
+            "lease_expires_at": now + timedelta(seconds=lease_seconds),
             "learner_seq": learner_used + 1,
             "cohort_seq": cohort_used + 1,
             "estimated_cost_inr": round(float(estimated_cost_inr or 0.0), 4),
             "retry_count": 0,
-            "created_at": datetime.utcnow(),
+            "created_at": now,
         }
-        ins = await db.provider_invocations.insert_one(doc)
+        try:
+            ins = await db.provider_invocations.insert_one(doc)
+        except DuplicateKeyError:
+            existing = await db.provider_invocations.find_one(
+                {"user_id": user_id, "scope": scope, "idempotency_key": idempotency_key}
+            )
+            if existing:
+                if request_hash and existing.get("request_hash") and existing.get("request_hash") != request_hash:
+                    raise HTTPException(status_code=409, detail="Idempotency key already used with a different request payload.")
+                if existing.get("status") == "reserved":
+                    raise HTTPException(status_code=409, detail="A request with this idempotency key is currently in flight.")
+                return {
+                    "invocation_id": existing["_id"],
+                    "reused": True,
+                    "learner_used": existing.get("learner_seq", learner_used),
+                    "cohort_used": existing.get("cohort_seq", cohort_used),
+                }
+            raise
         return {
             "invocation_id": ins.inserted_id,
             "reused": False,
