@@ -6,7 +6,7 @@ Usage:
 """
 
 from typing import Callable
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -16,8 +16,17 @@ from pymongo.errors import PyMongoError
 
 security = HTTPBearer()
 
+CONSENT_ALLOWLIST_PATHS = {
+    "/api/auth/confirm-consent",
+    "/api/auth/profile",
+    "/api/auth/logout",
+    "/api/auth/delete-account",
+    "/api/auth/change-password",
+    "/api/analytics/export",
+}
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+
+async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Extract and verify JWT token from Authorization header.
     Returns the user document (without password_hash), including normalized app_role and cohort_id.
@@ -74,9 +83,19 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
             detail="Email not verified",
         )
 
+    # Enforce server-side adult (18+) & pilot privacy consent gate
+    if not (user.get("age_confirmed_18_plus") and user.get("pilot_consent")):
+        req_path = request.url.path.rstrip("/")
+        if req_path not in CONSENT_ALLOWLIST_PATHS:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Adult (18+) confirmation and pilot privacy consent are required before accessing this resource.",
+            )
+
     # Remove sensitive fields & normalize RBAC/tenant fields
     user["id"] = str(user.pop("_id"))
     user.pop("password_hash", None)
+    user.pop("active_session_id", None)
     user.setdefault("app_role", "learner")
     user.setdefault("cohort_id", "default-pilot")
 

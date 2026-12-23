@@ -385,15 +385,24 @@ async def submit_quiz(level_id: int, data: SubmitQuizRequest, user=Depends(get_c
         quiz_questions = quiz_data.get("questions", [])
     
     questions_map = {q["id"]: q for q in quiz_questions}
-    
+    seen_qids = set()
+    for ans in data.answers:
+        if ans.question_id in seen_qids:
+            raise HTTPException(status_code=400, detail=f"Duplicate answer for question_id {ans.question_id}.")
+        seen_qids.add(ans.question_id)
+    expected_qids = set(questions_map.keys())
+    if seen_qids != expected_qids:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Submit answers for all {len(expected_qids)} unique quiz questions.",
+        )
+
     # Score
     results = []
     correct_count = 0
     
     for answer in data.answers:
-        q = questions_map.get(answer.question_id)
-        if not q:
-            continue
+        q = questions_map[answer.question_id]
         
         is_correct = answer.selected == q["correct"]
         if is_correct:
@@ -407,15 +416,28 @@ async def submit_quiz(level_id: int, data: SubmitQuizRequest, user=Depends(get_c
             "explanation": q.get("explanation", "")
         })
     
-    total = len(results)
+    total = len(expected_qids)
     score_pct = (correct_count / total * 100) if total > 0 else 0
-    
-    # Calculate credits
-    credits = 0
-    if score_pct >= 70:
-        credits = CREDIT_VALUES["quiz_pass"]
-    if score_pct == 100:
-        credits = CREDIT_VALUES["quiz_perfect"]
+
+    # Prevent repeat credit farming on retries: award only net delta above previous best tier
+    existing_lp = await db.learning_progress.find_one({"user_id": user["id"], "level_number": level_id})
+    prev_scores = (existing_lp or {}).get("quiz_scores", [])
+    prev_best_pct = max(
+        ((q.get("score", 0) / max(q.get("total", 1), 1)) * 100.0 for q in prev_scores),
+        default=-1.0,
+    )
+    prev_awarded = 0
+    if prev_best_pct >= 100:
+        prev_awarded = CREDIT_VALUES["quiz_perfect"]
+    elif prev_best_pct >= 70:
+        prev_awarded = CREDIT_VALUES["quiz_pass"]
+
+    earned_tier = 0
+    if score_pct >= 100:
+        earned_tier = CREDIT_VALUES["quiz_perfect"]
+    elif score_pct >= 70:
+        earned_tier = CREDIT_VALUES["quiz_pass"]
+    credits = max(0, earned_tier - prev_awarded)
     
     # Save to DB
     quiz_record = {
@@ -474,6 +496,16 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
     user_level = user.get("profile", {}).get("current_level", 1)
     existing_progress = await db.learning_progress.find_one({"user_id": user_id, "level_number": level_id})
     was_completed = bool(existing_progress and existing_progress.get("status") == "completed")
+    has_lesson_read = bool(existing_progress and existing_progress.get("lesson_read"))
+    has_passed_quiz = any(
+        (q.get("score", 0) / max(q.get("total", 1), 1)) >= 0.7
+        for q in (existing_progress or {}).get("quiz_scores", [])
+    )
+    if not (has_lesson_read and has_passed_quiz):
+        raise HTTPException(
+            status_code=403,
+            detail="Complete the lesson and pass the level quiz (>=70%) before submitting the assignment.",
+        )
     
     # Determine level name from the assignment's level
     if level_id <= 10:
@@ -510,10 +542,13 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
             "explanation": error.get("explanation", "")
         })
     
-    # Calculate credits
-    credits = CREDIT_VALUES["submit_assignment"]
-    if error_count == 0:
-        credits = CREDIT_VALUES["perfect_assignment"]
+    # Calculate credits (do not re-award on repeat completions)
+    if was_completed:
+        credits = 0
+    else:
+        credits = CREDIT_VALUES["submit_assignment"]
+        if error_count == 0:
+            credits = CREDIT_VALUES["perfect_assignment"]
     
     # Save to DB
     assignment_record = {
@@ -551,7 +586,8 @@ async def submit_assignment(level_id: int, data: SubmitAssignmentRequest, user=D
             {"$set": {"profile.current_level": min(level_id + 1, 30)}}
         )
     
-    await add_credits(user_id, credits, f"Assignment Level {level_id}")
+    if credits > 0:
+        await add_credits(user_id, credits, f"Assignment Level {level_id}")
 
     # Analytics tracking
     try:

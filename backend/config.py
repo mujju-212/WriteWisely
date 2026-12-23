@@ -89,6 +89,7 @@ ALLOW_TRAINING_DATA_COLLECTION = _env_bool("ALLOW_TRAINING_DATA_COLLECTION", Fal
 
 # Instructor provisioning secret (invite code verified in constant time)
 INSTRUCTOR_INVITE_CODE = secret_manager.get_secret("INSTRUCTOR_INVITE_CODE", default="")
+ALLOW_GLOBAL_INSTRUCTOR_INVITE_CODE = os.getenv("ALLOW_GLOBAL_INSTRUCTOR_INVITE_CODE", "true" if not secret_manager.is_production else "false").lower() == "true"
 
 # Pilot unit-economics quotas (set <= 0 to disable cap)
 PILOT_MAX_SEATS_PER_COHORT = int(_env("PILOT_MAX_SEATS_PER_COHORT", "50"))
@@ -306,6 +307,15 @@ async def connect_db():
             await db.weekly_stats.create_index([("user_id", 1), ("week_start", 1)], unique=True, background=True)
             await db.monthly_stats.create_index([("user_id", 1), ("month", 1), ("year", 1)], unique=True, background=True)
             await db.cohorts.create_index("cohort_id", unique=True)
+            await db.ai_lab_attempts.create_index([("user_id", 1), ("mission_id", 1), ("updated_at", -1)])
+            await db.ai_lab_attempts.create_index([("cohort_id", 1), ("mission_id", 1), ("updated_at", -1)])
+            await db.ai_lab_runs.create_index([("user_id", 1), ("attempt_id", 1), ("created_at", 1)])
+            await db.ai_lab_patterns.create_index([("user_id", 1), ("updated_at", -1)])
+            await db.learning_interests.create_index("user_id", unique=True)
+            await db.provider_invocations.create_index([("user_id", 1), ("scope", 1), ("created_at", -1)])
+            await db.provider_invocations.create_index([("cohort_id", 1), ("scope", 1), ("created_at", -1)])
+            await db.instructor_invites.create_index("token_hash", unique=True)
+            await db.instructor_invites.create_index("expires_at")
 
             print("[OK] Connected to MongoDB")
             return

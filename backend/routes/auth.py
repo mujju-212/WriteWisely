@@ -1,3 +1,4 @@
+import hashlib
 """
 routes/auth.py — Hardened Authentication, RBAC Provisioning, Adult Consent & User Routes
 """
@@ -15,7 +16,7 @@ from config import (
     verify_password,
     create_jwt_token,
     generate_session_id,
-    INSTRUCTOR_INVITE_CODE,
+    INSTRUCTOR_INVITE_CODE, ALLOW_GLOBAL_INSTRUCTOR_INVITE_CODE,
     PILOT_MAX_SEATS_PER_COHORT,
 )
 from middleware.auth_middleware import get_current_user
@@ -72,16 +73,6 @@ async def signup(data: SignupRequest):
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
 
-    # Never allow self-escalation to instructor/admin without a valid server-side invite code
-    app_role = "learner"
-    if data.instructor_invite_code:
-        if INSTRUCTOR_INVITE_CODE and constant_time_compare(
-            data.instructor_invite_code.strip(), INSTRUCTOR_INVITE_CODE
-        ):
-            app_role = "instructor"
-        else:
-            raise HTTPException(status_code=403, detail="Invalid instructor invite code.")
-
     raw_cohort = (data.cohort_id or "default-pilot").strip()[:64] or "default-pilot"
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", raw_cohort):
         raise HTTPException(
@@ -89,6 +80,36 @@ async def signup(data: SignupRequest):
             detail="Cohort ID must contain only letters, numbers, dots, underscores, or hyphens.",
         )
     cohort_id = raw_cohort
+
+    # Never allow self-escalation to instructor/admin without a valid scoped invite token
+    app_role = "learner"
+    redeemed_invite_id = None
+    if data.instructor_invite_code:
+        raw_code = data.instructor_invite_code.strip()
+        code_hash = hashlib.sha256(raw_code.encode("utf-8")).hexdigest()
+        now_utc = datetime.utcnow()
+        invite_query = {
+            "token_hash": code_hash,
+            "used_at": None,
+            "expires_at": {"$gt": now_utc},
+            "$or": [{"target_email": None}, {"target_email": ""}, {"target_email": email}],
+        }
+        scoped_invite = await db.instructor_invites.find_one_and_update(
+            invite_query,
+            {"$set": {"used_at": now_utc, "used_by": email}},
+        )
+        if scoped_invite:
+            app_role = "instructor"
+            cohort_id = scoped_invite["cohort_id"]
+            redeemed_invite_id = scoped_invite["_id"]
+        elif (
+            ALLOW_GLOBAL_INSTRUCTOR_INVITE_CODE
+            and INSTRUCTOR_INVITE_CODE
+            and constant_time_compare(raw_code, INSTRUCTOR_INVITE_CODE)
+        ):
+            app_role = "instructor"
+        else:
+            raise HTTPException(status_code=403, detail="Invalid or expired instructor invite code.")
 
     if app_role == "learner" and PILOT_MAX_SEATS_PER_COHORT > 0:
         cohort_learner_count = await db.users.count_documents({
@@ -129,6 +150,11 @@ async def signup(data: SignupRequest):
     sent = await send_otp_email(email, otp, "signup")
     if not sent:
         await db.users.delete_one({"_id": inserted.inserted_id})
+        if redeemed_invite_id is not None:
+            await db.instructor_invites.update_one(
+                {"_id": redeemed_invite_id},
+                {"$set": {"used_at": None, "used_by": None}},
+            )
         raise HTTPException(status_code=500, detail="Failed to send OTP email. Please try again.")
 
     return {"message": "Signup successful! OTP sent to your email."}
@@ -395,9 +421,20 @@ async def submit_assessment(data: SubmitAssessmentRequest, user=Depends(get_curr
         raise HTTPException(status_code=500, detail="Assessment questions not found")
 
     questions = {q["id"]: q for q in questions_data.get("questions", [])}
+    seen_qids = set()
+    for ans in data.answers:
+        if ans.question_id in seen_qids:
+            raise HTTPException(status_code=400, detail=f"Duplicate answer for question_id {ans.question_id}.")
+        seen_qids.add(ans.question_id)
+    expected_qids = set(questions.keys())
+    if seen_qids != expected_qids:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Please answer all {len(expected_qids)} unique diagnostic questions before submitting.",
+        )
 
     correct = 0
-    total = len(data.answers)
+    total = len(expected_qids)
     strengths = []
     weaknesses = []
     category_scores = {}
