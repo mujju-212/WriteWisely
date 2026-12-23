@@ -302,11 +302,37 @@ class TestFoundationsAndAiLab(unittest.TestCase):
             self.assertEqual(run_res.status_code, 200)
             self.assertIn("\n- ", run_res.json()["run"]["output_text"])
 
-            # Submit with malformed card IDs & gibberish critique -> sanitized cards + low score + per-axis feedback
+            # Submitting a different prompt that was never executed must be rejected (409)
+            mismatch_sub = client.post(
+                f"/api/ai-learning/attempts/{att['attempt_id']}/submit",
+                headers=h,
+                json={
+                    "prompt_text": "Update Ravi",
+                    "selected_card_ids": ["C2", "C3", "C99", "DROP TABLE"],
+                    "critique_text": "looks good ok done",
+                    "final_note_text": "looks good ok done sent",
+                },
+            )
+            self.assertEqual(mismatch_sub.status_code, 409, mismatch_sub.text)
+
+            # Run the weak prompt with malformed card IDs -> cards are sanitized; then submit bound to that run
+            run_weak = client.post(
+                f"/api/ai-learning/attempts/{att['attempt_id']}/runs",
+                headers=h,
+                json={
+                    "prompt_text": "Update Ravi",
+                    "selected_card_ids": ["C2", "C3", "C99", "DROP TABLE"],
+                    "run_label": "B",
+                },
+            )
+            self.assertEqual(run_weak.status_code, 200, run_weak.text)
+            weak_run_id = run_weak.json()["run"]["run_id"]
+
             sub = client.post(
                 f"/api/ai-learning/attempts/{att['attempt_id']}/submit",
                 headers=h,
                 json={
+                    "run_id": weak_run_id,
                     "prompt_text": "Update Ravi",
                     "selected_card_ids": ["C2", "C3", "C99", "DROP TABLE"],
                     "critique_text": "looks good ok done",

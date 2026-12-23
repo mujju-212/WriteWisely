@@ -99,6 +99,33 @@ MOCK_LLM_REVISION_2 = {
             "tone": 8.5,
             "next_action": 9.0,
         },
+        "criterion_feedback": {
+            "purpose": {
+                "feedback": "Clearly states the shift handover and checkout impact up front.",
+                "evidence_quote": "Shift handover: Checkout API throws HTTP 500",
+                "revision_question": "Is the customer impact quantified clearly?",
+            },
+            "accuracy": {
+                "feedback": "Captures the trailing whitespace root cause and exact failure count.",
+                "evidence_quote": "when coupon codes include trailing whitespace (12 failed orders in the last hour)",
+                "revision_question": "Are all key incident facts preserved?",
+            },
+            "clarity": {
+                "feedback": "Separates the frontend workaround cleanly from the backend ask.",
+                "evidence_quote": "Frontend deployed a temporary trim workaround.",
+                "revision_question": "Can the next step be scanned in under 10 seconds?",
+            },
+            "tone": {
+                "feedback": "Direct, calm, and collaborative handover tone.",
+                "evidence_quote": "Hi Karthik, Shift handover",
+                "revision_question": "Tone is well calibrated for an engineering handover.",
+            },
+            "next_action": {
+                "feedback": "Specifies exact deliverable, regression test, and 11:00 AM deadline.",
+                "evidence_quote": "Please add server-side normalization and a regression test by 11:00 AM tomorrow.",
+                "revision_question": "All action details are complete.",
+            },
+        },
     },
 }
 
