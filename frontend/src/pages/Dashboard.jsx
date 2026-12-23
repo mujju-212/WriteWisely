@@ -678,16 +678,16 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
     <div className="ww-card" style={{ padding: '1.35rem 1.5rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem' }}>
       <div style={{ flex: '1 1 320px', minWidth: 0 }}>
         <p style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--ww-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px' }}>
-          AI Communication Lab · G-C-V Evidence
+          AI Communication Lab · Guided Practice
         </p>
         <h2 style={{ fontSize: '1.08rem', fontWeight: 750, color: 'var(--text-dark)', margin: '0 0 6px' }}>
-          {aiLab.missions_completed} / {aiLab.missions_total} Missions Verified
+          {aiLab.missions_completed} / {aiLab.missions_total} Practice Missions Submitted
           {aiLab.avg_score_100 != null ? ` · Avg ${aiLab.avg_score_100}/100` : ''}
         </h2>
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
           Ground prompts in source cards, critique AI outputs, and verify privacy before shipping.
           {aiLab.saved_patterns > 0 ? ` ${aiLab.saved_patterns} saved prompt ${aiLab.saved_patterns === 1 ? 'pattern' : 'patterns'}` : ''}
-          {aiLab.privacy_clean_rate_pct != null ? ` · ${aiLab.privacy_clean_rate_pct}% privacy-clean` : ''}
+          {aiLab.privacy_clean_rate_pct != null ? ` · ${aiLab.privacy_clean_rate_pct}% auto-check clear` : ''}
         </p>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -698,12 +698,12 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
           data-testid="open-readiness-proof-btn"
         >
           <i className="fa-solid fa-file-shield" aria-hidden="true" />
-          Export Readiness Proof
+          Practice Progress Summary
         </button>
         <button
           type="button"
           className="ww-btn-primary"
-          onClick={() => setCurrentTab('ai_lab')}
+          onClick={() => setCurrentTab('ai-lab')}
         >
           {aiLab.missions_completed > 0 ? 'Continue AI Comm Lab →' : 'Start Mission 1 →'}
         </button>
@@ -720,13 +720,13 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
         className="ww-readiness-overlay"
         role="dialog"
         aria-modal="true"
-        aria-label="Communication Readiness Proof"
+        aria-label="Practice Progress Summary"
         onClick={(e) => { if (e.target === e.currentTarget) setReadinessOpen(false); }}
       >
         <div className="ww-readiness-modal">
           <div className="ww-readiness-header">
             <div>
-              <p className="ww-readiness-eyebrow">WRITEWISELY · COMMUNICATION READINESS PROOF</p>
+              <p className="ww-readiness-eyebrow">WRITEWISELY · PRACTICE PROGRESS SUMMARY</p>
               <h2 className="ww-readiness-title">
                 {readinessData?.learner?.name || g.name}
               </h2>
@@ -777,7 +777,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
                   <h3>AI Communication Lab (G-C-V Workflow)</h3>
                   <div className="ww-readiness-kpis">
                     <div>
-                      <span className="ww-readiness-kpi-label">Missions Verified</span>
+                      <span className="ww-readiness-kpi-label">Missions Submitted</span>
                       <strong>{al?.missions_completed ?? 0} / {al?.missions_total ?? 3}</strong>
                     </div>
                     <div>
@@ -793,7 +793,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
               </div>
 
               <div className="ww-readiness-table-wrap">
-                <h3>Verified AI Communication Missions</h3>
+                <h3>AI Communication Lab Practice Missions</h3>
                 <table className="ww-readiness-table">
                   <thead>
                     <tr>
@@ -801,7 +801,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
                       <th>Status</th>
                       <th>G-C-V Score</th>
                       <th>Checks</th>
-                      <th>Privacy</th>
+                      <th>Safety Auto-Check</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -817,8 +817,9 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
                           {m.status !== 'submitted'
                             ? '—'
                             : m.privacy_needs_review
-                            ? 'Needs Review'
-                            : 'Clean'}
+                            ? 'Auto-Check: Flagged'
+                            : 'Auto-Check: No Flagged Tokens'}
+                          {m.trainer_review_status ? ` · Trainer: ${String(m.trainer_review_status).replace('_', ' ')}` : ''}
                         </td>
                       </tr>
                     ))}
@@ -827,7 +828,7 @@ function DashboardViewComp({ setCurrentTab, onOpenLesson }) {
               </div>
 
               <p className="ww-readiness-footnote">
-                Scores are separated by design: Human Writing Lab measures unaided workplace writing; AI Communication Lab measures Ground-Critique-Verify workflow discipline.
+                Practice summary only (not certified job-readiness proof): Human Writing Lab tracks unaided writing practice; AI Communication Lab uses illustrative simulations and automated checks pending trainer review.
               </p>
             </div>
           )}

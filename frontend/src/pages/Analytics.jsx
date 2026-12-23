@@ -518,15 +518,15 @@ export default function Analytics() {
               <SectionCard
                 title="AI Communication Lab (G-C-V)"
                 iconClass="fa-solid fa-shield-halved"
-                subtitle="Tracked separately from unaided Human Writing Lab scores"
+                subtitle="Tracked separately from unaided Human Writing Lab practice scores (illustrative simulation)"
               >
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.85rem' }}>
                   {[
-                    { label: 'Missions Verified', value: `${ai.missions_completed} / ${ai.missions_total}` },
+                    { label: 'Missions Submitted', value: `${ai.missions_completed} / ${ai.missions_total}` },
                     { label: 'Avg G-C-V Score', value: ai.avg_score_100 != null ? `${ai.avg_score_100}/100` : '—' },
                     { label: 'Simulation Runs', value: String(ai.total_runs ?? 0) },
                     { label: 'Saved Playbook', value: String(ai.saved_patterns ?? 0) },
-                    { label: 'Privacy Clean Rate', value: ai.privacy_clean_rate_pct != null ? `${ai.privacy_clean_rate_pct}%` : '—' },
+                    { label: 'Auto-Check Clear Rate', value: ai.privacy_clean_rate_pct != null ? `${ai.privacy_clean_rate_pct}%` : '—' },
                   ].map((item) => (
                     <div
                       key={item.label}

@@ -60,6 +60,8 @@ export default function AiCommunicationLab() {
   const [compareMode, setCompareMode] = useState(false);
   const compareSectionRef = useRef(null);
   const draftsByMissionRef = useRef({});
+  const activeMissionIdRef = useRef(DEFAULT_MISSION_ID);
+  const switchTokenRef = useRef(0);
   const MISSION_LABELS = {
     AIC_F3_SHIPMENT: 'M1 · Shipment Update',
     AIC_F4_CLIENT_ESCALATION: 'M2 · Client Escalation',
@@ -91,7 +93,7 @@ export default function AiCommunicationLab() {
     if (detail.attempt) {
       setAttempt(detail.attempt);
       setPromptText(detail.attempt.prompt_text || detail.mission.starter_prompt || '');
-      setSelectedCards(detail.attempt.selected_card_ids?.length ? detail.attempt.selected_card_ids : defCards);
+      setSelectedCards(Array.isArray(detail.attempt.selected_card_ids) ? detail.attempt.selected_card_ids : defCards);
       setPredictedFailure(detail.attempt.predicted_failure || '');
       setCritiqueText(detail.attempt.critique_text || '');
       setFinalNoteText(detail.attempt.final_note_text || '');
@@ -139,7 +141,7 @@ export default function AiCommunicationLab() {
   }, []);
 
   const handleSelectMission = async (missionId) => {
-    if (!missionId || missionId === activeMissionId || switchingMission) return;
+    if (!missionId || missionId === activeMissionId || switchingMission || running || submitting) return;
     if (activeMissionId) {
       draftsByMissionRef.current[activeMissionId] = {
         promptText,
@@ -149,14 +151,17 @@ export default function AiCommunicationLab() {
         selectedCards,
       };
     }
+    const token = ++switchTokenRef.current;
     setSwitchingMission(true);
     setError('');
     try {
       const detail = await getAiLabMission(missionId);
+      if (switchTokenRef.current !== token) return;
+      activeMissionIdRef.current = missionId;
       setActiveMissionId(missionId);
       applyMissionDetail(detail);
       const savedDraft = draftsByMissionRef.current[missionId];
-      if (savedDraft) {
+      if (savedDraft && detail.attempt?.status !== 'submitted') {
         if (savedDraft.promptText !== undefined) setPromptText(savedDraft.promptText);
         if (savedDraft.predictedFailure !== undefined) setPredictedFailure(savedDraft.predictedFailure);
         if (savedDraft.critiqueText !== undefined) setCritiqueText(savedDraft.critiqueText);
@@ -164,19 +169,25 @@ export default function AiCommunicationLab() {
         if (Array.isArray(savedDraft.selectedCards)) setSelectedCards(savedDraft.selectedCards);
       }
     } catch (err) {
-      setError(err.message || 'Unable to switch mission.');
+      if (switchTokenRef.current === token) {
+        setError(err.message || 'Unable to switch mission.');
+      }
     } finally {
-      setSwitchingMission(false);
+      if (switchTokenRef.current === token) {
+        setSwitchingMission(false);
+      }
     }
   };
 
   const toggleCard = (cardId) => {
+    if (attempt?.status === 'submitted') return;
     setSelectedCards((prev) =>
       prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
     );
   };
 
   const toggleInterest = async (trackId) => {
+    const prevInterests = interests;
     const next = interests.includes(trackId)
       ? interests.filter((id) => id !== trackId)
       : [...interests, trackId];
@@ -185,8 +196,9 @@ export default function AiCommunicationLab() {
     setSavingInterest(true);
     try {
       await updateAiLabInterests(safeNext);
-    } catch {
-      // Non-blocking preference save
+    } catch (err) {
+      setInterests(prevInterests);
+      setError(err?.message || 'Unable to save track interest preference.');
     } finally {
       setSavingInterest(false);
     }
@@ -194,7 +206,8 @@ export default function AiCommunicationLab() {
 
   const selectedCardObjects = useMemo(() => {
     if (!mission?.source_cards) return [];
-    return mission.source_cards.filter((c) => selectedCards.includes(c.card_id));
+    const byId = new Map(mission.source_cards.map((c) => [c.card_id, c]));
+    return selectedCards.map((id) => byId.get(id)).filter(Boolean);
   }, [mission, selectedCards]);
 
   const contextPreviewText = useMemo(() => {
@@ -226,7 +239,8 @@ export default function AiCommunicationLab() {
   }, [runs.length]);
 
   const handleRunModel = async () => {
-    if (!mission || !promptText.trim() || running) return;
+    if (!mission || !promptText.trim() || running || attempt?.status === 'submitted') return;
+    const runMissionId = mission.mission_id;
     setRunning(true);
     setError('');
     try {
@@ -239,6 +253,7 @@ export default function AiCommunicationLab() {
         run_label: nextRunLabel,
         idempotency_key: idemKey,
       });
+      if (activeMissionIdRef.current !== runMissionId) return;
       const updatedRuns = [...runs, res.run];
       setRuns(updatedRuns);
       setActiveRunIdx(updatedRuns.length - 1);
@@ -248,7 +263,9 @@ export default function AiCommunicationLab() {
         setFinalNoteText(res.run.output_text);
       }
     } catch (err) {
-      setError(err.message || 'Model run failed.');
+      if (activeMissionIdRef.current === runMissionId) {
+        setError(err.message || 'Model run failed.');
+      }
     } finally {
       setRunning(false);
     }
@@ -256,28 +273,34 @@ export default function AiCommunicationLab() {
 
   const handleSubmitAttempt = async (e) => {
     e.preventDefault();
-    if (!mission || submitting) return;
+    if (!mission || submitting || attempt?.status === 'submitted') return;
     if (critiqueText.trim().length < 5 || finalNoteText.trim().length < 10) {
       setError('Please add your critique (at least 5 characters) and your verified final note (at least 10 characters).');
       return;
     }
+    const submitMissionId = mission.mission_id;
+    const boundRun = runs[activeRunIdx] || runs[runs.length - 1] || null;
     setSubmitting(true);
     setError('');
     try {
       const attemptId = await ensureAttemptId();
       const res = await submitAiLabAttempt(attemptId, {
+        run_id: boundRun?.run_id || null,
         prompt_text: promptText,
         selected_card_ids: selectedCards,
         predicted_failure: predictedFailure,
         critique_text: critiqueText,
         final_note_text: finalNoteText,
       });
+      if (activeMissionIdRef.current !== submitMissionId) return;
       setAttempt(res.attempt);
       setEvaluation(res.evaluation);
       const listRes = await getAiLabMissions().catch(() => null);
       if (listRes?.missions) setMissionsList(listRes.missions);
     } catch (err) {
-      setError(err.message || 'Submission failed.');
+      if (activeMissionIdRef.current === submitMissionId) {
+        setError(err.message || 'Submission failed.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -370,6 +393,7 @@ export default function AiCommunicationLab() {
   }
 
   const activeRun = runs[activeRunIdx] || null;
+  const isSubmitted = attempt?.status === 'submitted';
   const runA = runs[0] || null;
   const runB = runs.length >= 2 ? runs[runs.length - 1] : null;
 
@@ -398,7 +422,7 @@ export default function AiCommunicationLab() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  disabled={switchingMission}
+                  disabled={switchingMission || running || submitting}
                   className={`aic-mission-tab ${isActive ? 'active' : ''}`}
                   onClick={() => handleSelectMission(m.mission_id)}
                 >
@@ -502,6 +526,29 @@ export default function AiCommunicationLab() {
       )}
 
       {/* 3-Panel Mission Workspace (stacks cleanly on mobile) */}
+      {isSubmitted && (
+        <div
+          className="wl-banner wl-banner-info"
+          data-testid="submitted-readonly-banner"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <ShieldCheck size={16} />
+            <span>
+              <strong>Submitted &amp; Locked:</strong> This attempt is read-only to preserve verified run-to-submission evidence. Start a new attempt to iterate further.
+            </span>
+          </div>
+          <button
+            type="button"
+            className="wl-btn wl-btn-primary"
+            data-testid="start-new-attempt-btn"
+            onClick={handleStartNewAttempt}
+          >
+            Start New Attempt
+          </button>
+        </div>
+      )}
+
       <div className="aic-workspace-grid">
         {/* STEP 1: Brief & Context Studio */}
         <section className="aic-panel" aria-label="Step 1: Brief and Context Studio">
@@ -570,6 +617,7 @@ export default function AiCommunicationLab() {
               className="aic-textarea"
               rows={6}
               value={promptText}
+              disabled={isSubmitted}
               onChange={(e) => setPromptText(e.target.value)}
               placeholder="Specify audience, word count, which approved cards to use, what NOT to invent, and source citations..."
             />
@@ -581,6 +629,7 @@ export default function AiCommunicationLab() {
               className="aic-textarea"
               rows={2}
               value={predictedFailure}
+              disabled={isSubmitted}
               onChange={(e) => setPredictedFailure(e.target.value)}
               placeholder="e.g., Might rely on an outdated figure, invent an unverified detail, or leak restricted info..."
             />
@@ -604,7 +653,7 @@ export default function AiCommunicationLab() {
             <button
               type="button"
               className="wl-btn wl-btn-primary"
-              disabled={running || !promptText.trim() || remainingRuns <= 0}
+              disabled={isSubmitted || running || !promptText.trim() || remainingRuns <= 0}
               onClick={handleRunModel}
             >
               <Play size={14} /> {running ? 'Running...' : `Run Version ${nextRunLabel}`}
@@ -713,6 +762,7 @@ export default function AiCommunicationLab() {
                   type="button"
                   className="wl-btn wl-btn-secondary"
                   style={{ marginTop: '0.65rem', width: '100%', justifyContent: 'center' }}
+                  disabled={isSubmitted}
                   onClick={() => setFinalNoteText(activeRun.output_text)}
                 >
                   <Copy size={13} /> Copy Version {activeRun.run_label} into Final Note to Edit
@@ -729,6 +779,7 @@ export default function AiCommunicationLab() {
                 className="aic-textarea"
                 rows={5}
                 value={critiqueText}
+                disabled={isSubmitted}
                 onChange={(e) => setCritiqueText(e.target.value)}
                 placeholder="Explain which source cards you included or excluded, why, and what you verified in the AI output..."
               />
@@ -740,6 +791,7 @@ export default function AiCommunicationLab() {
                 className="aic-textarea"
                 rows={5}
                 value={finalNoteText}
+                disabled={isSubmitted}
                 onChange={(e) => setFinalNoteText(e.target.value)}
                 placeholder="Edit and verify the final 45–80 word update you take responsibility for sending to Ravi..."
               />
@@ -749,10 +801,10 @@ export default function AiCommunicationLab() {
               <button
                 type="submit"
                 className="wl-btn wl-btn-primary"
-                disabled={submitting || runs.length === 0}
+                disabled={isSubmitted || submitting || runs.length === 0}
                 title={runs.length === 0 ? 'Run Version A in Step 2 first before submitting' : ''}
               >
-                <Send size={14} /> {submitting ? 'Evaluating...' : 'Submit for Feedback'}
+                <Send size={14} /> {isSubmitted ? 'Submitted (Read-Only)' : submitting ? 'Evaluating...' : 'Submit for Feedback'}
               </button>
               <button
                 type="button"

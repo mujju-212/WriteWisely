@@ -373,3 +373,11 @@ export async function downloadAiLabEvidenceCsv(cohortId = '', blind = false, mis
   a.remove();
   window.URL.revokeObjectURL(url);
 }
+
+export async function reviewInstructorAiLabAttempt(attemptId, payload, cohortId = '') {
+  const qs = cohortId ? `?cohort_id=${encodeURIComponent(cohortId)}` : '';
+  return api(`/instructor/ai-lab-evidence/${encodeURIComponent(attemptId)}/review${qs}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

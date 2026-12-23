@@ -15,6 +15,7 @@ import {
   downloadCohortPdf,
   getInstructorAiLabEvidence,
   downloadAiLabEvidenceCsv,
+  reviewInstructorAiLabAttempt,
 } from '../services/api';
 
 const DIMS = ['purpose', 'accuracy', 'clarity', 'tone', 'next_action'];
@@ -53,6 +54,8 @@ export default function InstructorConsole() {
   const [aiLabBlind, setAiLabBlind] = useState(false);
   const [aiLabMissionFilter, setAiLabMissionFilter] = useState('');
   const [expandedAiLabId, setExpandedAiLabId] = useState('');
+  const [aiLabReviewNotes, setAiLabReviewNotes] = useState({});
+  const [aiLabReviewSavingId, setAiLabReviewSavingId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -611,7 +614,7 @@ export default function InstructorConsole() {
         <div className="wl-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.84rem' }}>
-              <span>Attempts: <strong>{aiLabEvidence.total_attempts || 0}</strong></span>
+              <span>Showing <strong>{(aiLabEvidence.items || []).length}</strong> of <strong>{aiLabEvidence.total_attempts || 0}</strong> attempts</span>
               <span>Submitted: <strong>{aiLabEvidence.submitted_count || 0}</strong></span>
               <span>Avg G-C-V Score: <strong>{aiLabEvidence.avg_capability_score_100 != null ? `${aiLabEvidence.avg_capability_score_100}/100` : '—'}</strong></span>
               <span>Privacy Review Flags: <strong>{aiLabEvidence.privacy_flagged_count || 0}</strong></span>
@@ -724,7 +727,7 @@ export default function InstructorConsole() {
                             {item.privacy_needs_review ? (
                               <span className="wl-badge wl-badge-warn"><span className="wl-badge-dot" />Privacy review</span>
                             ) : (
-                              <span className="wl-badge wl-badge-ok"><span className="wl-badge-dot" />Clean</span>
+                              <span className="wl-badge wl-badge-ok" title="Automated safety check found no flagged tokens (not a substitute for trainer review)"><span className="wl-badge-dot" />No Flagged Tokens</span>
                             )}
                           </td>
                           <td>
@@ -753,6 +756,86 @@ export default function InstructorConsole() {
                                   <div style={{ color: 'var(--ww-ink)', whiteSpace: 'pre-wrap' }}>
                                     {item.final_note_excerpt || 'No final note submitted yet.'}
                                   </div>
+                                </div>
+                              </div>
+                              <div
+                                style={{
+                                  marginTop: '0.85rem',
+                                  paddingTop: '0.75rem',
+                                  borderTop: '1px solid var(--ww-border)',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '0.5rem',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                  <div className="wl-eyebrow" style={{ margin: 0 }}>Trainer Review Decision</div>
+                                  {item.trainer_review_status && (
+                                    <span
+                                      className={`wl-badge ${item.trainer_review_status === 'approved' ? 'wl-badge-ok' : 'wl-badge-warn'}`}
+                                      data-testid={`trainer-review-badge-${item.attempt_id}`}
+                                    >
+                                      <span className="wl-badge-dot" />
+                                      Trainer: {String(item.trainer_review_status).replace('_', ' ')}
+                                    </span>
+                                  )}
+                                </div>
+                                <textarea
+                                  className="wl-input"
+                                  rows={2}
+                                  placeholder="Optional trainer review note (e.g., verified context choice and final output accuracy)..."
+                                  value={aiLabReviewNotes[item.attempt_id] ?? item.trainer_note ?? ''}
+                                  onChange={(e) =>
+                                    setAiLabReviewNotes((prev) => ({ ...prev, [item.attempt_id]: e.target.value }))
+                                  }
+                                />
+                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                  {[
+                                    { key: 'approved', label: 'Approve', cls: 'wl-btn wl-btn-primary' },
+                                    { key: 'needs_revision', label: 'Needs Revision', cls: 'wl-btn wl-btn-secondary' },
+                                    { key: 'flagged', label: 'Flag Review', cls: 'wl-btn wl-btn-secondary' },
+                                  ].map((btn) => (
+                                    <button
+                                      key={btn.key}
+                                      type="button"
+                                      className={btn.cls}
+                                      style={{ fontSize: '0.76rem', padding: '0.32rem 0.68rem' }}
+                                      disabled={aiLabReviewSavingId === item.attempt_id}
+                                      data-testid={`ai-lab-review-${btn.key}-${item.attempt_id}`}
+                                      onClick={async () => {
+                                        setAiLabReviewSavingId(item.attempt_id);
+                                        setError('');
+                                        try {
+                                          const noteVal = aiLabReviewNotes[item.attempt_id] ?? item.trainer_note ?? '';
+                                          const updated = await reviewInstructorAiLabAttempt(item.attempt_id, {
+                                            status: btn.key,
+                                            note: noteVal,
+                                          });
+                                          setAiLabEvidence((prev) => ({
+                                            ...prev,
+                                            items: (prev.items || []).map((row) =>
+                                              row.attempt_id === item.attempt_id
+                                                ? {
+                                                    ...row,
+                                                    trainer_review_status: updated.trainer_review_status,
+                                                    trainer_note: updated.trainer_note,
+                                                    trainer_reviewed_at: updated.trainer_reviewed_at,
+                                                  }
+                                                : row
+                                            ),
+                                          }));
+                                          setToast(`Saved trainer review: ${btn.label}`);
+                                          setTimeout(() => setToast(''), 3000);
+                                        } catch (err) {
+                                          setError(err.message || 'Failed to save trainer review');
+                                        } finally {
+                                          setAiLabReviewSavingId('');
+                                        }
+                                      }}
+                                    >
+                                      {aiLabReviewSavingId === item.attempt_id ? 'Saving...' : btn.label}
+                                    </button>
+                                  ))}
                                 </div>
                               </div>
                             </td>
